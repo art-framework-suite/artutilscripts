@@ -82,6 +82,6 @@ chmod +x pullProducts-${version}
 echo
 echo "begin build"
 echo
-./buildFW-${version} -t -b ${qual_set} -s s4 ${working_dir} ${build_type} ifdh || exit 1
+./buildFW-${version} -t -b ${qual_set} -s s5 ${working_dir} ${build_type} ifdh || exit 1
 
 exit 0
