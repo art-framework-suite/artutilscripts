@@ -40,17 +40,27 @@ qual_set="${2}"
 build_type=${3}
 
 case ${qual_set} in
-  e5) 
-     basequal=${qual_set}
-     squal=s4
+  s5:e5) 
+     basequal=e5
+     squal=s5
   ;;
-  e6) 
-     basequal=${qual_set}
+  s5:e6) 
+     basequal=e6
+     squal=s5
+  ;;
+  s4:e5) 
+     basequal=e5
      squal=s4
+     sver=v1_11_03
+  ;;
+  s4:e6) 
+     basequal=e6
+     squal=s4
+     sver=v1_11_03
   ;;
   s3) 
      basequal=e5
-     squal=${qual_set}
+     squal=s3
      sver=v1_10_00b
   ;;
   *)
@@ -87,6 +97,14 @@ chmod +x pullProducts-${version}
 # source code tarballs MUST be pulled first
 ./pullProducts-${version} ${working_dir} source novaddt || exit 1
 if [ "${squal}" = "s3" ]
+then
+  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${sver}/pullProducts-${sver} || exit 1
+  chmod +x pullProducts-${sver}
+  # source code tarballs MUST be pulled first
+  ./pullProducts-${sver} ${working_dir} source novaddt || exit 1
+  # pulling binaries is allowed to fail
+  ./pullProducts-${sver} ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
+elif [ "${squal}" = "s4" ]
 then
   curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${sver}/pullProducts-${sver} || exit 1
   chmod +x pullProducts-${sver}
