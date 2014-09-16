@@ -1,0 +1,79 @@
+#!/bin/bash
+
+usage()
+{
+  cat 1>&2 <<EOF
+Usage: $(basename ${0}) [-h]
+       $(basename ${0}) <version> <qual_set> 
+
+Options:
+
+  -h    This help.
+
+Arguments:
+
+  version
+
+  qual_set         Supported qualifier sets: e5, e6
+
+EOF
+}
+
+while getopts :h OPT; do
+  case ${OPT} in
+    h)
+      usage
+      exit 1
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
+version=${1}
+qual_set="${2}"
+
+case ${qual_set} in
+  e5) ;;
+  e6) ;;
+  *)
+    usage
+    exit 1
+esac
+
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+
+echo "building mu2e for ${version} ${dotver} ${qual_set} "
+
+flvr=d`uname -r | cut -f1 -d"."`
+echo "pull for ${flvr}"
+
+qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
+
+set -x
+working_dir=/Users/garren/jenkins/workspace/art-release
+if [ ! -d ${working_dir} ]
+then
+ mkdir -p ${working_dir}
+fi
+cd ${working_dir} || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${version}/pullProducts-${version} || exit 1
+chmod +x pullProducts-${version}
+# source code tarballs MUST be pulled first
+./pullProducts-${version} ${working_dir} source mu2e || exit 1
+# pulling binaries is allowed to fail
+./pullProducts-${version} ${working_dir} ${flvr} artdev ${qual_set} debug
+./pullProducts-${version} ${working_dir} ${flvr} artdev ${qual_set} prof
+echo
+echo "begin debug build"
+echo
+./buildFW-${version} -t -b ${qual_set} ${working_dir} debug mu2e || exit 1
+echo
+echo "begin prof build"
+echo
+./buildFW-${version} -t -b ${qual_set} ${working_dir} prof mu2e || exit 1
+
+exit 0
