@@ -90,6 +90,9 @@ ERROR: pull of artdev failed
 EOF
         exit 1
       }
+./pullProducts-${version} ${working_dir} source mu2e || exit 1
+./pullProducts-${version} ${working_dir} source novaddt || exit 1
+./pullProducts-${version} ${working_dir} source nu || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts-${version} ${working_dir} ${flvr} artdev ${basequal} debug
 ./pullProducts-${version} ${working_dir} ${flvr} artdev ${basequal} prof
