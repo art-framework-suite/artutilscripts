@@ -102,13 +102,13 @@ echo
 ./buildFW-${version} -t -b ${basequal} ${working_dir} debug artdev || exit 1
 ./buildFW-${version} -t -b ${basequal} ${working_dir} debug mu2e || exit 1
 ./buildFW-${version} -t -b ${basequal} -s ${squal} ${working_dir} debug novaddt || exit 1
-./buildFW-${version} -t -b ${qual_set} -s ${squal} ${working_dir} debug nu || exit 1
+./buildFW-${version} -t -b ${basequal} -s ${squal} ${working_dir} debug nu || exit 1
 echo
 echo "begin prof build"
 echo
 ./buildFW-${version} -t -b ${basequal} ${working_dir} prof artdev || exit 1
 ./buildFW-${version} -t -b ${basequal} ${working_dir} prof mu2e || exit 1
 ./buildFW-${version} -t -b ${basequal} -s ${squal} ${working_dir} prof novaddt || exit 1
-./buildFW-${version} -t -b ${qual_set} -s ${squal} ${working_dir} prof nu || exit 1
+./buildFW-${version} -t -b ${basequal} -s ${squal} ${working_dir} prof nu || exit 1
 
 exit 0
