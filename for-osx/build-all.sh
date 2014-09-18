@@ -75,7 +75,7 @@ echo "pull for ${flvr}"
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
-working_dir=/Users/garren/jenkins/workspace/art-release
+working_dir=$WORKSPACE
 if [ ! -d ${working_dir} ]
 then
  mkdir -p ${working_dir}
