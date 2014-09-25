@@ -1,0 +1,204 @@
+#!/usr/bin/env perl
+
+# copy files to their proper directories
+# File types:
+# .txt - manifest
+# .bz2 - package tarball
+# .html - release web page
+# pull*, build*, check* - release scripts
+
+use strict;
+use warnings;
+
+use File::Basename;
+use lib dirname($0);
+
+my $thisfile = basename($0);
+
+if( $#ARGV < 0 ) {
+    print "Usage: $thisfile [-d|-n] <file list>\n";
+    print "  Options:\n";
+    print "      -d : for debugging printout\n";
+    print "      -n : this is a dry run\n";
+    print "\n";
+    print "\n";
+    exit 1;
+
+}
+
+my $debug=0;
+my $not_dry_run=1;
+my @filelist = ();
+foreach my $i ( 0 .. $#ARGV ) {
+  if ( $ARGV[$i] eq "-d" ) { $debug = 1; }
+  elsif ( $ARGV[$i] eq "-n" ) { $not_dry_run = 0; }
+  else { push (@filelist, ( $ARGV[$i] )); }
+}
+if( $debug ) { print "Debug switch is ON\n"; }
+if( ! $not_dry_run ) { print "This is a dry run\n"; }
+print "\n";
+
+foreach my $i ( 0 .. $#filelist ) {
+    $copyToSciSoft::fullname = $filelist[$i];
+    $copyToSciSoft::filename = basename($copyToSciSoft::fullname);
+    my @fileparts = split( /\./, $copyToSciSoft::filename );
+    my $ext = $fileparts[$#fileparts];
+    if ( $#fileparts == 0 ) { $ext = "none"; }
+    if( $debug ) { print "Debug: checking $copyToSciSoft::filename with extension $ext\n"; }
+    if ( $ext eq "bz2" ) { copy_tarball(); }
+    elsif ( $ext eq "gz" ) { copy_tarball(); }
+    elsif ( $ext eq "html" ) { copy_html(); }
+    elsif ( $ext eq "txt" ) { copy_manifest(); }
+    elsif ( $ext eq "none" ) { copy_script(); }
+    else { print "$thisfile: ignoring $copyToSciSoft::filename\n"; }
+}
+
+exit 0;
+
+sub copy_to_scisoft {
+    my $scidir = $_[0];
+    # first check to see if the directory exists
+    my $cmd = "ssh scisoft\@cluck ls $scidir/ >& /dev/null";
+    if( $debug ) { print "$cmd\n"; }
+    if( $not_dry_run) { 
+       system($cmd);
+       if ( $? == 0 ) {  
+	   if( $debug ) { print "DEBUG: $scidir exists\n"; }
+       } else {
+	   $cmd = "ssh scisoft\@cluck mkdir -p $scidir";
+	   if( $debug ) { print "$cmd\n"; }
+	   if( $not_dry_run) { system($cmd) == 0 
+	      or die print "copy_to_scisoft: failed to create $scidir\n";
+	      }
+       }
+    }
+    # now check to see if the file exists
+    $cmd = "ssh scisoft\@cluck ls $scidir/$copyToSciSoft::filename >& /dev/null";
+    if( $debug ) { print "$cmd\n"; }
+    system($cmd);
+    if ( $? == 0 ) {  
+	print "$copyToSciSoft::filename is already on SciSoft\n";
+    } else {
+	$cmd = "scp -p $copyToSciSoft::fullname scisoft\@cluck:$scidir/";
+	if( $not_dry_run) { 
+	    print "$cmd\n";
+	    system($cmd);
+	}
+    }
+}
+
+sub copy_tarball {
+    if( $debug ) { print "Debug: copy_tarball $copyToSciSoft::filename\n"; }
+    my @tparts = split( /\-/, $copyToSciSoft::filename );
+    my $product=$tparts[0];
+    my $dotver=$tparts[1];
+    # ignore tarballs that were downloaded from the distribution server
+    if ( $tparts[0] eq "ups" ) {
+       if( $debug ) { print "Debug: ignoring $copyToSciSoft::filename\n"; }
+    } elsif ( $tparts[0] eq "art_suite" ) {
+       if( $debug ) { print "Debug: ignoring $copyToSciSoft::filename\n"; }
+    } elsif ( $tparts[0] eq "larsoft_suite" ) {
+       if( $debug ) { print "Debug: ignoring $copyToSciSoft::filename\n"; }
+    } else {
+       if( $debug ) { print "Debug: $product $dotver \n"; }
+       $dotver =~ s/\./_/g;
+       my $version = "v".$dotver;
+       if( index($version, 'vv') == 0 ) {
+         print "$copyToSciSoft::filename has bad version $version\n";
+       } else {
+       my $scisoftdir="/home/scisoft/SciSoft/packages/".$product."/".$version;
+       copy_to_scisoft( $scisoftdir );
+       }
+    }
+}
+
+sub copy_html {
+    if( $debug ) { print "Debug: copy_html $copyToSciSoft::filename\n"; }
+    my @parts = split( /\-/, $copyToSciSoft::filename );
+    # scripts are of the form name-version
+    my $project=$parts[0];
+    my $version=$parts[1];
+    $version =~ s/\.html//;
+    my $scisoftdir="/home/scisoft/SciSoft/projects/".$project."/".$version;
+    copy_to_scisoft( $scisoftdir );
+}
+
+sub copy_manifest {
+    if( $debug ) { print "Debug: copy_manifest $copyToSciSoft::filename\n"; }
+    if ( $copyToSciSoft::filename =~ /MANIFEST.txt$/ ) {
+       my @parts = split( /\-/, $copyToSciSoft::filename );
+       my $product=$parts[0];
+       my $dotver=$parts[1];
+       if( $debug ) { print "Debug: $product $dotver \n"; }
+       $dotver =~ s/\./_/g;
+       my $version = "v".$dotver;
+       my $scisoftdir="/home/scisoft/SciSoft/manifest/".$product."/".$version;
+       copy_to_scisoft( $scisoftdir );
+    } else {
+       print "$thisfile: $copyToSciSoft::filename is not a manifest\n";
+    }
+}
+
+sub copy_script {
+    #if( $debug ) { print "Debug: copy_script $copyToSciSoft::filename\n"; }
+    my @parts = split( /\-/, $copyToSciSoft::filename );
+    # scripts are of the form name-version
+    my $script=$parts[0];
+    my $version=$parts[1];
+    if ( $script eq "pullProducts" ) { 
+	          if( $debug ) { print "Debug: copy $copyToSciSoft::fullname script\n"; }
+		  my $project="art";
+		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+	      }
+    elsif ( $script eq "pullProductsLAr" ) { 
+	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
+		  my $project="larsoft";
+		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+	      }
+    elsif ( $script eq "pullToyExp" ) { 
+	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
+		  my $project="tutorial";
+		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+	      }
+    elsif ( $script eq "buildFW" ) { 
+	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
+		  my $project="art";
+		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+	      }
+    elsif ( $script eq "buildLAr" ) { 
+	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
+		  my $project="larsoft";
+		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+	      }
+    elsif ( $script eq "buildToyExp" ) { 
+	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
+		  my $project="tutorial";
+		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+	      }
+    elsif ( $script eq "checkPrerequisites" ) { 
+	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
+		  my $project="art";
+		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+	      }
+    elsif ( index( $script, 'pull' ) == 0 ) { 
+                  print "$thisfile: ignoring $copyToSciSoft::filename script\n";
+             }
+    elsif ( index( $script, 'build' ) == 0 ) { 
+                  print "$thisfile: ignoring $copyToSciSoft::filename script\n";
+             }
+    elsif ( index( $script, 'check' ) == 0 ) { 
+                  print "$thisfile: ignoring $copyToSciSoft::filename script\n";
+             }
+    else { 
+        print "$thisfile: treating $copyToSciSoft::filename like a manifest\n"; }
+        my $scisoftdir="/home/scisoft/SciSoft/manifest/".$script."/".$version;
+        copy_to_scisoft( $scisoftdir );
+    }
+}
