@@ -138,4 +138,11 @@ source "${working_dir}/setup"
   buildtool -c -I ${working_dir} -A -R || exit $?
   mv "${project}-"*.tar.bz2 "${working_dir}"
 
+unsetup_all
+
+  source "${sourcedir}/ups/setup_for_development" ${btopt} ${qual_set}:nu || exit $?
+  buildtool -c -I ${working_dir} -A -R || exit $?
+  mv "${project}-"*.tar.bz2 "${working_dir}"
+
+
 exit 0
