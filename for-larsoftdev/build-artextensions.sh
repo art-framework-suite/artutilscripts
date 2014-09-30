@@ -118,6 +118,11 @@ then
   # pulling binaries is allowed to fail
   ./pullProducts-${sver} ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
   ./pullProducts-${sver} ${working_dir} ${flvr} nu ${basequal} ${build_type} 
+ # have to get some s5 parts (cetbuildtools)
+  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/v1_12_01/pullProducts-v1_12_01 || exit 1
+  chmod +x pullProducts-v1_12_01
+  # pulling binaries is allowed to fail
+  ./pullProducts-v1_12_01 ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
 else
     usage
     exit 1
