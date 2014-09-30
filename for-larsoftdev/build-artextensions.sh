@@ -126,6 +126,8 @@ echo
 echo "begin build"
 echo
 
+source "${working_dir}/setup"
+
   sourcedir="${working_dir}/${project}-code"
   builddir="${working_dir}/${project}/${version}/build/"
   mkdir -p "${builddir}" || \
