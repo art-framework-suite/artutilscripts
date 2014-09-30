@@ -50,7 +50,7 @@ case ${qual_set} in
      squal=s5
      sver=v1_12_01
   ;;
-  s3) 
+  s3:e5) 
      basequal=e5
      squal=s3
      sver=v1_10_00b
@@ -61,8 +61,12 @@ case ${qual_set} in
 esac
 
 case ${build_type} in
-  debug) ;;
-  prof) ;;
+  debug)
+  btopt=-d 
+  ;;
+  prof) 
+  btopt=-p 
+  ;;
   *)
     usage
     exit 1
@@ -129,9 +133,8 @@ echo
    { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; exit 1; }
   echo "INFO: Installing ${project} ${version}."
   cd ${builddir} 
-  . ${sourcedir}/ups/setup_for_development || exit $?
-  cmake -DCMAKE_INSTALL_PREFIX="${working_dir}" "${sourcedir}" || exit $?
-  make install || exit $?
-  make package && mv "${project}-"*.tar.bz2 "${working_dir}"
+  source "${sourcedir}/ups/setup_for_development" ${btopt} ${qual_set} || exit $?
+  buildtool -c -I ${working_dir} -A -R || exit $?
+  mv "${project}-"*.tar.bz2 "${working_dir}"
 
 exit 0
