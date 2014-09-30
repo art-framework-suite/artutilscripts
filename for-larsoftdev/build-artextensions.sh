@@ -81,7 +81,6 @@ echo "flavor is ${flvr}"
 
 qualdir=`echo ${basequal} | sed -e 's%:%-%'`
 
-set -x
 working_dir=/data/build/artextensions-${dotver}/${qualdir}/${build_type}
 if [ ! -d ${working_dir} ]
 then
