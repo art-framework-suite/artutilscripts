@@ -99,10 +99,10 @@ cd ${working_dir} || exit 1
 
 if [ "${squal}" = "s5" ]
 then
-  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${version}/pullProducts-${version} || exit 1
-  chmod +x pullProducts-${version}
+  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${sver}/pullProducts-${sver} || exit 1
+  chmod +x pullProducts-${sver}
   # source code tarballs MUST be pulled first
-  ./pullProducts-${version} ${working_dir} source artdev || exit 1
+  ./pullProducts-${sver} ${working_dir} source artdev || exit 1
   # pulling binaries is allowed to fail
   ./pullProducts-${sver} ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
   ./pullProducts-${sver} ${working_dir} ${flvr} nu s5-${basequal} ${build_type} 
