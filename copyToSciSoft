@@ -150,55 +150,45 @@ sub copy_script {
 		  my $project="art";
 		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
-	      }
-    elsif ( $script eq "pullProductsLAr" ) { 
+    } elsif ( $script eq "pullProductsLAr" ) { 
 	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
 		  my $project="larsoft";
 		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
-	      }
-    elsif ( $script eq "pullToyExp" ) { 
+    } elsif ( $script eq "pullToyExp" ) { 
 	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
 		  my $project="tutorial";
 		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
-	      }
-    elsif ( $script eq "buildFW" ) { 
+    } elsif ( $script eq "buildFW" ) { 
 	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
 		  my $project="art";
 		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
-	      }
-    elsif ( $script eq "buildLAr" ) { 
+    } elsif ( $script eq "buildLAr" ) { 
 	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
 		  my $project="larsoft";
 		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
-	      }
-    elsif ( $script eq "buildToyExp" ) { 
+    } elsif ( $script eq "buildToyExp" ) { 
 	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
 		  my $project="tutorial";
 		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
-	      }
-    elsif ( $script eq "checkPrerequisites" ) { 
+    } elsif ( $script eq "checkPrerequisites" ) { 
 	          if( $debug ) { print "Debug: copy $copyToSciSoft::filename script\n"; }
 		  my $project="art";
 		  my $scisoftdir="/home/scisoft/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
-	      }
-    elsif ( index( $script, 'pull' ) == 0 ) { 
+    } elsif ( index( $script, 'pull' ) == 0 ) { 
                   print "$thisfile: ignoring $copyToSciSoft::filename script\n";
-             }
-    elsif ( index( $script, 'build' ) == 0 ) { 
+    } elsif ( index( $script, 'build' ) == 0 ) { 
                   print "$thisfile: ignoring $copyToSciSoft::filename script\n";
-             }
-    elsif ( index( $script, 'check' ) == 0 ) { 
+    } elsif ( index( $script, 'check' ) == 0 ) { 
                   print "$thisfile: ignoring $copyToSciSoft::filename script\n";
-             }
-    else { 
-        print "$thisfile: treating $copyToSciSoft::filename like a manifest\n"; }
-        my $scisoftdir="/home/scisoft/SciSoft/manifest/".$script."/".$version;
-        copy_to_scisoft( $scisoftdir );
+    } else { 
+        print "$thisfile: ignoring $copyToSciSoft::filename like a manifest\n";
+        #my $scisoftdir="/home/scisoft/SciSoft/manifest/".$script."/".$version;
+        #copy_to_scisoft( $scisoftdir );
     }
 }
