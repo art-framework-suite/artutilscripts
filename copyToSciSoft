@@ -180,6 +180,11 @@ sub copy_script {
 		  my $project="art";
 		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
+    } elsif ( $script eq "pullArtDaq" ) { 
+	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
+		  my $project="artdaq";
+		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullProductsLAr" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="larsoft";
@@ -193,6 +198,11 @@ sub copy_script {
     } elsif ( $script eq "buildFW" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="art";
+		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  copy_to_scisoft( $scisoftdir );
+    } elsif ( $script eq "buildArtDaq" ) { 
+	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
+		  my $project="artdaq";
 		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildLAr" ) { 
