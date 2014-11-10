@@ -1,0 +1,340 @@
+#!/bin/bash
+
+usage()
+{
+  cat 1>&2 <<EOF
+Usage: $(basename ${0}) [-h]
+       $(basename ${0}) <options> <product_topdir> <OS> <bundle-spec> <qual_set> <build-spec>
+
+Options:
+
+  -f    Force pull of tarball if it already exists
+  -h    This help.
+
+Arguments:
+
+  product_topdir   Top directory for relocatable-UPS products area.
+  
+  OS               Supported os distributions: slf5, slf6, d13
+ 
+  bundle-spec      Bundle name and version, e.g., artdaq-1.12.04
+ 
+  qual_set         Supported qualifier sets: 
+		   e5
+		   e6
+		   s3-e5
+		   s4-e5
+		   s4-e6
+		   s5-e5
+		   s5-e6
+
+  build-spec       debug, opt, or prof.
+
+EOF
+}
+
+function pull_product()
+{
+   myprod=${1}
+   myver=${2}
+   mytar=${3}
+   if [ -z ${mytar} ]; then
+      echo "tarball unspecified for ${myprod}"
+      exit 1
+   fi
+   if [ -e ${working_dir}/${mytar} ]; then
+     if (( ${force:-0} )); then
+       echo "INFO: Tarball ${working_dir}/${mytar} exists and will be pulled again."
+     else
+       echo "INFO: Tarball ${working_dir}/${mytar} exists: use -f to pull again."
+       return 0
+     fi
+   fi
+   mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
+   ##mydist=http://oink.fnal.gov/distro/packages/${myprod}/${mytar}
+   echo "pull ${mytar}"
+   cd ${working_dir}
+   curl --fail --silent --location --insecure -O ${mydist}  || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ${mydist} failed
+EOF
+        exit 1
+      }
+   if [ ! -e ${working_dir}/${mytar} ]; then
+     echo "ERROR: could not find ${working_dir}/${mytar}"
+     exit 1
+   fi
+   cd ${product_topdir}
+   tar xf ${working_dir}/${mytar} || exit 1
+   cd ${working_dir}
+   return 0
+}
+
+function setup_ups()
+{
+   if [ -e ${product_topdir}/setup ]
+   then
+     source ${product_topdir}/setup
+     export PRODUCTS=${product_topdir}
+     echo "product directory: ${PRODUCTS}"
+     return 0
+   else
+     echo "did not find ups"
+     
+   fi
+   return 1
+}
+
+function check_install()
+{
+   myprod=${1}
+   myver=${2}
+   mytar=${3}
+   if [ -z ${mytar} ]; then
+      echo "tarball unspecified for ${myprod}"
+      exit 1
+   fi
+   # parse the tarball 
+   shortname=`echo ${mytar} | sed -e 's%ups-upd%ups%' | sed -e 's%.tar.bz2%%'`
+   tarparts=($(echo $shortname | tr "-" "\n"))
+   ##echo "${mytar} has ${#tarparts[@]} parts"
+   myarch=$(echo ${tarparts[2]} | tr "\"" " ")
+   ##echo ${myarch}
+   if [ "${myarch}" = "noarch" ]
+   then
+      if ups exist ${myprod} ${myver} >/dev/null 2>&1; then
+         echo "INFO: ups product ${myprod} ${myver} already exists"
+         return 0
+      else
+         #echo "did not find ${myprod} ${myver}"
+         return 1
+      fi
+   fi
+   myplat=$(echo ${tarparts[3]} | tr "\"" " ")
+   if [ "${myarch}" = "slf5" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Linux64bit+2.6-2.5"
+   elif [ "${myarch}" = "slf6" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Linux64bit+2.6-2.12"
+   elif  [ "${myarch}" = "d12" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Darwin+12"
+   elif  [ "${myarch}" = "d13" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Darwin+13"
+   fi
+   if [ ${#tarparts[@]} -lt 5 ]
+   then
+      if ups exist ${myprod} ${myver} ${myflvr} >/dev/null 2>&1; then
+         echo "INFO: ups product ${myprod} ${myver} ${myflvr} already exists"
+         return 0
+      else
+         #echo "did not find ${myprod} ${myver} ${myflvr}"
+         return 1
+      fi
+   fi
+   myqual=""
+   for (( i=4; i<${#tarparts[@]}; i++ ));
+   do
+     myqual=+$(echo ${tarparts[$i]} | tr "\"" " "):${myqual}
+   done
+   ##echo ${myqual}
+   if ups exist ${myprod} ${myver} -q ${myqual} ${myflvr} >/dev/null 2>&1; then
+      echo "INFO: ups product ${myprod} ${myver} -q ${myqual} ${myflvr} already exists"
+      return 0
+   else
+      #echo "did not find ${myprod} ${myver} -q ${myqual} ${myflvr}"
+      return 1
+   fi
+   # if you get here, something is wrong
+   return 1
+}
+
+get_manifest()
+{
+  local mname=${1}
+  curl --fail --silent --location --insecure \
+       -O http://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}/${mname}  || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ${mname} failed
+EOF
+        exit 1
+      }
+}
+
+parse_manifest()
+{
+   cat ${working_dir}/${manifest} | while read line
+   do
+     ##echo "parsing $line"
+     words=($(echo $line | tr " " "\n"))
+     product=$(echo ${words[0]} | tr "\"" " ")
+     version=$(echo ${words[1]} | tr "\"" " ")
+     tarball=$(echo ${words[2]} | tr "\"" " ")
+     #echo "found: ${product} ${version} ${tarball}"
+     product_is_installed="true"
+     check_install ${product} ${version} ${tarball} || { product_is_installed="false"; }
+     if [ "${product_is_installed}" = "true" ]; then
+       if (( ${force:-0} )); then
+	 echo "INFO: found ${product} ${version} but will pull again"
+         pull_product ${product} ${version} ${tarball}
+       fi
+     else
+       pull_product ${product} ${version} ${tarball}
+     fi
+    done || exit $?
+}
+
+install_source()
+{
+  cd ${working_dir}
+  manifest=${bundle}-${bundle_dot_version}-source_MANIFEST.txt  
+  get_manifest ${manifest}
+  if [ ! -e ${working_dir}/${manifest} ]; then
+    echo "ERROR: could not find ${working_dir}/${manifest}"
+    exit 1
+  fi
+  parse_manifest
+  cd ${working_dir}
+  case ${bundle} in
+    artdaq)
+      curl --fail --silent --location --insecure \
+        -O http://scisoft.fnal.gov/scisoft/projects/artdaq/${artdaq_version}/buildArtDaq-${artdaq_version} || exit 1
+      chmod +x buildArtDaq-${artdaq_version}
+    ;;    
+    larsoft)
+      curl --fail --silent --location --insecure \
+        -O http://scisoft.fnal.gov/scisoft/projects/larsoft/${larsoft_version}/buildLAr-${larsoft_version} || exit 1
+      chmod +x buildLAr-${larsoft_version}
+    ;;    
+    *)
+      curl --fail --silent --location --insecure \
+        -O http://scisoft.fnal.gov/scisoft/projects/art/${artdev_version}/buildFW-${artdev_version} || exit 1
+      chmod +x buildFW-${artdev_version}
+  esac
+}
+
+########################################################################
+# Main body.
+
+# Global variables.
+current_os=$(uname)
+[[ "${current_os}" == Darwin ]] && (( darwin = 1 ))
+
+
+bqual=e6
+gccqual=gcc491
+logdir=$(/bin/pwd)
+
+while getopts :fh OPT; do
+  case ${OPT} in
+    f)
+      (( force = 1 ))
+      ;;
+    h)
+      usage
+      exit 1
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
+if (( $# != 5 )) && (( $# != 3 )); then
+  echo "ERROR: Expected 3 or 5 non-option arguments; received $#." 1>&2
+  usage
+  exit 1
+fi
+
+product_topdir="${1}"
+
+[[ -n "$product_topdir" ]] && \
+  [[ -d "${product_topdir}" ]] && \
+  [[ -w "${product_topdir}" ]] || \
+  { echo "ERROR: Could not write to specified product directory \"${product_topdir}\"." 1>&2; exit 1; }
+
+install_os="${2}"
+bundle_spec="${3}"
+qual_set="${4}"
+build_type="${5}"
+
+working_dir=$(/bin/pwd)
+
+have_dash=`echo ${bundle} | grep '\-' | wc -l`
+if (( $(echo ${bundle_spec} | grep '\-' | wc -l) > 0 )); then
+  bundle=`echo ${bundle_spec} | cut -f1 -d"-"`
+  bundle_ver=`echo ${bundle_spec} | cut -f2 -d"-"`
+else
+  echo "ERROR: bundle spec is not fully specified"
+  usage
+  exit 1
+fi
+
+if (( $(echo ${bundle_ver} | grep _ | wc -l) > 0 )); then
+  bundle_version=${bundle_ver}
+  bundle_dot_version=`echo ${bundle_ver} | sed -e 's/_/./g' | sed -e 's/^v//'`
+else
+  bundle_version=v`echo ${bundle_ver} | sed -e 's/\./_/g'`
+  bundle_dot_version=${bundle_ver}
+fi
+
+echo "looking for ${bundle} ${bundle_dot_version} ${bundle_version} ${install_os} ${qual_set} ${build_type}"
+
+case ${install_os} in
+  slf5) manifest_os="Linux64bit+2.6-2.5" ;;
+  slf6) manifest_os="Linux64bit+2.6-2.12" ;;    
+  d12)  manifest_os="Darwin64bit+12";;
+  d13)  manifest_os="Darwin64bit+13";;    
+  source)
+     manifest_os=${install_os}
+     install_source
+     exit 0 
+  ;;
+  *)
+    usage
+    exit 1
+esac
+
+case ${qual_set} in
+  e5) ;;
+  e6) ;;
+  s3-e5) ;;
+  s4-e5) ;;
+  s4-e6) ;;
+  s5-e5) ;;
+  s5-e6) ;;
+  *)
+    usage
+    exit 1
+esac
+
+case ${build_type} in
+  debug) ;;
+  opt) ;;    
+  prof) ;;
+  *)
+    usage
+    exit 1
+esac
+
+# next download the manifest
+
+manifest=${bundle}-${bundle_dot_version}-${manifest_os}-${qual_set}-${build_type}_MANIFEST.txt  
+get_manifest ${manifest}
+
+if [ ! -e ${working_dir}/${manifest} ]; then
+  echo "ERROR: could not find ${working_dir}/${manifest}"
+  exit 1
+fi
+
+# want to use ups exist at this point
+setup_ups 
+
+# now process the manifest
+parse_manifest
+
+exit $?
