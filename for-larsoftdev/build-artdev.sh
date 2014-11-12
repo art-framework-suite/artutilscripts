@@ -76,9 +76,9 @@ chmod +x pullProducts
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/v1_12_02/pullProducts-v1_12_02 || exit 1
 chmod +x pullProducts-v1_12_02
 # source code tarballs MUST be pulled first
-./pullProducts ${working_dir} source artdev-${version} || \
+./pullProducts ${working_dir} source art-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of artdev-${version} failed
+ERROR: pull of art-${version} failed
 EOF
         exit 1
       }
@@ -91,6 +91,6 @@ EOF
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${working_dir} ${build_type} artdev-${version} || exit 1
+./buildFW -t -b ${qual_set} ${working_dir} ${build_type} art-${version} || exit 1
 
 exit 0
