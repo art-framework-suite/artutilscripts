@@ -185,9 +185,22 @@ parse_manifest()
     done || exit $?
 }
 
+pull_buildcfg()
+{
+  curl --fail --silent --location --insecure \
+       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg/${bundle}-buildcfg-${bundle_dot_version}  || \
+      { cat 1>&2 <<EOF
+ERROR: pull of buildcfg files failed
+EOF
+        exit 1
+      }
+  chmod +x ${bundle}-buildcfg-${bundle_dot_version}
+}
+
 install_source()
 {
   cd ${working_dir}
+  pull_buildcfg
   manifest=${bundle}-${bundle_dot_version}-source_MANIFEST.txt  
   get_manifest ${manifest}
   if [ ! -e ${working_dir}/${manifest} ]; then
@@ -203,14 +216,6 @@ ERROR: pull of buildFW failed
 EOF
         exit 1
       }
-  curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg/"*"  || \
-      { cat 1>&2 <<EOF
-ERROR: pull of buildcfg files failed
-EOF
-        exit 1
-      }
-  chmod +x buildFW *buildcfg*
 }
 
 ########################################################################

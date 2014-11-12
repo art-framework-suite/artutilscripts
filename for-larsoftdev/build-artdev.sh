@@ -82,6 +82,9 @@ ERROR: pull of artdev-${version} failed
 EOF
         exit 1
       }
+# pull the artbase buildconfig - this will fail
+./pullProducts ${working_dir} source artbase-${version}
+
 # pulling binaries is allowed to fail
 ./pullProducts-v1_12_02 ${working_dir} ${flvr} artdev ${qual_set} ${build_type} 
 ./pullProducts ${working_dir} ${flvr} artdev-${version} ${qual_set} ${build_type} 
