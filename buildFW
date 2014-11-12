@@ -331,22 +331,6 @@ function find_ups_setup_script() {
 
 
 ########################################################################
-# prep_bundle
-#
-# Make sure we know our bundle version and manifest filename.
-function prep_bundle() {
-  local bundle=${1}
-  bundle_name=`echo ${bundle} | cut -f1 -d"-"`
-  bundle_dot_version=`echo ${bundle} | cut -f2 -d"-"`
-  bundle_version=v`echo ${bundle_dot_version} | sed -e 's/\./_/g'`
-  echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
-  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}-${build_type}_MANIFEST.txt
-  backup_by_mtime "${manifest}"
-  # Add UPS to the manifest.
-  pname=ups; pver=v5_1_2; pquals=""; add_to_manifest
-}
-
-########################################################################
 # maybe_report_time.
 #
 # Report time required to build product
@@ -919,6 +903,10 @@ function build_bundle() {
   # first, get the bundle manifest
   this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
   this_bundle_dot_version=`echo ${this_bundle} | cut -f2 -d"-"`
+  if [ "${this_bundle_dot_version}" = "buildcfg" ]
+  then
+    this_bundle_dot_version=`echo ${this_bundle} | cut -f3 -d"-"`
+  fi
   this_bundle_version=v`echo ${this_bundle_dot_version} | sed -e 's/\./_/g'`
   echo "pull and build ${this_bundle}"
   curl --fail --silent --location --insecure \
@@ -933,6 +921,18 @@ EOF
    ( source ${this_bundle_name}-buildcfg-${this_bundle_dot_version} ${bqual} || exit $? )
 }
 
+
+########################################################################
+# prep_bundle
+#
+# Make sure we know our bundle version and manifest filename.
+function prep_bundle() {
+  echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
+  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}-${build_type}_MANIFEST.txt
+  backup_by_mtime "${manifest}"
+  # Add UPS to the manifest.
+  pname=ups; pver=v5_1_2; pquals=""; add_to_manifest
+}
 
 ########################################################################
 # Main body.
@@ -1008,6 +1008,7 @@ case ${build_type} in
 esac
 
 bundlename="${3}"
+bundle_name=`echo ${bundlename} | cut -f1 -d"-"`
 bundle_version=`echo ${bundlename} | cut -f2 -d"-"`
 bundle_dot_version=`echo ${bundle_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 bundle=`echo ${bundlename} | cut -f1 -d"-"`-buildcfg-${bundle_dot_version}
