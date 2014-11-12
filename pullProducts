@@ -51,7 +51,6 @@ function pull_product()
      fi
    fi
    mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
-   ##mydist=http://oink.fnal.gov/distro/packages/${myprod}/${mytar}
    echo "pull ${mytar}"
    cd ${working_dir}
    curl --fail --silent --location --insecure -O ${mydist}  || \
@@ -155,7 +154,7 @@ get_manifest()
 {
   local mname=${1}
   curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}/${mname}  || \
+       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest/${mname}  || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${mname} failed
 EOF
@@ -197,22 +196,21 @@ install_source()
   fi
   parse_manifest
   cd ${working_dir}
-  case ${bundle} in
-    artdaq)
-      curl --fail --silent --location --insecure \
-        -O http://scisoft.fnal.gov/scisoft/projects/artdaq/${artdaq_version}/buildArtDaq-${artdaq_version} || exit 1
-      chmod +x buildArtDaq-${artdaq_version}
-    ;;    
-    larsoft)
-      curl --fail --silent --location --insecure \
-        -O http://scisoft.fnal.gov/scisoft/projects/larsoft/${larsoft_version}/buildLAr-${larsoft_version} || exit 1
-      chmod +x buildLAr-${larsoft_version}
-    ;;    
-    *)
-      curl --fail --silent --location --insecure \
-        -O http://scisoft.fnal.gov/scisoft/projects/art/${artdev_version}/buildFW-${artdev_version} || exit 1
-      chmod +x buildFW-${artdev_version}
-  esac
+  curl --fail --silent --location --insecure \
+       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildFW  || \
+      { cat 1>&2 <<EOF
+ERROR: pull of buildFW failed
+EOF
+        exit 1
+      }
+  curl --fail --silent --location --insecure \
+       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg/"*"  || \
+      { cat 1>&2 <<EOF
+ERROR: pull of buildcfg files failed
+EOF
+        exit 1
+      }
+  chmod +x buildFW *buildcfg*
 }
 
 ########################################################################

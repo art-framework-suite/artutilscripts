@@ -6,6 +6,7 @@
 # .bz2 - package tarball
 # .html - release web page
 # pull*, build*, check* - release scripts
+# *buildcfg* - build configure scripts
 
 use strict;
 use warnings;
@@ -68,6 +69,7 @@ foreach my $i ( 0 .. $#filelist ) {
     elsif ( $ext eq "gz" ) { copy_tarball(); }
     elsif ( $ext eq "html" ) { copy_html(); }
     elsif ( $ext eq "txt" ) { copy_manifest(); }
+    elsif ( index($copyToSciSoft::filename, "buildcfg") != -1 ) { copy_buildcfg(); }
     elsif ( $ext eq "none" ) { copy_script(); }
     else { print "$thisfile: ignoring $copyToSciSoft::filename\n"; }
 }
@@ -149,7 +151,7 @@ sub copy_html {
     my $project=$parts[0];
     my $version=$parts[1];
     $version =~ s/\.html//;
-    my $scisoftdir="/nasroot/SciSoft/projects/".$project."/".$version;
+    my $scisoftdir="/nasroot/SciSoft/bundles/".$project."/".$version;
     copy_to_scisoft( $scisoftdir );
 }
 
@@ -162,11 +164,23 @@ sub copy_manifest {
        if( $debug ) { print "DEBUG: $product $dotver \n"; }
        $dotver =~ s/\./_/g;
        my $version = "v".$dotver;
-       my $scisoftdir="/nasroot/SciSoft/manifest/".$product."/".$version;
+       my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version/manifest;
        copy_to_scisoft( $scisoftdir );
     } else {
        print "$thisfile: $copyToSciSoft::filename is not a manifest\n";
     }
+}
+
+sub copy_buildcfg {
+    if( $debug ) { print "DEBUG: copy_buildcfg $copyToSciSoft::filename\n"; }
+    my @parts = split( /\-/, $copyToSciSoft::filename );
+    my $product=$parts[0];
+    my $dotver=$parts[2];
+    if( $debug ) { print "DEBUG: $product $dotver \n"; }
+    $dotver =~ s/\./_/g;
+    my $version = "v".$dotver;
+    my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version/buildcfg;
+    copy_to_scisoft( $scisoftdir );
 }
 
 sub copy_script {
@@ -178,47 +192,47 @@ sub copy_script {
     if ( $script eq "pullProducts" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
 		  my $project="art";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullArtDaq" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="artdaq";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullProductsLAr" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="larsoft";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullToyExp" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="tutorial";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildFW" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="art";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildArtDaq" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="artdaq";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildLAr" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="larsoft";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildToyExp" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="tutorial";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "checkPrerequisites" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="art";
-		  my $scisoftdir="/nasroot/SciSoft/projects/$project/".$version;
+		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( index( $script, 'pull' ) == 0 ) { 
                   print "$thisfile: ignoring $copyToSciSoft::filename script\n";
