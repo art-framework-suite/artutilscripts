@@ -76,9 +76,9 @@ chmod +x pullProducts
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/v1_12_02/pullProducts-v1_12_02 || exit 1
 chmod +x pullProducts-v1_12_02
 # source code tarballs MUST be pulled first
-./pullProducts ${working_dir} source artdev || \
+./pullProducts ${working_dir} source artdev-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of artdev failed
+ERROR: pull of artdev-${version} failed
 EOF
         exit 1
       }
