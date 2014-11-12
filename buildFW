@@ -922,14 +922,15 @@ function build_bundle() {
   this_bundle_version=v`echo ${this_bundle_dot_version} | sed -e 's/\./_/g'`
   echo "pull and build ${this_bundle}"
   curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/manifest/${this_bundle}/${this_bundle_version}/${this_bundle}  || \
+       -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_name}-buildcfg-${this_bundle_dot_version}  || \
       { cat 1>&2 <<EOF
-ERROR: pull of ${this_bundle} failed
+ERROR: pull of ${this_bundle_name}-buildcfg-${this_bundle_dot_version} failed
 EOF
         exit 1
       }
+   chmod +x ${this_bundle_name}-buildcfg-${this_bundle_dot_version}
    # now build these products
-   ( source ${this_bundle} ${bqual} || exit $? )
+   ( source ${this_bundle_name}-buildcfg-${this_bundle_dot_version} ${bqual} || exit $? )
 }
 
 
@@ -1006,7 +1007,10 @@ case ${build_type} in
     exit 1
 esac
 
-bundle="${3}"
+bundlename="${3}"
+bundle_version=`echo ${bundlename} | cut -f2 -d"-"`
+bundle_dot_version=`echo ${bundle_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+bundle=`echo ${bundlename} | cut -f1 -d"-"`-buildcfg-${bundle_dot_version}
 
 if (( ${darwin:-0} )) && \
    { [[ -x /usr/local/bin/homebrew ]] || \
@@ -1020,7 +1024,12 @@ fi
 
 [[ -n "$bundle" ]] && \
   [[ -f "${bundle}" ]] || \
-  { echo "ERROR: Could not find to specified bundle \"${bundle}\"." 1>&2; exit 1; }
+  { 
+    echo "ERROR: Could not find to specified bundle \"${bundle}\"." 1>&2
+    echo "Have these buildcfg files":
+    ls *buildcfg*
+    exit 1
+  }
 
 case ${bqual} in
     e5)

@@ -217,6 +217,7 @@ ERROR: pull of buildFW failed
 EOF
         exit 1
       }
+  chmod +x buildFW
 }
 
 ########################################################################
