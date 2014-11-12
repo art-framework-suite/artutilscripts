@@ -164,7 +164,7 @@ sub copy_manifest {
        if( $debug ) { print "DEBUG: $product $dotver \n"; }
        $dotver =~ s/\./_/g;
        my $version = "v".$dotver;
-       my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version/manifest;
+       my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version."/manifest";
        copy_to_scisoft( $scisoftdir );
     } else {
        print "$thisfile: $copyToSciSoft::filename is not a manifest\n";
@@ -179,7 +179,7 @@ sub copy_buildcfg {
     if( $debug ) { print "DEBUG: $product $dotver \n"; }
     $dotver =~ s/\./_/g;
     my $version = "v".$dotver;
-    my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version/buildcfg;
+    my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version."/buildcfg";
     copy_to_scisoft( $scisoftdir );
 }
 
