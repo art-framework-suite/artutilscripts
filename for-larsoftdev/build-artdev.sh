@@ -74,7 +74,7 @@ cd ${working_dir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/art/${version}/pullProducts || exit 1
 chmod +x pullProducts
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/v1_12_02/pullProducts-v1_12_02 || exit 1
-chmod +x pullProducts-v1_12_01
+chmod +x pullProducts-v1_12_02
 # source code tarballs MUST be pulled first
 ./pullProducts ${working_dir} source artdev || \
       { cat 1>&2 <<EOF
@@ -83,7 +83,7 @@ EOF
         exit 1
       }
 # pulling binaries is allowed to fail
-./pullProducts-v1_12_01 ${working_dir} ${flvr} artdev ${qual_set} ${build_type} 
+./pullProducts-v1_12_02 ${working_dir} ${flvr} artdev ${qual_set} ${build_type} 
 ./pullProducts ${working_dir} ${flvr} artdev-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
