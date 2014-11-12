@@ -187,10 +187,11 @@ parse_manifest()
 
 pull_buildcfg()
 {
+  cd ${working_dir}
   curl --fail --silent --location --insecure \
        -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg/${bundle}-buildcfg-${bundle_dot_version}  || \
       { cat 1>&2 <<EOF
-ERROR: pull of buildcfg files failed
+ERROR: pull of ${bundle}-buildcfg-${bundle_dot_version} failed
 EOF
         exit 1
       }
