@@ -85,7 +85,7 @@ EOF
 
 # pulling binaries is allowed to fail
 ./pullProducts-v1_12_02 ${working_dir} ${flvr} artdev ${qual_set} ${build_type} 
-./pullProducts ${working_dir} ${flvr} artdev-${version} ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
