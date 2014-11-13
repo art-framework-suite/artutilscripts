@@ -189,7 +189,19 @@ sub copy_script {
     # scripts are of the form name-version
     my $script=$parts[0];
     my $version=$parts[1];
-    if ( $script eq "pullProducts" ) { 
+    if ( $copyToSciSoft::filename eq "pullProducts" ) { 
+	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
+		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  copy_to_scisoft( $scisoftdir );
+    } elsif ( $copyToSciSoft::filename eq "buildFW" ) { 
+	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
+		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  copy_to_scisoft( $scisoftdir );
+    } elsif ( $copyToSciSoft::filename eq "copyToSciSoft" ) { 
+	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
+		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  copy_to_scisoft( $scisoftdir );
+    } elsif ( $script eq "pullProducts" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
 		  my $project="art";
 		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;

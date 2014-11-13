@@ -211,7 +211,7 @@ install_source()
   parse_manifest
   cd ${working_dir}
   curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildFW  || \
+       -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW  || \
       { cat 1>&2 <<EOF
 ERROR: pull of buildFW failed
 EOF
