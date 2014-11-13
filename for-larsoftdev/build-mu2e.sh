@@ -80,6 +80,6 @@ chmod +x pullProducts
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${working_dir} ${build_type} mu2e-${version} || exit 1
+./buildFW -t -b ${qual_set} -s s5 ${working_dir} ${build_type} mu2e-${version} || exit 1
 
 exit 0
