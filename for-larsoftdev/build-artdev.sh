@@ -71,7 +71,7 @@ then
  mkdir -p ${working_dir}
 fi
 cd ${working_dir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/art/${version}/pullProducts || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/v1_12_02/pullProducts-v1_12_02 || exit 1
 chmod +x pullProducts-v1_12_02

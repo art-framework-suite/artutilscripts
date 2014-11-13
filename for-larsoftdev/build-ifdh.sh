@@ -71,7 +71,7 @@ then
  mkdir -p ${working_dir}
 fi
 cd ${working_dir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/art/v1_12_04/pullProducts || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
 ./pullProducts ${working_dir} source art-v1_12_04 || exit 1
