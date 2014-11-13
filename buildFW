@@ -1046,13 +1046,21 @@ case ${bqual} in
         exit 1
 esac
 
-# temporary hack for art v1_12_00 and ifdhc v1_4_3b
+# ifdh uses p276 or p278
 case ${version_set} in
     s5)
-        ifdh_version_set=s4
+        ifdh_version_set=p278
+        ;;
+    s4)
+        ifdh_version_set=p278
+        ;;
+    s3)
+        ifdh_version_set=p276
         ;;
     *)
-        ifdh_version_set=${version_set}
+        echo "ERROR: Unrecognized version set ${version_set}." 1>&2
+        exit 1
+       
 esac
 
 bootstrap_ups
