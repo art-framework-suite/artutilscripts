@@ -1058,9 +1058,7 @@ case ${version_set} in
         ifdh_version_set=p276
         ;;
     *)
-        echo "ERROR: Unrecognized version set ${version_set}." 1>&2
-        exit 1
-       
+        ifdh_version_set=""
 esac
 
 bootstrap_ups
