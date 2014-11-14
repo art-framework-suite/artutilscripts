@@ -71,18 +71,18 @@ then
  mkdir -p ${working_dir}
 fi
 cd ${working_dir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${version}/pullProducts-${version} || exit 1
-chmod +x pullProducts-${version}
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts-${version} ${working_dir} source nu
+./pullProducts ${working_dir} source nu
 # pulling binaries is allowed to fail
-./pullProducts-${version} ${working_dir} ${flvr} artdev ${qual_set} ${build_type} 
-./pullProducts-${version} ${working_dir} ${flvr} mu2e ${qual_set} ${build_type} 
-./pullProducts-${version} ${working_dir} ${flvr} novaddt ${qual_set} ${build_type} 
-./pullProducts-${version} ${working_dir} ${flvr} nu ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} art-v1_12_04 ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} mu2e-v1_12_04 ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} novaddt-v1_12_04 ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} nu-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW-${version} -t -b ${qual_set} -s s5 ${working_dir} ${build_type} nu || exit 1
+./buildFW -t -b ${qual_set} -s s5 ${working_dir} ${build_type} nu-${version} || exit 1
 
 exit 0

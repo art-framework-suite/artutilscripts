@@ -78,7 +78,7 @@ esac
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building novaddt for ${version} ${dotver} ${basequal} ${build_type}"
+echo "building novaddt-${version} for ${version} ${dotver} ${basequal} ${build_type}"
 
 flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
 echo "flavor is ${flvr}"
@@ -92,10 +92,11 @@ then
  mkdir -p ${working_dir}
 fi
 cd ${working_dir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${version}/pullProducts-${version} || exit 1
-chmod +x pullProducts-${version}
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts-${version} ${working_dir} source novaddt || exit 1
+./pullProducts ${working_dir} source novaddt-${version} || exit 1
+# s3 and s4 are using the old build style
 if [ "${squal}" = "s3" ]
 then
   curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${sver}/pullProducts-${sver} || exit 1
@@ -109,16 +110,16 @@ then
   curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${sver}/pullProducts-${sver} || exit 1
   chmod +x pullProducts-${sver}
   # source code tarballs MUST be pulled first
-  ./pullProducts-${sver} ${working_dir} source novaddt || exit 1
+  ./pullProducts-${sver} ${working_dir} source novaddt-${version} || exit 1
   # pulling binaries is allowed to fail
   ./pullProducts-${sver} ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
 else
   # pulling binaries is allowed to fail
-  ./pullProducts-${version} ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
+  ./pullProducts ${working_dir} ${flvr} art-v1_12_04 ${basequal} ${build_type} 
 fi
 echo
 echo "begin build"
 echo
-./buildFW-${version} -t -b ${basequal} -s ${squal} ${working_dir} ${build_type} novaddt || exit 1
+./buildFW -t -b ${basequal} -s ${squal} ${working_dir} ${build_type} novaddt-${version} || exit 1
 
 exit 0
