@@ -74,7 +74,7 @@ cd ${working_dir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${working_dir} source nu
+./pullProducts ${working_dir} source nu-${version}
 # pulling binaries is allowed to fail
 ./pullProducts ${working_dir} ${flvr} art-v1_12_04 ${qual_set} ${build_type} 
 ./pullProducts ${working_dir} ${flvr} mu2e-v1_12_04 ${qual_set} ${build_type} 
