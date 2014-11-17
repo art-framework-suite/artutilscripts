@@ -8,6 +8,11 @@
 # pull*, build*, check* - release scripts
 # *buildcfg* - build configure scripts
 
+# the default copy is via scisoftportal.fnal.gov
+# other options
+#  --node [username@]<some other machine>
+#  --local
+
 use strict;
 use warnings;
 
@@ -21,9 +26,9 @@ if( $#ARGV < 0 ) {
     print "  Options:\n";
     print "      -d : for debugging printout\n";
     print "      -n : this is a dry run\n";
-    print "      --node: machine to use if /nasroot/SciSoft is not locally mounted\n";
+    print "      --node: override the default username and machine\n";
     print "              for example, --node cluck.fnal.gov\n";
-    print "                       or  --node username\@cluck.fnal.gov\n";
+    print "                       or  --node username\@scisoftportal.fnal.gov\n";
     print "\n";
     print "\n";
     exit 1;
@@ -42,6 +47,8 @@ while ( $iter < $#ARGV ) {
     print "Debug switch is ON\n";
   } elsif ( $ARGV[$iter] eq "-n" ) { 
     $not_dry_run = 0;
+  } elsif ( $ARGV[$iter] eq "--local" ) { 
+    ++$iter;
   } elsif ( $ARGV[$iter] eq "--node" ) { 
     ++$iter;
     $machine = $ARGV[$iter];
