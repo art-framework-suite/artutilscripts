@@ -39,7 +39,7 @@ my $debug=0;
 my $not_dry_run=1;
 my @filelist = ();
 my $iter = -1;
-my $machine = 0;
+my $machine = "scisoftportal.fnal.gov";
 while ( $iter < $#ARGV ) {
   ++$iter;
   if ( $ARGV[$iter] eq "-d" ) { 
