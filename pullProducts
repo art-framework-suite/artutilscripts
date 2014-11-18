@@ -153,8 +153,10 @@ function check_install()
 get_manifest()
 {
   local mname=${1}
-  curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest/${mname}  || \
+  local newlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest
+  local oldlocation=http://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}
+  curl --fail --silent --location --insecure -O ${newlocation}/${mname} || \
+  curl --fail --silent --location --insecure -O ${oldlocation}/${mname} || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${mname} failed
 EOF
@@ -188,14 +190,24 @@ parse_manifest()
 pull_buildcfg()
 {
   cd ${working_dir}
-  curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg/${bundle}-buildcfg-${bundle_dot_version}  || \
+  local newbldlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg
+  local oldbldlocation=http://scisoft.fnal.gov/scisoft/projects/${bundle}/${bundle_version}
+  local mybuildcfg=${bundle}-buildcfg-${bundle_dot_version}
+  local mybuildscript=""
+  case ${bundle} in
+    "art" ) mybuildscript=buildFW-${bundle_version} ;;
+    "larsoft" ) mybuildscript=buildLAr-${bundle_version} ;;
+    *) mybuildscript=buildFW-${bundle_version}
+  esac
+  curl --fail --silent --location --insecure -O ${newbldlocation}/${mybuildcfg}  || \
+  curl --fail --silent --location --insecure -O ${oldbldlocation}/${mybuildscript}  || \
       { cat 1>&2 <<EOF
-ERROR: pull of ${bundle}-buildcfg-${bundle_dot_version} failed
+ERROR: pull of ${mybuildcfg} or ${mybuildscript} failed
 EOF
         exit 1
       }
-  chmod +x ${bundle}-buildcfg-${bundle_dot_version}
+  if [ -e ${mybuildcfg} ]; then chmod +x ${mybuildcfg}; fi
+  if [ -e ${mybuildscript} ]; then chmod +x ${mybuildscript}; fi
 }
 
 install_source()
