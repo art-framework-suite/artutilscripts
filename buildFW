@@ -1015,6 +1015,7 @@ bundle=`echo ${bundlename} | cut -f1 -d"-"`-buildcfg-${bundle_dot_version}
 
 if (( ${darwin:-0} )) && \
    { [[ -x /usr/local/bin/homebrew ]] || \
+     [[ -x /usr/local/bin/brew ]]  || \
      [[ -x /usr/local/bin/port ]]; }; then
   cat 1>&2 <<EOF
 ERROR: homebrew or macports installation detected in /usr/local. Build would
@@ -1026,7 +1027,7 @@ fi
 [[ -n "$bundle" ]] && \
   [[ -f "${bundle}" ]] || \
   { 
-    echo "ERROR: Could not find to specified bundle \"${bundle}\"." 1>&2
+    echo "ERROR: Could not find specified bundle \"${bundle}\"." 1>&2
     echo "Have these buildcfg files":
     ls *buildcfg*
     exit 1
