@@ -900,6 +900,7 @@ function find_scriptdir() {
 
 function build_bundle() {
   local this_bundle=${1}
+  cd ${scriptdir}
   # first, get the bundle manifest
   this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
   this_bundle_dot_version=`echo ${this_bundle} | cut -f2 -d"-"`
@@ -918,7 +919,7 @@ EOF
       }
    chmod +x ${this_bundle_name}-buildcfg-${this_bundle_dot_version}
    # now build these products
-   ( source ${this_bundle_name}-buildcfg-${this_bundle_dot_version} ${bqual} || exit $? )
+   ( source ${scriptdir}/${this_bundle_name}-buildcfg-${this_bundle_dot_version} ${bqual} || exit $? )
 }
 
 
@@ -1084,7 +1085,7 @@ prep_bundle ${bundle}
 
 echo "INFO: Assembling bundle \"$bundle\"."
 
-source ${bundle} ${bqual}
+source ${scriptdir}/${bundle} ${bqual}
 
 echo "INFO: Bundle \"$bundle\" complete."
 
