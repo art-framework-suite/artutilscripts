@@ -40,8 +40,8 @@ qual_set="${2}"
 build_type=${3}
 
 case ${qual_set} in
-  e5) ;;
-  e6) ;;
+  e5) sver=s5 ;;
+  e6) sver=s5 ;;
   *)
     usage
     exit 1
@@ -80,6 +80,6 @@ chmod +x pullProducts
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} -s s5 ${working_dir} ${build_type} mu2e-${version} || exit 1
+./buildFW -t -b ${qual_set} -s ${sver} ${working_dir} ${build_type} mu2e-${version} || exit 1
 
 exit 0
