@@ -27,5 +27,10 @@ if [[ $have_lsb_release > 0 ]]
 then
    lsb_release -a
 fi
+echo ""
+echo "result of uname"
+uname
+uname -r
+echo ""
 
 exit 0
