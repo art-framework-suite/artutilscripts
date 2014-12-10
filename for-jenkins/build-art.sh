@@ -61,8 +61,19 @@ dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
-flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
-echo "flavor is ${flvr}"
+OS=`uname`
+if [ "${OS}" = "Linux" ]
+then
+  flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+elif [ "${OS}" = "Darwin" ]
+then
+  flvr=d`uname -r | cut -f1 -d"."`
+else 
+  echo "ERROR: unrecognized operating system ${OS}"
+  exit 1
+fi
+echo "build flavor is ${flvr}"
+echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
