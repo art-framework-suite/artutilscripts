@@ -100,4 +100,11 @@ echo "begin build"
 echo
 ./buildFW -t -b ${qual_set} ${working_dir} ${build_type} art-${version} || exit 1
 
+echo
+echo "move files"
+echo
+mkdir -p $WORKSPACE/copyBack
+mv *.bz2  $WORKSPACE/copyBack/ || exit 1
+mv *.txt  $WORKSPACE/copyBack/ || exit 1
+
 exit 0
