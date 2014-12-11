@@ -35,7 +35,6 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-#working_dir=/data/build/artdev-${dotver}/${qualdir}/${build_type}
 working_dir=${WORKSPACE}
 version=${GVER}
 qual_set="${QUAL}"
@@ -59,7 +58,7 @@ esac
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the geant4 distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -88,13 +87,13 @@ chmod +x pullProducts
 # source code tarballs MUST be pulled first
 ./pullProducts ${working_dir} source build_base-${gccver} || \
       { cat 1>&2 <<EOF
-ERROR: pull of art-${version} failed
+ERROR: pull of build_base-${version} failed
 EOF
         exit 1
       }
 ./pullProducts ${working_dir} source geant4-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of art-${version} failed
+ERROR: pull of geant4-${version} failed
 EOF
         exit 1
       }
