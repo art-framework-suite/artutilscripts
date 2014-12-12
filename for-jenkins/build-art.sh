@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# pull source code in $WORKSPACE/source
+# build in $WORKSPACE/build
+# copyback directory is $WORKSPACE/copyBack
+
 usage()
 {
   cat 1>&2 <<EOF
@@ -78,11 +82,14 @@ echo ""
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
-if [ ! -d ${working_dir} ]
-then
- mkdir -p ${working_dir}
-fi
-cd ${working_dir} || exit 1
+
+blddir=${working_dir}/build
+srcdir=${working_dir}/source
+mkdir -p ${srcdir} || exit 1
+mkdir -p ${blddir} || exit 1
+mkdir -p $WORKSPACE/copyBack || exit 1
+
+cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
@@ -92,19 +99,24 @@ ERROR: pull of art-${version} failed
 EOF
         exit 1
       }
+mv ${blddir}/*source* ${srcdir}/
 
+cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${working_dir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${working_dir} ${build_type} art-${version} || exit 1
+./buildFW -t -b ${qual_set} ${working_dir} ${build_type} art-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 
 echo
 echo "move files"
 echo
-mkdir -p $WORKSPACE/copyBack
-mv *.bz2  $WORKSPACE/copyBack/ || exit 1
-mv *.txt  $WORKSPACE/copyBack/ || exit 1
+mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0

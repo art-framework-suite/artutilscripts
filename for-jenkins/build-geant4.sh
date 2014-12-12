@@ -2,6 +2,7 @@
 
 # pull source code in $WORKSPACE/source
 # build in $WORKSPACE/build
+# copyback directory is $WORKSPACE/copyBack
 
 usage()
 {
