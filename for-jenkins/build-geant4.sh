@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# pull source code in $WORKSPACE/source
+# build in $WORKSPACE/build
+
 usage()
 {
   cat 1>&2 <<EOF
@@ -77,41 +80,47 @@ echo ""
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
-if [ ! -d ${working_dir} ]
-then
- mkdir -p ${working_dir}
-fi
-cd ${working_dir} || exit 1
+
+blddir=${working_dir}/build
+srcdir=${working_dir}/source
+mkdir -p ${srcdir} || exit 1
+mkdir -p ${blddir} || exit 1
+
+
+cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${working_dir} source build_base-${gccver} || \
+./pullProducts ${blddir} source build_base-${gccver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of build_base-${version} failed
 EOF
         exit 1
       }
-./pullProducts ${working_dir} source geant4-${version} || \
+./pullProducts ${blddir} source geant4-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of geant4-${version} failed
 EOF
         exit 1
       }
+mv *source* ${srcdir}/
 
+cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${working_dir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
-./pullProducts ${working_dir} ${flvr} geant4-${version} ${qual_set} ${build_type} 
+${srcdir}/pullProducts ${blddir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
+${srcdir}/pullProducts ${blddir} ${flvr} geant4-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${working_dir} ${build_type} build_base-${gccver} || exit 1
-./buildFW -t -b ${qual_set} ${working_dir} ${build_type} geant4-${version} || exit 1
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} build_base-${gccver} || exit 1
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} geant4-${version} || exit 1
 
 echo
 echo "move files"
 echo
-mkdir -p $WORKSPACE/copyBack
-mv *.bz2  $WORKSPACE/copyBack/ || exit 1
-mv *.txt  $WORKSPACE/copyBack/ || exit 1
+mkdir -p $WORKSPACE/copyBack || exit 1
+mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0
