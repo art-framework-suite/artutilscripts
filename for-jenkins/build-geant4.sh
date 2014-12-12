@@ -85,6 +85,7 @@ blddir=${working_dir}/build
 srcdir=${working_dir}/source
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+mkdir -p $WORKSPACE/copyBack || exit 1
 
 
 cd ${blddir} || exit 1
@@ -103,22 +104,27 @@ ERROR: pull of geant4-${version} failed
 EOF
         exit 1
       }
-mv *source* ${srcdir}/
+mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-${srcdir}/pullProducts ${blddir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
-${srcdir}/pullProducts ${blddir} ${flvr} geant4-${version} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} geant4-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} build_base-${gccver} || exit 1
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} geant4-${version} || exit 1
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} build_base-${gccver} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} geant4-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 
 echo
 echo "move files"
 echo
-mkdir -p $WORKSPACE/copyBack || exit 1
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 mv ${blddir}/*.log  $WORKSPACE/copyBack/
