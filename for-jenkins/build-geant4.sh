@@ -88,6 +88,8 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 if [ "${qual_set}" = "e6:qt" ] && [ "${flvr}" = "slf6" ]
 then
   echo "The QT build is supported for ${flvr}"
@@ -106,7 +108,6 @@ blddir=${working_dir}/build
 srcdir=${working_dir}/source
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
 
 
 cd ${blddir} || exit 1
