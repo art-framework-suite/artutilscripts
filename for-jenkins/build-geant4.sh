@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e5, e6
+  qual_set         Supported qualifier sets: e5, e6, e6:qt
 
   build_type       debug, prof
 
@@ -45,8 +45,18 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  e5) gccver=v4_8_2 ;;
-  e6) gccver=v4_9_1 ;;
+  e5) 
+    basequal=e5
+    gccver=v4_8_2
+    ;;
+  e6) 
+    basequal=e6
+    gccver=v4_9_1 ;;
+    ;;
+  e6:qt)
+    basequal=e6
+    gccver=v4_9_1 ;;
+    ;;
   *)
     usage
     exit 1
@@ -77,6 +87,16 @@ else
 fi
 echo "build flavor is ${flvr}"
 echo ""
+
+if [ "${qual_set}" = "e6:qt" ] && [ "${flvr}" = "slf6" ]
+then
+  echo "The QT build is supported for ${flvr}"
+  echo
+else
+  echo "The QT build is NOT supported for ${flvr}"
+  echo
+  exit 0
+fi
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
@@ -109,12 +129,12 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} geant4-${version} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} geant4-${version} ${qualdir} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} build_base-${gccver} || \
+./buildFW -t -b ${basequal} ${blddir} ${build_type} build_base-${gccver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
