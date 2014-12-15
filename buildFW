@@ -110,6 +110,8 @@ Options:
   -b    Specify basequal (REQUIRED: no default).
   -f    Force already-built packages to be rebuilt.
   -h    This help.
+  -l    Specify an additional manifest label.
+        For instance, the geant4 build might use an optional "qt" label
   -s    Specify version set for those packages requiring it
   -t    Make package tarfiles.
   -U    Force packaged version of UPS to be built and/or made current.
@@ -929,7 +931,7 @@ EOF
 # Make sure we know our bundle version and manifest filename.
 function prep_bundle() {
   echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
-  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}-${build_type}_MANIFEST.txt
+  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}${label:+-${label}}-${build_type}_MANIFEST.txt
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
   pname=ups; pver=v5_1_2; pquals=""; add_to_manifest
@@ -945,10 +947,13 @@ current_os=$(uname)
 logdir=$(/bin/pwd)
 scriptdir=$(find_scriptdir)
 
-while getopts :b:fhs:tU OPT; do
+while getopts :b:l:fhs:tU OPT; do
   case ${OPT} in
     b)
       bqual=$OPTARG
+      ;;
+    l)
+      label=$OPTARG
       ;;
     f)
       (( force = 1 ))

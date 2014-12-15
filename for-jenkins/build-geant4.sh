@@ -44,6 +44,7 @@ version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+label=""
 case ${qual_set} in
   e5) 
     basequal=e5
@@ -55,6 +56,7 @@ case ${qual_set} in
     ;;
   e6:qt)
     basequal=e6
+    label="-l qt"
     gccver=v4_9_1
     ;;
   *)
@@ -141,7 +143,7 @@ echo
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} geant4-${version} || \
+./buildFW -t -b ${basequal} ${label} ${blddir} ${build_type} geant4-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
