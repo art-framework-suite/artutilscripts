@@ -97,11 +97,15 @@ if [ "${qual_set}" = "e6:qt" ] && [ "${flvr}" = "slf6" ]
 then
   echo "The QT build is supported for ${flvr}"
   echo
-else
+elif [ "${qual_set}" = "e6:qt" ]
+then
   echo "The QT build is NOT supported for ${flvr}"
   echo "The QT build is NOT supported for ${flvr}" > $WORKSPACE/copyBack/unsupported_build_request
   echo
   exit 0
+else
+  echo "building without QT for ${flvr}"
+  echo
 fi
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
