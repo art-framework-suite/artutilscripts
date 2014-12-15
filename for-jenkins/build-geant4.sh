@@ -51,11 +51,11 @@ case ${qual_set} in
     ;;
   e6) 
     basequal=e6
-    gccver=v4_9_1 ;;
+    gccver=v4_9_1
     ;;
   e6:qt)
     basequal=e6
-    gccver=v4_9_1 ;;
+    gccver=v4_9_1
     ;;
   *)
     usage
