@@ -3,6 +3,10 @@
 # This gives you a dump with everything in one huge line
 # curl -F "web=@;type=text/html" https://buildmaster.fnal.gov/view/Art/job/nu-release-build/BUILDTYPE=debug,label1=swarm,label2=SLF6/lastSuccessfulBuild/artifact/copyBack/ > page_dump
 # chop it up
+# artifact link:
+# https://buildmaster.fnal.gov/view/Art/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=OS_X/lastSuccessfulBuild/artifact/copyBack/
+# https://buildmaster.fnal.gov/view/Art/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=OS_X/lastSuccessfulBuild/artifact/copyBack/fhiclcpp-3.01.03-d13-x86_64-e6-debug.tar.bz2
+# https://buildmaster.fnal.gov/view/Art/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=OS_X/lastSuccessfulBuild/artifact/copyBack/cpp0x-1.04.08-d13-x86_64-e6-debug.tar.bz2
 
 usage()
 {
@@ -57,7 +61,7 @@ do
   do
      btype=${build_array[$j]}
 
-    url="https://buildmaster.fnal.gov/view/Art/job/nu-release-build/BUILDTYPE=${btype},label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+    url="${release_url}/BUILDTYPE=${btype},label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
 
     artifacts=(`curl -F "web=@;type=text/html" ${url} \
       | sed -e 's/<\/a>/<\/a>\n/g' \
@@ -69,10 +73,8 @@ do
 
     for (( k=0; k<${#artifacts[@]}; k++ ));
     do
-      echo
-      echo ${artifacts[$i]}
-      cmd="scp -p ${url}/${artifacts[$k]} ."
-      echo ${cmd}
+      echo "copy ${url}/${artifacts[$k]}"
+      curl -O ${url}/${artifacts[$k]}
     done
 
   done
