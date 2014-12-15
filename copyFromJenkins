@@ -1,0 +1,82 @@
+#!/bin/bash
+
+# This gives you a dump with everything in one huge line
+# curl -F "web=@;type=text/html" https://buildmaster.fnal.gov/view/Art/job/nu-release-build/BUILDTYPE=debug,label1=swarm,label2=SLF6/lastSuccessfulBuild/artifact/copyBack/ > page_dump
+# chop it up
+
+usage()
+{
+    echo "$(basename ${0}) <release url> [build type] [OS]"
+    echo "    NOTE: this script uses the last successful build"
+    echo "    release url might be https://buildmaster.fnal.gov/view/Art/job/nu-release-build"
+    echo "    if build type is not specified, both debug and prof will be copied"
+    echo "    if OS is not specified, the script will look for SLF5, SLF6, and OS_X"
+}
+
+release_url="${1}"
+
+if [ -z ${release_url} ]
+then
+  echo "ERROR: please specify at least the release url"
+  usage
+  exit 1
+fi
+
+build_type="${2}"
+build_os="${3}"
+
+case ${build_type} in
+  debug)  
+    build_array=(${build_type}) ;;
+  opt)  
+    build_array=(${build_type}) ;;
+  prof)
+    build_array=(${build_type}) ;;
+  *)
+    echo "will copy debug and prof artifacts"
+    build_array=(debug prof)
+esac
+
+case ${build_os} in
+  SLF5)  
+    os_array=(${build_os}) ;;
+  SLF6)  
+    os_array=(${build_os}) ;;
+  OS_X)
+    os_array=(${build_os}) ;;
+  *)
+    echo "will copy artifacts for SLF5 SLF6 OS_X"
+    os_array=(SLF5 SLF6 OS_X)
+esac
+
+for (( i=0; i<${#os_array[@]}; i++ ));
+do
+  OS=${os_array[$i]}
+
+  for (( j=0; j<${#build_array[@]}; j++ ));
+  do
+     btype=${build_array[$j]}
+
+    url="https://buildmaster.fnal.gov/view/Art/job/nu-release-build/BUILDTYPE=${btype},label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+
+    artifacts=(`curl -F "web=@;type=text/html" ${url} \
+      | sed -e 's/<\/a>/<\/a>\n/g' \
+      | sed -e 's/<a href/\n <a href/g' \
+      | grep view | grep -v \/view \
+      | sed -e 's/<a href=\"//' \
+      | sed -e 's/\">view<\/a>//' \
+      | sed -e 's/\/\*view\*\///'`)
+
+    for (( k=0; k<${#artifacts[@]}; k++ ));
+    do
+      echo
+      echo ${artifacts[$i]}
+      cmd="scp -p ${url}/${artifacts[$k]} ."
+      echo ${cmd}
+    done
+
+  done
+
+done
+
+exit 0
