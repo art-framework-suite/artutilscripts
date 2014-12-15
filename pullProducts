@@ -156,6 +156,7 @@ get_manifest()
   curl --fail --silent --location --insecure -O ${oldlocation}/${mname} || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${mname} failed
+       Please check the spelling and try again
 EOF
         exit 1
       }
