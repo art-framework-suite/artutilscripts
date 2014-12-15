@@ -88,6 +88,7 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
+rm -rf $WORKSPACE/copyBack
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 if [ "${qual_set}" = "e6:qt" ] && [ "${flvr}" = "slf6" ]
@@ -96,6 +97,7 @@ then
   echo
 else
   echo "The QT build is NOT supported for ${flvr}"
+  echo "The QT build is NOT supported for ${flvr}" > $WORKSPACE/copyBack/unsupported_build_request
   echo
   exit 0
 fi
