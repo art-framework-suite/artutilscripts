@@ -1,28 +1,19 @@
 #!/bin/bash
 
-# This gives you a dump with everything in one huge line
-# curl -F "web=@;type=text/html" https://buildmaster.fnal.gov/view/Art/job/nu-release-build/BUILDTYPE=debug,label1=swarm,label2=SLF6/lastSuccessfulBuild/artifact/copyBack/ > page_dump
-# chop it up
-# artifact link:
-# https://buildmaster.fnal.gov/view/Art/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=OS_X/lastSuccessfulBuild/artifact/copyBack/
-# https://buildmaster.fnal.gov/view/Art/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=OS_X/lastSuccessfulBuild/artifact/copyBack/fhiclcpp-3.01.03-d13-x86_64-e6-debug.tar.bz2
-# https://buildmaster.fnal.gov/view/Art/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=OS_X/lastSuccessfulBuild/artifact/copyBack/cpp0x-1.04.08-d13-x86_64-e6-debug.tar.bz2
-# other links:
-# https://buildmaster.fnal.gov/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=SLF5/lastSuccessfulBuild/artifact/copyBack/
-# https://buildmaster.fnal.gov/job/art-release-build/BUILDTYPE=debug,label1=swarm,label2=SLF5/lastSuccessfulBuild/artifact/copyBack/cetlib-1.08.00-slf5-x86_64-e6-debug.tar.bz2
+# copy the artifacts from the last succcessful build of a Jenkins project
 
 usage()
 {
-    echo "$(basename ${0}) <release url> [build type] [OS]"
-    echo "    NOTE: this script uses the last successful build"
-    echo "    release url might be https://buildmaster.fnal.gov/view/Art/job/nu-release-build"
+    echo "$(basename ${0}) <project> [build type] [OS]"
+    echo "    NOTE: this script pulls the last successful build"
+    echo "    The Jenkins project name (e.g., geant4-release-build) is required"
     echo "    if build type is not specified, both debug and prof will be copied"
     echo "    if OS is not specified, the script will look for SLF5, SLF6, and OS_X"
 }
 
-release_url="${1}"
+project="${1}"
 
-if [ -z ${release_url} ]
+if [ -z ${project} ]
 then
   echo "ERROR: please specify at least the release url"
   usage
@@ -64,7 +55,7 @@ do
   do
      btype=${build_array[$j]}
 
-    url="${release_url}/BUILDTYPE=${btype},label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+    url="https://buildmaster.fnal.gov/job/${project}/BUILDTYPE=${btype},label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
 
     artifacts=(`curl -F "web=@;type=text/html" ${url} \
       | sed -e 's/<\/a>/<\/a>\n/g' \
