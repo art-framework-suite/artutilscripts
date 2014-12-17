@@ -17,7 +17,7 @@ Arguments:
   
   OS               Supported os distributions: slf5, slf6, d13
  
-  bundle-spec      Bundle name and version, e.g., artdaq-1.12.04
+  bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
   qual_set         Some possible qualifier sets: 
 		   e5

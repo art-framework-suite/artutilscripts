@@ -123,7 +123,7 @@ Arguments:
   build-spec    debug, opt or prof.
 
   bundle-spec   Bundle identifier: 
-                artdev-1.12.00 (e.g.)
+                art-1.12.00 (e.g.)
                 
 EOF
 }
