@@ -1,0 +1,81 @@
+#!/bin/bash
+
+# pull source code in $WORKSPACE/source
+# build in $WORKSPACE/build
+# copyback directory is $WORKSPACE/copyBack
+
+# These basic products have no qualifiers
+
+working_dir=${WORKSPACE}
+version=${BVER}
+
+if [ -z ${working_dir} ]
+then
+  echo "ERROR: the working directory is undefined"
+  exit 1
+fi
+if [ -z ${version} ]
+then
+  echo "ERROR: the release version is undefined"
+  exit 1
+fi
+
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+
+echo "building the base distribution for ${version} ${dotver}"
+
+OS=`uname`
+if [ "${OS}" = "Linux" ]
+then
+  flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+elif [ "${OS}" = "Darwin" ]
+then
+  flvr=d`uname -r | cut -f1 -d"."`
+else 
+  echo "ERROR: unrecognized operating system ${OS}"
+  exit 1
+fi
+echo "build flavor is ${flvr}"
+echo ""
+
+rm -rf $WORKSPACE/copyBack
+mkdir -p $WORKSPACE/copyBack || exit 1
+
+set -x
+
+blddir=${working_dir}/build
+srcdir=${working_dir}/source
+mkdir -p ${srcdir} || exit 1
+mkdir -p ${blddir} || exit 1
+
+
+cd ${blddir} || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+chmod +x pullProducts
+# source code tarballs MUST be pulled first
+./pullProducts ${blddir} source build_base-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-${version} failed
+EOF
+        exit 1
+      }
+mv ${blddir}/*source* ${srcdir}/
+
+cd ${blddir} || exit 1
+# pulling binaries is allowed to fail
+./pullProducts ${blddir} ${flvr} build_base-${version} ${basequal} ${build_type} 
+echo
+echo "begin build"
+echo
+./buildFW -t -b ${basequal} ${blddir} ${build_type} build_base-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+
+echo
+echo "move files"
+echo
+mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+
+exit 0
