@@ -63,11 +63,11 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${version} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} build_base-${version} e6 prof 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} build_base-${version} || \
+./buildFW -t -b e6 ${blddir} prof build_base-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
