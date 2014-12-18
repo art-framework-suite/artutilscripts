@@ -30,6 +30,8 @@ case ${build_type} in
     build_array=(${build_type}) ;;
   prof)
     build_array=(${build_type}) ;;
+  none)
+    build_array=(${build_type}) ;;
   *)
     echo "will copy debug and prof artifacts"
     build_array=(debug prof)
@@ -53,9 +55,14 @@ do
 
   for (( j=0; j<${#build_array[@]}; j++ ));
   do
-     btype=${build_array[$j]}
+    if [ "${build_array[$j]}" = "none" ]
+    then
+      btype=""
+    else
+      btype="BUILDTYPE=${build_array[$j]},"
+    fi
 
-    url="https://buildmaster.fnal.gov/job/${project}/BUILDTYPE=${btype},label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+    url="https://buildmaster.fnal.gov/job/${project}/${btype}label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
 
     artifacts=(`curl -F "web=@;type=text/html" ${url} \
       | sed -e 's/<\/a>/<\/a>\n/g' \
