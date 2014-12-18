@@ -48,6 +48,14 @@ srcdir=${working_dir}/source
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
+case ${version} in
+  v4_9_1) bqual=e6 ;;
+  v4_9_2) bqual=e7 ;;
+  *)
+    echo "ERROR: unrecognized base build version ${version}"
+    exit 1
+esac
+
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
@@ -63,11 +71,11 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${version} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} build_base-${version} ${bqual} prof 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} build_base-${version} || \
+./buildFW -t -b ${bqual} ${blddir} prof build_base-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }

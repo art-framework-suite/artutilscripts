@@ -22,6 +22,7 @@ Arguments:
   qual_set         Some possible qualifier sets: 
 		   e5
 		   e6
+		   e7
 		   s3-e5
 		   s5-e6
 
@@ -238,8 +239,6 @@ current_os=$(uname)
 [[ "${current_os}" == Darwin ]] && (( darwin = 1 ))
 
 
-bqual=e6
-gccqual=gcc491
 logdir=$(/bin/pwd)
 
 while getopts :fh OPT; do
