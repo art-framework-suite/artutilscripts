@@ -931,7 +931,7 @@ EOF
 # Make sure we know our bundle version and manifest filename.
 function prep_bundle() {
   echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
-  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}${label:+-${label}}-${build_type}_MANIFEST.txt
+  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}${build_label:+-${build_label}}-${build_type}_MANIFEST.txt
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
   pname=ups; pver=v5_1_2; pquals=""; add_to_manifest
@@ -953,7 +953,7 @@ while getopts :b:l:fhs:tU OPT; do
       bqual=$OPTARG
       ;;
     l)
-      label=$OPTARG
+      build_label=$OPTARG
       ;;
     f)
       (( force = 1 ))
