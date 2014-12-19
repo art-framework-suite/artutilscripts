@@ -54,7 +54,6 @@ case ${qual_set} in
      basequal=e6
      squal=s5
   ;;
-  *)
   s6:e6) 
      basequal=e6
      squal=s6
