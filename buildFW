@@ -144,7 +144,8 @@ case `uname -s` in
         echo "Unknown OS: `uname -s`" 1>&2
 	exit 1;
 esac
-export CETPKG_J=${result}
+(( half=${result}/2 ))
+export CETPKG_J=${half}
 }
 
 ########################################################################
@@ -1059,6 +1060,9 @@ esac
 
 # ifdh uses p276 or p278
 case ${version_set} in
+    s6)
+        ifdh_version_set=p278
+        ;;
     s5)
         ifdh_version_set=p278
         ;;
@@ -1091,6 +1095,9 @@ else
 fi
 
 prep_bundle ${bundle}
+
+set_ncores
+echo "INFO: build will use ${CETPKG_J} cores"
 
 echo "INFO: Assembling bundle \"$bundle\"."
 
