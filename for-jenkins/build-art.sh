@@ -83,9 +83,11 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
-blddir=${working_dir}/build
 srcdir=${working_dir}/source
 mkdir -p ${srcdir} || exit 1
+# start with a clean build directory
+blddir=${working_dir}/build
+rm -rf ${blddir}
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
@@ -93,7 +95,7 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${working_dir} source art-${version} || \
+./pullProducts ${blddir} source art-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${version} failed
 EOF
@@ -103,11 +105,12 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${working_dir} ${flvr} art-${version} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} art-v1_12_04 ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${working_dir} ${build_type} art-${version} || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
