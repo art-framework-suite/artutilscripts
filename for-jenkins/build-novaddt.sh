@@ -7,36 +7,13 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
 
 Options:
 
   -h    This help.
 
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e5, e6
-
-  build_type       debug, prof
-
 EOF
 }
-
-while getopts :h OPT; do
-  case ${OPT} in
-    h)
-      usage
-      exit 1
-      ;;
-    *)
-      usage
-      exit 1
-  esac
-done
-shift `expr $OPTIND - 1`
-OPTIND=1
 
 working_dir=${WORKSPACE}
 version=${ARTVER}
