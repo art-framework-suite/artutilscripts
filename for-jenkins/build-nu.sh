@@ -55,6 +55,11 @@ case ${qual_set} in
      squal=s5
      artver=v1_12_04
   ;;
+  s6:e6) 
+     basequal=e6
+     squal=s6
+     artver=v1_12_05
+  ;;
   *)
     usage
     exit 1
@@ -92,6 +97,11 @@ set -x
 
 blddir=${working_dir}/build
 srcdir=${working_dir}/source
+# start with clean directories
+rm -rf ${blddir}
+rm -rf ${srcdir}
+rm -rf $WORKSPACE/copyBack 
+# now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
@@ -100,7 +110,7 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${working_dir} source nu-${version} || \
+./pullProducts ${blddir} source nu-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${version} failed
 EOF
@@ -110,12 +120,13 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${working_dir} ${flvr} art-${artver} ${basequal} ${build_type} 
-./pullProducts ${working_dir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-v1_07_00 s5-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} -s ${squal} ${working_dir} ${build_type} nu-${version} || \
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} nu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
