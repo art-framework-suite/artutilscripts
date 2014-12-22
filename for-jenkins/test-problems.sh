@@ -63,6 +63,8 @@ EOF
 # build tbb
 
 cd ${blddir}/tbb/${version}
-./build_tbb.sh ${blddir} e6  ${build_type} tar 
+./build_tbb.sh ${blddir} e6  ${build_type} tar || exit 1
+
+cp -p ${blddir}/tbb*bz2 $WORKSPACE/copyBack/
 
 exit 0
