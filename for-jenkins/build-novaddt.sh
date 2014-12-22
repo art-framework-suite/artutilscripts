@@ -21,6 +21,11 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
+  s6:e6) 
+     basequal=e6
+     squal=s6
+     artver=v1_12_05
+  ;;
   s5:e5) 
      basequal=e5
      squal=s5
@@ -31,10 +36,20 @@ case ${qual_set} in
      squal=s5
      artver=v1_12_04
   ;;
-  s6:e6) 
+  s4:e5) 
+     basequal=e5
+     squal=s4
+     artver=v1_11_03
+  ;;
+  s4:e6) 
      basequal=e6
-     squal=s6
-     artver=v1_12_05
+     squal=s4
+     artver=v1_11_03
+  ;;
+  s3) 
+     basequal=e5
+     squal=s3
+     artver=v1_10_00b
   ;;
   *)
     usage
@@ -86,6 +101,12 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
+./pullProducts ${blddir} source art-${artver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of art-${artver} failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source novaddt-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of novaddt-${version} failed
@@ -97,7 +118,6 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} novaddt-v1_04_07 s5-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} novaddt-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"

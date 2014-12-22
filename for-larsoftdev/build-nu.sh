@@ -76,13 +76,13 @@ chmod +x pullProducts
 # source code tarballs MUST be pulled first
 ./pullProducts ${working_dir} source nu-${version}
 # pulling binaries is allowed to fail
-./pullProducts ${working_dir} ${flvr} art-v1_12_04 ${qual_set} ${build_type} 
-./pullProducts ${working_dir} ${flvr} mu2e-v1_12_04 ${qual_set} ${build_type} 
-./pullProducts ${working_dir} ${flvr} novaddt-v1_12_04 ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} art-v1_12_05 ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} mu2e-v1_12_05 ${qual_set} ${build_type} 
+./pullProducts ${working_dir} ${flvr} novaddt-v1_04_08 ${qual_set} ${build_type} 
 ./pullProducts ${working_dir} ${flvr} nu-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} -s s5 ${working_dir} ${build_type} nu-${version} || exit 1
+./buildFW -t -b ${qual_set} -s s6 ${working_dir} ${build_type} nu-${version} || exit 1
 
 exit 0
