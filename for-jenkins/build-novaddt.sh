@@ -52,6 +52,7 @@ case ${qual_set} in
      artver=v1_10_00b
   ;;
   *)
+    echo "unexpected qualifier set ${qual_set}"
     usage
     exit 1
 esac
@@ -60,6 +61,7 @@ case ${build_type} in
   debug) ;;
   prof) ;;
   *)
+    echo "ERROR: build type must be debug or prof"
     usage
     exit 1
 esac
