@@ -118,8 +118,18 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
+if [ "${squal}" = "s3" ]
+then
+  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${sver}/pullProducts-${sver} || exit 1
+  chmod +x pullProducts-${sver}
+  # source code tarballs MUST be pulled first
+  ./pullProducts-${sver} ${working_dir} source novaddt || exit 1
+  # pulling binaries is allowed to fail
+  ./pullProducts-${sver} ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
+else
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
+fi
 ./pullProducts ${blddir} ${flvr} novaddt-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
