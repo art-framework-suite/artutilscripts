@@ -697,7 +697,7 @@ function build_cet_detail() {
       bti=-A
       testarg=-R
     else
-      bti=-p
+      bti=-ip
       unset testarg
     fi
   else
@@ -744,6 +744,7 @@ function build_cet() {
   local cetver=$2
   local start=$(date +%s)
   build_cet_detail ${notest:+-n} ${project:+-p ${project}} "$@"; passfail
+  unset notest
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
