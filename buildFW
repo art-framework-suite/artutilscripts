@@ -749,6 +749,107 @@ function build_cet() {
 }
 
 ########################################################################
+# build_cet_null_detail
+#
+# Actually build a CET package (wrapped to ensure good pass-fail
+# semantics).
+function build_cet_null_detail() {
+  while getopts :p:n OPT; do
+    case $OPT in
+      n)
+        (( notest=1 ))
+        ;;
+      p)
+        local project="$OPTARG"
+        ;;
+      *)
+        echo "usage: ${0##*/} [-p <project>] [--] product version basequal"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  
+  local cetprod=$1
+  local cetver=$2
+  local basequal=$3
+  bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
+
+  ensure_cetpkgsupport || return $?
+  local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
+                            ${product_topdir}/${cetprod}/${cetver}/src/ups/product_deps 2>/dev/null)
+  [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
+  prep_build -f NULL ${cetprod} ${cetver} ${basequal} || return 0
+
+  local sourcedir="${product_topdir}/${pname}/${pver}/src"
+  local builddir="${product_topdir}/${pname}/${pver}/build-NULL${tarquals:+-${tarquals}}"
+  mkdir -p "${builddir}" || \
+   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; exit 1; }
+  local bti
+  local testarg
+  if [[ -n "${maketar}" ]]; then
+    if (( ${notest:-0} == 0 )); then
+      bti=-A
+      testarg=-R
+    else
+      bti=-ip
+      unset testarg
+    fi
+  else
+    bti=-i
+    if (( ${notest:-0} == 0 )); then
+      testarg=-R
+    else
+      unset testarg
+    fi
+  fi
+  ( cd "${builddir}"
+    source "${sourcedir}/ups/setup_for_development" ${basequal} || exit $?
+    # can't use buildtool at this time
+    cmake -DCMAKE_INSTALL_PREFIX=${product_topdir} "${CETPKG_SOURCE}" || exit $?
+    make install -j ${CETPKG_J} || exit $?
+    if [[ -n ${testarg} ]]; then
+      ctest -j ${CETPKG_J} || exit $?
+    fi
+    make package || exit $?
+    if [[ -n "${maketar}" ]]; then
+       mv "${pname}-"*.tar.bz2 "${product_topdir}"
+    else
+      :
+    fi
+  ) > ${logfile} 2>&1
+}
+
+########################################################################
+# build_cet_null
+#
+# Build a package known to use the CET CMake build system.
+function build_cet_null() {
+  while getopts :p:n OPT; do
+    case $OPT in
+      n)
+        (( notest=1 ))
+        ;;
+      p)
+        local project="$OPTARG"
+        ;;
+      *)
+        echo "usage: ${0##*/} [-p <project>] [--] product version basequal"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+
+  local cetprod=$1
+  local cetver=$2
+  local start=$(date +%s)
+  build_cet_null_detail ${notest:+-n} ${project:+-p ${project}} "$@"; passfail
+  unset notest
+  maybe_report_time ${start} ${cetprod} ${cetver}
+}
+
+########################################################################
 # version_greater
 #
 # Compare two UPS version strings and return success if the first is
