@@ -16,7 +16,7 @@ EOF
 }
 
 working_dir=${WORKSPACE}
-version=${ARTVER}
+version=${VERSION}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
