@@ -113,7 +113,7 @@ cd ${blddir}/ifdh_art/${version}/build/${flvr} || exit 1
 set -x
 buildtool -c -I ${blddir} -A -R || exit 1
 #make package || exit 1
-mv ifdh_art-${version}*.tar.bz2 $WORKSPACE/copyBack/
+mv ifdh_art-${dotver}*.tar.bz2 $WORKSPACE/copyBack/  || exit 1
 set +x
 
 exit 0
