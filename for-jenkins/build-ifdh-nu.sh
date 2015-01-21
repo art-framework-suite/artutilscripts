@@ -106,13 +106,16 @@ tar xf "ifdh_art.${version}.tbz2" || \
    }
 rm -f ifdh_art.${version}.tbz2 || exit 1
 
+set +x
 
 cd ${blddir}/ifdh_art/${version}/build/${flvr} || exit 1
 . ${blddir}/ifdh_art/${version}/src/ups/setup_for_development ${dop} ${qual_set}:nu || exit 1
+set -x
 cmake -DCMAKE_INSTALL_PREFIX="${blddir}" "${blddir}/ifdh_art/${version}/src" || exit 1
 make install || exit 1
 make test
 make package || exit 1
 mv ifdh_art-${version}*.tar.bz2 $WORKSPACE/copyBack/
+set +x
 
 exit 0
