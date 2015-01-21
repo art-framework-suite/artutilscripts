@@ -95,7 +95,7 @@ mkdir -p ${blddir}/ifdh_art/${version}/build/${flvr} || exit 1
 
 cd ${blddir}/ifdh_art/${version}/src
 curl --fail --silent --location --insecure \
- "http://cdcvs.fnal.gov/cgi-bin/git_archive.cgi/cvs/projects/ifdh_art.${version}.tbz2" \
+ "http://cdcvs.fnal.gov/cgi-bin/git_archive.cgi/cvs/projects/ifdh-art/ifdh_art.git.${version}.tbz2" \
   > "ifdh_art.${version}.tbz2" || \
    { echo "ERROR: Unable to obtain source from Redmine for ifdh_art ${version}" 1>&2; exit 1; }
 
