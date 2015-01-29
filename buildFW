@@ -904,7 +904,7 @@ EOF
   local want_ups_build
   ups_setup_script=$(find_ups_setup_script)
   if [[ -f "${ups_setup_script}" ]] && \
-     [[ -d "${product_topdir}/ups/v5_1_2" ]]; then
+     [[ -d "${product_topdir}/ups/${ups_version}" ]]; then
     # Need to ascertain whether we have a later version or we really
     # want to install this one and make it current.
     ( # Throwaway environment.
@@ -916,12 +916,12 @@ EOF
       else
         flvr=$(ups flavor)
       fi
-      if (( $(ups list ups v5_1_2 -f ${flvr} -aK+ | wc -l) > 0 )); then
-        if (( $(ups list ups v5_1_2 -f ${flvr} -aK+ | grep current | wc -l) == 0 )); then
-          echo "INFO: UPS v5_1_2 exists but is not declared current."
+      if (( $(ups list ups ${ups_version} -f ${flvr} -aK+ | wc -l) > 0 )); then
+        if (( $(ups list ups ${ups_version} -f ${flvr} -aK+ | grep current | wc -l) == 0 )); then
+          echo "INFO: UPS ${ups_version} exists but is not declared current."
           if (( ${force_ups:-0} )); then
             echo "INFO: Declaring current per -U option."
-            ups declare -c ups v5_1_2
+            ups declare -c ups ${ups_version}
           else
             echo "INFO: If you need this to be current, interrupt this script and re-execute"
             echo "      with the -U option."
@@ -930,15 +930,15 @@ EOF
             printf "\n";
           fi
         else
-          echo "INFO: UPS v5_1_2 exists and is current: nothing to do."
+          echo "INFO: UPS ${ups_version} exists and is current: nothing to do."
         fi
       else # Now need to ascertain if the current version is later or
            # earlier to see if we should build.
         local current_ups=$(ups list ups -K VERSION)
-        if version_greater v5_1_2 ${current_ups}; then
+        if version_greater ${ups_version} ${current_ups}; then
           (( want_ups_build = 1 ))
         else
-          echo "INFO: UPS version ${current_ups} is more recent than v5_1_2"
+          echo "INFO: UPS version ${current_ups} is more recent than ${ups_version}"
           if (( ${force_ups:-0} )); then
             echo "INFO: Building anyway per -U option."
             (( want_ups_build = 1 ))
@@ -959,24 +959,24 @@ EOF
     (( want_ups_build = 1 ))
   fi
   if (( ${want_ups_build:-0} )); then
-    echo "INFO: Building UPS v5_1_2 for the current platform."
+    echo "INFO: Building UPS ${ups_version} for the current platform."
     local start=$(date +%s)
-    local upstar=ups-5.1.2-source.tar.bz2
+    local upstar=ups-${ups_dotversion}-source.tar.bz2
     cd "${product_topdir}"
     curl --fail --silent --insecure --location -O \
-     "http://scisoft.fnal.gov/scisoft/packages/ups/v5_1_2/${upstar}" || \
+     "http://scisoft.fnal.gov/scisoft/packages/ups/${ups_version}/${upstar}" || \
      { echo "ERROR: Unable to obtain ${upstar} from scisoft.fnal.gov." 1>&2; exit 1; }
     tar xf "${upstar}" -C "${product_topdir}" || \
      { echo "ERROR: Unable to expand ${upstar}." 1>&2; exit 1; }
-    cd "${product_topdir}/ups/v5_1_2"
-    ./build_ups.sh "${product_topdir}" >& "${logdir}/build_ups-v5_1_2.log" || \
+    cd "${product_topdir}/ups/${ups_version}"
+    ./build_ups.sh "${product_topdir}" >& "${logdir}/build_ups-${ups_version}.log" || \
      { echo "ERROR: Unable to build UPS successfully." 1>&2; exit 1; }
 ##    if [[ -n "${maketar}" ]]; then
-##      local tarUPS="${product_topdir}/ups/v5_1_2/tarUpsUpd.sh"
-##      "${tarUPS}" "${product_topdir}" >> "${logdir}/build_ups-v5_1_2.log" 2>&1 || \
+##      local tarUPS="${product_topdir}/ups/${ups_version}/tarUpsUpd.sh"
+##      "${tarUPS}" "${product_topdir}" >> "${logdir}/build_ups-${ups_version}.log" 2>&1 || \
 ##       { echo "ERROR: Unable to make tarball from UPS with ${tarUPS}" 1>&2; exit 1; }
 ##    fi
-    maybe_report_time ${start} UPS v5_1_2
+    maybe_report_time ${start} UPS ${ups_version}
   fi
 }
 
@@ -1037,7 +1037,7 @@ function prep_bundle() {
   manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}${build_label:+-${build_label}}-${build_type}_MANIFEST.txt
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
-  pname=ups; pver=v5_1_2; pquals=""; add_to_manifest
+  pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
 }
 
 ########################################################################
@@ -1178,6 +1178,8 @@ case ${version_set} in
         ifdh_version_set=""
 esac
 
+ups_version=v5_1_2
+ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 bootstrap_ups
 
 # Set up UPS for use here.
@@ -1185,7 +1187,7 @@ source "$(find_ups_setup_script)" >/dev/null 2>&1
 type -t ups >/dev/null 2>&1 || \
  { cat 1>&2 <<EOF
 ERROR: Unable to find a usable UPS after bootstrap! Check screen 
-output and contents of build_ups-v5_1_2.log if present.
+output and contents of build_ups-${ups_version}.log if present.
 EOF
    exit 1
  }
