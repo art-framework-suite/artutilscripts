@@ -76,10 +76,6 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-source /grid/fermiapp/products/larsoft/setup
-
-set -x
-
 blddir=${working_dir}/build
 # start with clean directories
 rm -rf ${blddir}
@@ -89,6 +85,27 @@ mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+chmod +x pullProducts
+# we are just pulling this for ups
+./pullProducts ${blddir} ${flvr} build_base-v4_9_1 ${basequal} ${build_type} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-v4_9_1 ${basequal} ${build_type} failed
+EOF
+        exit 1
+      }
+./pullProducts ${blddir} ${flvr} ifdh-${version} ${squal}-${basequal} ${build_type} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ifdh-${version} ${squal}-${basequal} ${build_type} failed
+EOF
+        exit 1
+      }
+
+source /grid/fermiapp/products/larsoft/setup
+source ${blddir}/setup
+
+set -x
+
 
 mkdir -p ${blddir}/ifdh_art/${version}/src || exit 1
 mkdir -p ${blddir}/ifdh_art/${version}/build/${flvr} || exit 1
