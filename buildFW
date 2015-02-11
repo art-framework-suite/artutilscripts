@@ -1178,7 +1178,7 @@ case ${version_set} in
         ifdh_version_set=""
 esac
 
-ups_version=v5_1_2
+ups_version=v5_1_3
 ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 bootstrap_ups
 
