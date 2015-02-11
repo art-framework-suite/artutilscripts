@@ -70,8 +70,6 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${version} ${bqual} prof 
 echo
 echo "begin build"
 echo
