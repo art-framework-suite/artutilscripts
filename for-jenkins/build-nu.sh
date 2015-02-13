@@ -60,6 +60,16 @@ case ${qual_set} in
      squal=s6
      artver=v1_12_05
   ;;
+  s7:e6) 
+     basequal=e6
+     squal=s7
+     artver=v1_13_00
+  ;;
+  s7:e7) 
+     basequal=e7
+     squal=s7
+     artver=v1_13_00
+  ;;
   *)
     usage
     exit 1
@@ -120,8 +130,8 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
+./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-v1_07_00 s5-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
