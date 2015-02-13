@@ -58,6 +58,14 @@ case ${qual_set} in
      basequal=e6
      squal=s6
   ;;
+  s7:e6) 
+     basequal=e6
+     squal=s7
+  ;;
+  s7:e7) 
+     basequal=e6
+     squal=s7
+  ;;
   *)
     usage
     exit 1
@@ -118,8 +126,8 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
+./pullProducts ${blddir} ${flvr} artbase-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mu2e-v1_12_04 s5-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mu2e-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
