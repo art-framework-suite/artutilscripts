@@ -49,26 +49,31 @@ case ${qual_set} in
      basequal=e5
      squal=s5
      artver=v1_12_04
+     gccver=v4_8_2
   ;;
   s5:e6) 
      basequal=e6
      squal=s5
      artver=v1_12_04
+     gccver=v4_9_1
   ;;
   s6:e6) 
      basequal=e6
      squal=s6
      artver=v1_12_05
+     gccver=v4_9_1
   ;;
   s7:e6) 
      basequal=e6
      squal=s7
      artver=v1_13_00
+     gccver=v4_9_1
   ;;
   s7:e7) 
      basequal=e7
      squal=s7
      artver=v1_13_00
+     gccver=v4_9_2
   ;;
   *)
     usage
@@ -130,6 +135,7 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
+./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
