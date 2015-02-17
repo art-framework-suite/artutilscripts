@@ -623,7 +623,7 @@ function ensure_support_package() {
 # Make sure we have the latest cetpkgsupport
 function ensure_cetpkgsupport() {
   local cetpkgver=${1}
-  if [ -z ${1} ]; then cetpkgver=v1_07_01; fi
+  if [ -z ${1} ]; then cetpkgver=v1_08_03; fi
   local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
   ensure_support_package -f NULL cetpkgsupport ${cetpkgver}
   if version_greater "${current_cetpkgsupport}" ${cetpkgver}; then
