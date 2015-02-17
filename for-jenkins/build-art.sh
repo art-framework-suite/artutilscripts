@@ -55,8 +55,8 @@ case ${qual_set} in
 esac
 
 case ${build_type} in
-  debug) ;;
-  prof) ;;
+  debug) qflag="-d" ;;
+  prof) qflag="-p" ;;
   *)
     usage
     exit 1
@@ -117,7 +117,7 @@ ls -l tbb/v4_3_3/*/lib
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ls -l ${blddir}/tbb/v4_3_3/*/lib
    source ${blddir}/setup 
-   setup cmake v3_1_2
+   source ${blddir}/art/${version}/src/ups/setup_for_development ${qflag}
    cd ${blddir}/art/${version}/build*
    make VERBOSE=t
    exit 1 
@@ -128,6 +128,6 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
-mv ${blddir}/*.log  $WORKSPACE/copyBack/
+#mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0
