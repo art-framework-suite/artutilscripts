@@ -59,6 +59,15 @@ case ${qual_set} in
     geant4_build_label="-l qt"
     gccver=v4_9_1
     ;;
+  e7) 
+    basequal=e7
+    gccver=v4_9_2
+    ;;
+  e7:qt)
+    basequal=e7
+    geant4_build_label="-l qt"
+    gccver=v4_9_2
+    ;;
   *)
     usage
     exit 1
@@ -122,12 +131,6 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${gccver} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${version} failed
-EOF
-        exit 1
-      }
 ./pullProducts ${blddir} source geant4-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of geant4-${version} failed
@@ -137,17 +140,19 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
+# require gcc, etc.
+./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-${gccver} ${basequal} ${build_type} failed
+EOF
+        exit 1
+      }
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} geant4-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} geant4-${version} ${qualdir} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} build_base-${gccver} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
 ./buildFW -t -b ${basequal} ${geant4_build_label} ${blddir} ${build_type} geant4-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
