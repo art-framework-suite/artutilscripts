@@ -112,8 +112,14 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
+ls -l tbb/v4_3_3/*/lib
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   ls -l ${blddir}/tbb/v4_3_3/*/lib
+   source ${blddir}/setup 
+   setup cmake v3_1_2
+   cd ${blddir}/art/${version}/build*
+   make VERBOSE=t
    exit 1 
  }
 
