@@ -622,20 +622,22 @@ function ensure_support_package() {
 #
 # Make sure we have the latest cetpkgsupport
 function ensure_cetpkgsupport() {
+  local cetpkgver=${1}
+  if [ -z ${1} ]; then cetpkgver=v1_07_01; fi
   local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
-  ensure_support_package -f NULL cetpkgsupport v1_07_01
-  if version_greater "${current_cetpkgsupport}" v1_07_01; then
+  ensure_support_package -f NULL cetpkgsupport ${cetpkgver}
+  if version_greater "${current_cetpkgsupport}" ${cetpkgver}; then
     # Current cetpkgsupport is later than the one we want to declare current.
-    echo "WARNING: not declaring old cetpkgsupport v1_07_01 current.x"
-    echo "         Execute ups declare -c cetpkgsupport v1_07_01 manually."
+    echo "WARNING: not declaring old cetpkgsupport ${cetpkgver} current.x"
+    echo "         Execute ups declare -c cetpkgsupport ${cetpkgver} manually."
     return
-  elif ! version_greater v1_07_01 "${current_cetpkgsupport}"; then
+  elif ! version_greater ${cetpkgver} "${current_cetpkgsupport}"; then
     # Current cetpkgsupport *is* the one we want to declare current: NOP.
     :
   else
     # Should declare this version current.
-    printf "INFO: Declaring cetpkgsupport v1_07_01 current."
-    ups declare -c cetpkgsupport v1_07_01 2>&1
+    printf "INFO: Declaring cetpkgsupport ${cetpkgver} current."
+    ups declare -c cetpkgsupport ${cetpkgver} 2>&1
   fi
 }
 
