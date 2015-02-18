@@ -15,7 +15,7 @@ Arguments:
 
   product_topdir   Top directory for relocatable-UPS products area.
   
-  OS               Supported os distributions: slf5, slf6, d13
+  OS               Supported os distributions: slf5, slf6, d13, d14
  
   bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
@@ -120,6 +120,10 @@ function check_install()
    elif  [ "${myarch}" = "d13" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin+13"
+   fi
+   elif  [ "${myarch}" = "d14" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Darwin+14"
    fi
    if [ ${#tarparts[@]} -lt 5 ]
    then
@@ -303,6 +307,7 @@ case ${install_os} in
   slf6) manifest_os="Linux64bit+2.6-2.12" ;;    
   d12)  manifest_os="Darwin64bit+12";;
   d13)  manifest_os="Darwin64bit+13";;    
+  d14)  manifest_os="Darwin64bit+14";;    
   source)
      manifest_os=${install_os}
      install_source
