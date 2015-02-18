@@ -120,7 +120,6 @@ function check_install()
    elif  [ "${myarch}" = "d13" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin+13"
-   fi
    elif  [ "${myarch}" = "d14" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin+14"
