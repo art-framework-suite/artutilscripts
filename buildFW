@@ -623,7 +623,7 @@ function ensure_support_package() {
 # Make sure we have the latest cetpkgsupport
 function ensure_cetpkgsupport() {
   local cetpkgver=${1}
-  if [ -z ${1} ]; then cetpkgver=v1_08_03; fi
+  if [ -z ${1} ]; then cetpkgver=v1_07_01; fi
   local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
   ensure_support_package -f NULL cetpkgsupport ${cetpkgver}
   if version_greater "${current_cetpkgsupport}" ${cetpkgver}; then
@@ -682,7 +682,7 @@ function build_cet_detail() {
   local basequal=$3
   bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
 
-  ensure_cetpkgsupport || return $?
+  ##ensure_cetpkgsupport || return $?
   local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
                             ${product_topdir}/${cetprod}/${cetver}/src/ups/product_deps 2>/dev/null)
   [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
@@ -777,7 +777,7 @@ function build_cet_null_detail() {
   local basequal=$3
   bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
 
-  ensure_cetpkgsupport || return $?
+  ##ensure_cetpkgsupport || return $?
   local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
                             ${product_topdir}/${cetprod}/${cetver}/src/ups/product_deps 2>/dev/null)
   [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
