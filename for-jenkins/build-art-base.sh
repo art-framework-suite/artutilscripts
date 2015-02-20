@@ -134,6 +134,6 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
-mv ${blddir}/*.log  $WORKSPACE/copyBack/
+#mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0

@@ -100,6 +100,12 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
+./pullProducts ${blddir} source build_base-${gccver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-${gccver} failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source art-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${version} failed
