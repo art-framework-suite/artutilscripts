@@ -67,7 +67,7 @@ case ${qual_set} in
      gccver=v4_9_1
   ;;
   s7:e7) 
-     basequal=e6
+     basequal=e7
      squal=s7
      gccver=v4_9_2
   ;;
