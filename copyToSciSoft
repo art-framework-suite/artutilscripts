@@ -31,6 +31,7 @@ my $not_dry_run=1;
 my @filelist = ();
 my $iter = -1;
 my $machine = "scisoftportal.fnal.gov";
+my $print_format_description=0;
 while ( $iter < $#ARGV ) {
   ++$iter;
   if ( $ARGV[$iter] eq "-h" ) { 
@@ -75,6 +76,8 @@ foreach my $i ( 0 .. $#filelist ) {
     else { print "$thisfile: ignoring $copyToSciSoft::filename\n"; }
 }
 
+if( $print_format_description ) { print_format(); }
+
 exit 0;
 
 sub print_usage {
@@ -87,17 +90,16 @@ sub print_usage {
     print "      --node: override the default username and machine\n";
     print "              for example, --node cluck.fnal.gov\n";
     print "                       or  --node username\@scisoftportal.fnal.gov\n";
-    print "\n";
-    print "\n";
+    print_format();
 }
 
 sub print_format {
     print "\n";
-    print "Tarballs are expected to have the following format:\n";
-    print "  <product_name>-<product_version>-<flavor_designation>-<architecture>-<qualifiers>.tar.<tar_type>\n";
-    print "  <product_name>-<product_version>-noarch.tar.<tar_type>\n";
-    print "  Note that dashes are used to separate the parts of the tarball name\n";
-    print "  We recommend creating tarballs with tar -cjz ....tar.bz2 for most efficient compression.\n";
+    print "  Tarballs are expected to have the following format:\n";
+    print "    <product_name>-<product_version>-<flavor_designation>-<architecture>-<qualifiers>.tar.<tar_type>\n";
+    print "    <product_name>-<product_version>-noarch.tar.<tar_type>\n";
+    print "    Note that dashes are used to separate the parts of the tarball name\n";
+    print "    We recommend creating tarballs with tar -cjz ....tar.bz2 for most efficient compression.\n";
     print "\n";
 }
 
@@ -152,16 +154,20 @@ sub copy_tarball {
     # ignore tarballs that were downloaded from the distribution server
     ##if ( $tparts[0] eq "ups" ) {
     ##   if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
+    
     if ( ! $tparts[1]  ) {
-       if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; print_format(); }
+       if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; }
+       $print_format_description=1;
     } elsif ( $tparts[0] eq "art_suite" ) {
        if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
     } elsif ( $tparts[0] eq "larsoft_suite" ) {
        if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
     } elsif (( index( $tparts[0], 'genie_phyopt' ) == 0 ) && ( $tparts[0] ne "genie_phyopt")) { 
-       if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; print_format(); }
+       if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; }
+       $print_format_description=1;
     } elsif (( index( $tparts[0], ' genie_xsec' ) == 0 ) && ( $tparts[0] ne "genie_xsec")) { 
-       if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; print_format(); }
+       if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; }
+       $print_format_description=1;
     } else {
        if( $debug ) { print "DEBUG: $product $dotver \n"; }
        $dotver =~ s/\./_/g;
