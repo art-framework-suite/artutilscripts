@@ -76,7 +76,11 @@ foreach my $i ( 0 .. $#filelist ) {
     else { print "$thisfile: ignoring $copyToSciSoft::filename\n"; }
 }
 
-if( $print_format_description ) { print_format(); }
+if( $print_format_description ) { 
+    print "\n";
+    print "NOTICE: $thisfile has ignored one or more tarballs\n";
+    print_format(); 
+}
 
 exit 0;
 
@@ -98,8 +102,9 @@ sub print_format {
     print "  Tarballs are expected to have the following format:\n";
     print "    <product_name>-<product_version>-<flavor_designation>-<architecture>-<qualifiers>.tar.<tar_type>\n";
     print "    <product_name>-<product_version>-noarch.tar.<tar_type>\n";
-    print "    Note that dashes are used to separate the parts of the tarball name\n";
+    print "    Where supported tarball types are bz2 and gz.\n";
     print "    We recommend creating tarballs with tar -cjz ....tar.bz2 for most efficient compression.\n";
+    print "    Note that dashes are used to separate the parts of the tarball name.\n";
     print "\n";
 }
 
@@ -165,7 +170,7 @@ sub copy_tarball {
     } elsif (( index( $tparts[0], 'genie_phyopt' ) == 0 ) && ( $tparts[0] ne "genie_phyopt")) { 
        if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; }
        $print_format_description=1;
-    } elsif (( index( $tparts[0], ' genie_xsec' ) == 0 ) && ( $tparts[0] ne "genie_xsec")) { 
+    } elsif (( index( $tparts[0], 'genie_xsec' ) == 0 ) && ( $tparts[0] ne "genie_xsec")) { 
        if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; }
        $print_format_description=1;
     } else {
