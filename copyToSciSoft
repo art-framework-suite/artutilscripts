@@ -24,7 +24,6 @@ my $thisfile = basename($0);
 if( $#ARGV < 0 ) {
     print_usage();
     exit 1;
-
 }
 
 my $debug=0;
@@ -141,9 +140,9 @@ sub copy_tarball {
     my $product=$tparts[0];
     my $dotver=$tparts[1];
     # ignore tarballs that were downloaded from the distribution server
-    if ( $tparts[0] eq "ups" ) {
-       if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
-    } elsif ( $tparts[0] eq "art_suite" ) {
+    ##if ( $tparts[0] eq "ups" ) {
+    ##   if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
+    if ( $tparts[0] eq "art_suite" ) {
        if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
     } elsif ( $tparts[0] eq "larsoft_suite" ) {
        if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
