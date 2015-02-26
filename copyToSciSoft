@@ -22,15 +22,7 @@ use lib dirname($0);
 my $thisfile = basename($0);
 
 if( $#ARGV < 0 ) {
-    print "Usage: $thisfile [-d|-n] <file list>\n";
-    print "  Options:\n";
-    print "      -d : for debugging printout\n";
-    print "      -n : this is a dry run\n";
-    print "      --node: override the default username and machine\n";
-    print "              for example, --node cluck.fnal.gov\n";
-    print "                       or  --node username\@scisoftportal.fnal.gov\n";
-    print "\n";
-    print "\n";
+    print_usage();
     exit 1;
 
 }
@@ -42,7 +34,10 @@ my $iter = -1;
 my $machine = "scisoftportal.fnal.gov";
 while ( $iter < $#ARGV ) {
   ++$iter;
-  if ( $ARGV[$iter] eq "-d" ) { 
+  if ( $ARGV[$iter] eq "-h" ) { 
+    print_usage();
+    exit 0;
+  } elsif ( $ARGV[$iter] eq "-d" ) { 
     $debug = 1;
     print "Debug switch is ON\n";
   } elsif ( $ARGV[$iter] eq "-n" ) { 
@@ -82,6 +77,20 @@ foreach my $i ( 0 .. $#filelist ) {
 }
 
 exit 0;
+
+sub print_usage {
+    print "Usage: $thisfile [-d|-n] <file list>\n";
+    print "Usage: $thisfile -h\n";
+    print "  Options:\n";
+    print "      -h : this printout\n";
+    print "      -d : for debugging printout\n";
+    print "      -n : this is a dry run\n";
+    print "      --node: override the default username and machine\n";
+    print "              for example, --node cluck.fnal.gov\n";
+    print "                       or  --node username\@scisoftportal.fnal.gov\n";
+    print "\n";
+    print "\n";
+}
 
 sub copy_to_scisoft {
     my $scidir = $_[0];
