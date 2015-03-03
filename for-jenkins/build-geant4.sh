@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e5, e6, e6:qt
+  qual_set         Supported qualifier sets: e5, e6, e6:qt, e7, e7:qt
 
   build_type       debug, prof
 
@@ -163,6 +163,5 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
-mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0
