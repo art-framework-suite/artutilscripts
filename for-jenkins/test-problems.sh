@@ -8,6 +8,10 @@ echo ""
 
 # edit as needed to debug specific problems
 
+echo "incoming variables:"
+printenv
+echo
+
 # try building tbb 
 
 working_dir=${WORKSPACE}
@@ -15,6 +19,13 @@ build_type=${BUILDTYPE}
 
 version=v4_2_5
 artver=v1_12_05
+
+echo 
+printenv
+echo
+
+
+exit 0
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
