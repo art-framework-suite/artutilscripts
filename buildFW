@@ -1048,6 +1048,16 @@ function prep_bundle() {
 # Global variables.
 current_os=$(uname)
 [[ "${current_os}" == Darwin ]] && (( darwin = 1 ))
+# We are going to set a "build git" flag
+# This is experimental
+# Build git on Scientific Linux, not on Darwin or Ubuntu
+build_git=1
+[[ "${current_os}" == Darwin ]] && (( build_git = 0 ))
+if [ -e /usr/bin/lsb_release ]
+then
+  current_id=`lsb_release -is`
+  [[ "${current_id}" == Ubuntu ]] && (( build_git = 0 ))
+fi
 
 logdir=$(/bin/pwd)
 scriptdir=$(find_scriptdir)
