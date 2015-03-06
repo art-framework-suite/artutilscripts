@@ -23,8 +23,6 @@ echo ""
 echo "where am I right now?"
 pwd
 
-./query-resources.sh
-
 echo ""
 echo "is there a lsb_release and what does it say?"
 have_lsb_release=`which lsb_release | wc -w`
@@ -51,5 +49,8 @@ else
 fi
 echo "build flavor is ${flvr}"
 echo ""
+
+./artutilscripts/for-jenkins/query-resources.sh
+
 
 exit 0
