@@ -23,6 +23,8 @@ echo ""
 echo "where am I right now?"
 pwd
 
+./query-resources.sh
+
 echo ""
 echo "is there a lsb_release and what does it say?"
 have_lsb_release=`which lsb_release | wc -w`
