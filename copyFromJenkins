@@ -68,7 +68,7 @@ do
 
     url="https://buildmaster.fnal.gov/job/${project}/${btype}label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
 
-    artifacts=(`curl -F "web=@;type=text/html" ${url} \
+    artifacts=(`curl -F "web=/dev/null;type=text/html" ${url} \
       | sed -e 's/<\/a>/<\/a>\n/g' \
       | sed -e 's/<a href/\n <a href/g' \
       | grep view | grep -v \/view \
