@@ -64,9 +64,23 @@ case ${build_type} in
     exit 1
 esac
 
+
+# only allow Yosemite (d14) build with e7
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum}"
+  exit 0
+  fi
+fi
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the novaddt distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+
+${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -138,6 +152,7 @@ echo "begin build"
 echo
 ./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} novaddt-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 
@@ -146,5 +161,7 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+
+${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 exit 0
