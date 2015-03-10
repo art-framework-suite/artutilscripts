@@ -12,6 +12,6 @@ then
   fi
 fi
 
-echo "building for ${basequal} on `uname -s`"
+echo "building for ${basequal} on `uname -s`${OSnum}"
 
 exit 0
