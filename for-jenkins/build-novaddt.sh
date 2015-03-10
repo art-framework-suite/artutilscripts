@@ -21,35 +21,35 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
+  s7:e6) 
+     basequal=e6
+     squal=s7
+     artver=v1_13_01
+     gccver=v4_9_1
+  ;;
+  s7:e7) 
+     basequal=e7
+     squal=s7
+     artver=v1_13_01
+     gccver=v4_9_2
+  ;;
   s6:e6) 
      basequal=e6
      squal=s6
      artver=v1_12_05
+     gccver=v4_9_1
   ;;
   s5:e5) 
      basequal=e5
      squal=s5
      artver=v1_12_04
+     gccver=v4_9_1
   ;;
   s5:e6) 
      basequal=e6
      squal=s5
      artver=v1_12_04
-  ;;
-  s4:e5) 
-     basequal=e5
-     squal=s4
-     artver=v1_11_03
-  ;;
-  s4:e6) 
-     basequal=e6
-     squal=s4
-     artver=v1_11_03
-  ;;
-  s3) 
-     basequal=e5
-     squal=s3
-     artver=v1_10_00b
+     gccver=v4_9_1
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -103,6 +103,12 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
+./pullProducts ${blddir} source build_base-${gccver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-${gccver} source failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source art-${artver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${artver} failed
@@ -118,18 +124,9 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-if [ "${squal}" = "s3" ]
-then
-  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/projects/art/${artver}/pullProducts-${artver} || exit 1
-  chmod +x pullProducts-${artver}
-  # source code tarballs MUST be pulled first
-  ./pullProducts-${artver} ${working_dir} source novaddt || exit 1
-  # pulling binaries is allowed to fail
-  ./pullProducts-${artver} ${working_dir} ${flvr} artdev ${basequal} ${build_type} 
-else
 # pulling binaries is allowed to fail
+./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-fi
 ./pullProducts ${blddir} ${flvr} novaddt-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
@@ -144,6 +141,5 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
-mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0

@@ -127,7 +127,7 @@ chmod +x pullProducts
 # source code tarballs MUST be pulled first
 ./pullProducts ${blddir} source build_base-${gccver} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-${version} source failed
+ERROR: pull of build_base-${gccver} source failed
 EOF
         exit 1
       }
