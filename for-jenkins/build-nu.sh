@@ -92,6 +92,8 @@ dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the nu base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
+${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
@@ -149,6 +151,7 @@ echo "begin build"
 echo
 ./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} nu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 
@@ -157,5 +160,7 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+
+${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 exit 0

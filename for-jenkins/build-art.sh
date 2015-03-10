@@ -66,6 +66,8 @@ dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
+${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
@@ -124,6 +126,7 @@ echo "begin build"
 echo
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 
@@ -133,5 +136,7 @@ echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 #mv ${blddir}/*.log  $WORKSPACE/copyBack/
+
+${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 exit 0
