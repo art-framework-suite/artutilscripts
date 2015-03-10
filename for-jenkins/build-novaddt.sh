@@ -21,35 +21,33 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  s7:e6) 
-     basequal=e6
-     squal=s7
-     artver=v1_13_01
-     gccver=v4_9_1
-  ;;
   s7:e7) 
      basequal=e7
      squal=s7
      artver=v1_13_01
      gccver=v4_9_2
+     oldver=v1_04_10
+  ;;
+  s7:e6) 
+     basequal=e6
+     squal=s7
+     artver=v1_13_01
+     gccver=v4_9_1
+     oldver=v1_04_10
   ;;
   s6:e6) 
      basequal=e6
      squal=s6
      artver=v1_12_05
      gccver=v4_9_1
-  ;;
-  s5:e5) 
-     basequal=e5
-     squal=s5
-     artver=v1_12_04
-     gccver=v4_9_1
+     oldver=v1_04_08
   ;;
   s5:e6) 
      basequal=e6
      squal=s5
      artver=v1_12_04
      gccver=v4_9_1
+     oldver=v1_04_07
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -121,6 +119,12 @@ ERROR: pull of novaddt-${version} failed
 EOF
         exit 1
       }
+./pullProducts ${blddir} source novaddt-${oldver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of novaddt-${oldver} failed
+EOF
+        exit 1
+      }
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
@@ -128,6 +132,7 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} novaddt-${version} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} novaddt-${oldver} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
