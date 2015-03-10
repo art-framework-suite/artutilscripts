@@ -5,7 +5,7 @@ basequal=${1}
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${basequal} > e6 ]] && [[ ${OSnum} > 13 ]]
+  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
   then
   echo "${basequal} build not supported on this platform"
   exit 0
