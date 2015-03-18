@@ -62,6 +62,8 @@ rm -rf ${blddir}/gcc*
 set +x
 # 
 cd ${blddir} || exit 1
+source ./setup
+setup git
 git clone http://cdcvs.fnal.gov/projects/build-framework-gcc-ssi-build gcc-ssi-build || \
       { cat 1>&2 <<EOF
 ERROR: failed to clone gcc-ssi-build
@@ -69,7 +71,8 @@ EOF
         exit 1
       }
 
-${blddir}/gcc-ssi-build/bootstrap ${blddir} || \
+if [ ! -d ${blddir}/gcc-ssi-build ]; then exit 1; fi
+${blddir}/gcc-ssi-build/bootstrap.sh ${blddir} || \
       { cat 1>&2 <<EOF
 ERROR: failed to bootstrap gcc
 EOF
@@ -86,7 +89,7 @@ echo
 
 set -x
 cd ${blddir}/gcc/${version} || exit 1
-./build_gcc ${builddir} tar >& log.build  || exit 1
+./build_gcc.sh ${builddir} tar >& log.build  || exit 1
 
 mv gcc*.tar.bz2 ${copydir}/
 
