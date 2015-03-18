@@ -91,6 +91,6 @@ set -x
 cd ${blddir}/gcc/${version} || exit 1
 ./build_gcc.sh ${blddir} tar >& log.build  || exit 1
 
-mv gcc*.tar.bz2 ${copydir}/
+mv ${blddir}/gcc*.tar.bz2 ${copydir}/
 
 exit 0
