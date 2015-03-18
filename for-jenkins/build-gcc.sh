@@ -63,10 +63,12 @@ EOF
         exit 1
       }
 #
+set -x
 rm -rf ${blddir)/gcc*
+set +x
 # 
 cd ${blddir} || exit 1
-git clone ssh://p-build-framework@cdcvs.fnal.gov/cvs/projects/build-framework-gcc-ssi-build gcc-ssi-build || \
+git clone http://cdcvs.fnal.gov/projects/build-framework-gcc-ssi-build gcc-ssi-build || \
       { cat 1>&2 <<EOF
 ERROR: failed to clone gcc-ssi-build
 EOF
