@@ -48,6 +48,7 @@ mkdir -p ${copydir} || exit 1
 cd ${blddir} || exit 1
 # pull the source and build of the base
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+chmod +x pullProducts
 # source code tarballs MUST be pulled first
 ./pullProducts ${blddir} source build_base-${version} || \
       { cat 1>&2 <<EOF
