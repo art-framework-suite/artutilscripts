@@ -49,13 +49,7 @@ cd ${blddir} || exit 1
 # pull the source and build of the base
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${version} failed
-EOF
-        exit 1
-      }
+# pull ups
 ./pullProducts ${blddir} ${flvr} build_base-${version} e7 prof || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${flvr} build_base-${version} failed
@@ -64,7 +58,7 @@ EOF
       }
 #
 set -x
-rm -rf ${blddir)/gcc*
+rm -rf ${blddir}/gcc*
 set +x
 # 
 cd ${blddir} || exit 1
