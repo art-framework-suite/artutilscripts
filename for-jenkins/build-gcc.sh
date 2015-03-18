@@ -89,7 +89,7 @@ echo
 
 set -x
 cd ${blddir}/gcc/${version} || exit 1
-./build_gcc.sh ${builddir} tar >& log.build  || exit 1
+./build_gcc.sh ${blddir} tar >& log.build  || exit 1
 
 mv gcc*.tar.bz2 ${copydir}/
 
