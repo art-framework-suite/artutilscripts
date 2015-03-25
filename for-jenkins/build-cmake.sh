@@ -56,7 +56,7 @@ EOF
       }
 # pull cmake source
 rm -rf ${blddir}/cmake
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${version}/cmake-${dotver}-source.tar.bz2 || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/cmake/${version}/cmake-${dotver}-source.tar.bz2 || exit 1
 tar xf cmake-${dotver}-source.tar.bz2 || exit 1
 # now build
 source ${blddir}/setup
@@ -66,7 +66,7 @@ echo
 set -x
 cd ${blddir}/cmake/${version}
 ./build_cmake.sh ${blddir} tar >& log.build  || exit 1
-mv ${blddir}/cmake*.tar.bz2 ${copydir}/
+mv ${blddir}/cmake-${dotver}*.tar.bz2 ${copydir}/
 set +x
 
 exit 0
