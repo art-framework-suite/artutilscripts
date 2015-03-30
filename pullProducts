@@ -10,6 +10,7 @@ Options:
 
   -f    Force pull of tarball if it already exists
   -h    This help.
+  -V    Print version and exit
 
 Arguments:
 
@@ -29,6 +30,11 @@ Arguments:
   build-spec       debug, opt, or prof.
 
 EOF
+}
+
+print_version()
+{
+  echo "$(basename ${0}) 1.00.00"
 }
 
 function pull_product()
@@ -244,13 +250,17 @@ current_os=$(uname)
 
 logdir=$(/bin/pwd)
 
-while getopts :fh OPT; do
+while getopts :fhV OPT; do
   case ${OPT} in
     f)
       (( force = 1 ))
       ;;
     h)
       usage
+      exit 1
+      ;;
+    V)
+      print_version
       exit 1
       ;;
     *)
