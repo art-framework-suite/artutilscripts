@@ -23,9 +23,9 @@ Arguments:
   qual_set         Some possible qualifier sets: 
 		   e5
 		   e6
+		   s6-e6
 		   e7
-		   s3-e5
-		   s5-e6
+		   s7-e7
 
   build-spec       debug, opt, or prof.
 
@@ -271,6 +271,8 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
+print_version
+
 if (( $# != 5 )) && (( $# != 3 )); then
   echo "ERROR: Expected 3 or 5 non-option arguments; received $#." 1>&2
   usage
@@ -291,12 +293,11 @@ build_type="${5}"
 
 working_dir=$(/bin/pwd)
 
-have_dash=`echo ${bundle} | grep '\-' | wc -l`
 if (( $(echo ${bundle_spec} | grep '\-' | wc -l) > 0 )); then
   bundle=`echo ${bundle_spec} | cut -f1 -d"-"`
   bundle_ver=`echo ${bundle_spec} | cut -f2 -d"-"`
 else
-  echo "ERROR: bundle spec is not fully specified"
+  echo "ERROR: bundle spec ${bundle_spec} is not fully specified"
   usage
   exit 1
 fi
@@ -323,6 +324,7 @@ case ${install_os} in
      exit 0 
   ;;
   *)
+    echo "ERROR: unrecognized OS ${install_os}"
     usage
     exit 1
 esac
@@ -332,6 +334,7 @@ case ${build_type} in
   opt) ;;    
   prof) ;;
   *)
+    echo "ERROR: unrecognized build type ${build_type}"
     usage
     exit 1
 esac
