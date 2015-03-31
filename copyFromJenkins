@@ -4,14 +4,53 @@
 
 usage()
 {
-    echo "$(basename ${0}) <project> [build type] [OS]"
+    echo "$(basename ${0}) [options] <project> "
+    echo " options:"
+    echo "     -h this help"
+    echo "     -t build_type - where build_type is all, debug, prof, or none"
+    echo "     -m machine_type - where machine_type is one of the types recognized by Jenkins"
+    echo "     -V    Print version and exit"
+    echo ""
     echo "    NOTE: this script pulls the last successful build"
     echo "    The Jenkins project name (e.g., geant4-release-build) is required"
     echo "    if build type is not specified, both debug and prof will be copied"
     echo "    if OS is not specified, the script will look for SLF5, SLF6, and OS_X"
 }
 
+print_version()
+{
+  echo "$(basename ${0}) 1.00.00"
+}
+
+while getopts :t:m:hV OPT; do
+  case ${OPT} in
+    t)
+      build_type=$OPTARG
+      ;;
+    m)
+      build_os=$OPTARG
+      ;;
+    h)
+      usage
+      exit 1
+      ;;
+    V)
+      print_version
+      exit 1
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
+print_version
+
 project="${1}"
+
+##echo "copy ${project} ${build_type} ${build_os}"
 
 if [ -z ${project} ]
 then
@@ -20,8 +59,8 @@ then
   exit 1
 fi
 
-build_type="${2}"
-build_os="${3}"
+#build_type="${2}"
+#build_os="${3}"
 
 case ${build_type} in
   debug)  
@@ -44,6 +83,14 @@ case ${build_os} in
     os_array=(${build_os}) ;;
   OS_X)
     os_array=(mac-10.9.5 mac-10.10.2) ;;
+  slf5)  
+    os_array=(SLF5) ;;
+  slf6)  
+    os_array=(SLF6) ;;
+  d13)
+    os_array=(mac-10.9.5) ;;
+  d14)
+    os_array=(mac-10.10.2) ;;
   mac-10.9.5)
     os_array=(${build_os}) ;;
   mac-10.10.2)
@@ -52,6 +99,10 @@ case ${build_os} in
     echo "will copy artifacts for SLF5 SLF6 mac-10.9.5 mac-10.10.2"
     os_array=(SLF5 SLF6 mac-10.9.5 mac-10.10.2)
 esac
+
+##echo "copy ${project} ${build_type} ${build_os}"
+##echo "   ${build_array[@]}"
+##echo "   ${os_array[@]}"
 
 for (( i=0; i<${#os_array[@]}; i++ ));
 do
@@ -85,5 +136,9 @@ do
   done
 
 done
+
+echo
+print_version
+echo
 
 exit 0
