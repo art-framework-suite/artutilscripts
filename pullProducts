@@ -34,7 +34,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.01"
+  echo "$(basename ${0}) 1.00.02"
 }
 
 function pull_product()
@@ -98,7 +98,9 @@ function check_install()
       exit 1
    fi
    # parse the tarball 
-   shortname=`echo ${mytar} | sed -e 's%ups-upd%ups%' | sed -e 's%.tar.bz2%%'`
+   ##shortname=`echo ${mytar} | sed -e 's%ups-upd%ups%' | sed -e 's%.tar.bz2%%'`
+   tar1=`echo ${mytar} | sed -e 's%ups-upd%ups%'`
+   shortname=`echo ${tar1%%.tar*}`
    tarparts=($(echo $shortname | tr "-" "\n"))
    ##echo "${mytar} has ${#tarparts[@]} parts"
    myarch=$(echo ${tarparts[2]} | tr "\"" " ")
