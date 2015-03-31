@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# list available manifests
+
+usage()
+{
+    echo "$(basename ${0}) [bundle] [release] [OS]"
+}
+
+bundle="${1}"
+release="${2}"
+manifest_os="${3}"
+
+url="http://scisoft.fnal.gov/scisoft/bundles/"
+
+listing=(`curl -F "web=/dev/null;type=text/html" ${url} \
+          | grep bundles \
+          | grep id \
+          | grep -v hidden \
+          | cut -f3 -d" " \
+          | sed -e 's/id=\"//' \
+          | sed -e 's/\"\>//' \
+          | grep -v tools
+`)
+
+
+echo "Available bundles"
+for (( k=0; k<${#listing[@]}; k++ ));
+do
+  echo "  ${listing[$k]}"
+done
+
+
+exit 0
+
