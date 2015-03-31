@@ -4,16 +4,23 @@
 
 usage()
 {
-    echo "$(basename ${0}) [bundle] [release] [OS]"
+    echo "$(basename ${0}) [bundle] [release]"
+    echo "USAGE:"
+    echo "   If no arguments are specified, return a list of bundles."
+    echo "   If the bundle is specified, return a list of releases for this bundle."
+    echo "   If both release and bundle are specified, return a list of manifests."
+    echo
 }
 
-bundle="${1}"
-release="${2}"
-manifest_os="${3}"
+print_version()
+{
+  echo "$(basename ${0}) 1.00.00"
+}
 
-url="http://scisoft.fnal.gov/scisoft/bundles/"
-
-listing=(`curl -F "web=/dev/null;type=text/html" ${url} \
+print_available_bundles()
+{
+  url="http://scisoft.fnal.gov/scisoft/bundles/"
+  bundle_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
           | grep bundles \
           | grep id \
           | grep -v hidden \
@@ -21,15 +28,80 @@ listing=(`curl -F "web=/dev/null;type=text/html" ${url} \
           | sed -e 's/id=\"//' \
           | sed -e 's/\"\>//' \
           | grep -v tools
-`)
+          `)
+  echo "Available bundles"
+  for (( k=0; k<${#bundle_list[@]}; k++ ));
+  do
+    echo "  ${bundle_list[$k]}"
+  done
+}
 
+print_available_releases()
+{
+  url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/"
+  release_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+          | grep bundles \
+          | grep id \
+          | grep -v hidden \
+          | cut -f3 -d" " \
+          | sed -e 's/id=\"//' \
+          | sed -e 's/\"\>//' \
+          `)
+  echo "Available releases"
+  for (( k=0; k<${#release_list[@]}; k++ ));
+  do
+    echo " ${bundle} ${release_list[$k]}"
+  done
+}
 
-echo "Available bundles"
-for (( k=0; k<${#listing[@]}; k++ ));
-do
-  echo "  ${listing[$k]}"
+print_available_manifests()
+{
+  url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${release}/manifest/"
+  manifest_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+          | grep MANIFEST \
+          | cut -f4 -d" " \
+          | sed -e 's/<\/a>//' \
+          `)
+  echo "Available manifests"
+  for (( k=0; k<${#manifest_list[@]}; k++ ));
+  do
+    echo " ${bundle} ${release} ${manifest_list[$k]}"
+  done
+}
+
+while getopts :hV OPT; do
+  case ${OPT} in
+    h)
+      usage
+      exit 1
+      ;;
+    V)
+      print_version
+      exit 1
+      ;;
+    *)
+      usage
+      exit 1
+  esac
 done
+shift `expr $OPTIND - 1`
 
+bundle="${1}"
+release="${2}"
+
+print_version
+
+if [ -z ${bundle} ]
+then
+  print_available_bundles
+  exit 0
+fi
+if [ -z ${release} ]
+then
+  print_available_releases
+  exit 0
+fi
+print_available_manifests
 
 exit 0
 
