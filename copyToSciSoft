@@ -247,6 +247,10 @@ sub copy_script {
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
 		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
+    } elsif ( $copyToSciSoft::filename eq "getManifestList" ) { 
+	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
+		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullProducts" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
 		  my $project="art";
