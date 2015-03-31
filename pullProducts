@@ -34,7 +34,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.00"
+  echo "$(basename ${0}) 1.00.01"
 }
 
 function pull_product()
@@ -105,6 +105,14 @@ function check_install()
    ##echo ${myarch}
    if [ "${myarch}" = "noarch" ]
    then
+     myqual=""
+     for (( i=3; i<${#tarparts[@]}; i++ ));
+     do
+       myqual=+$(echo ${tarparts[$i]} | tr "\"" " "):${myqual}
+     done
+     ##echo "noarch qualifier ${myqual}"
+     if [ -z ${myqual} ]
+     then
       if ups exist ${myprod} ${myver} >/dev/null 2>&1; then
          echo "INFO: ups product ${myprod} ${myver} already exists"
          return 0
@@ -112,6 +120,15 @@ function check_install()
          #echo "did not find ${myprod} ${myver}"
          return 1
       fi
+     else
+      if ups exist ${myprod} ${myver}  -q ${myqual} >/dev/null 2>&1; then
+         echo "INFO: ups product ${myprod} ${myver} -q ${myqual} already exists"
+         return 0
+      else
+         #echo "did not find ${myprod} ${myver} -q ${myqual}"
+         return 1
+      fi
+     fi
    fi
    myplat=$(echo ${tarparts[3]} | tr "\"" " ")
    if [ "${myarch}" = "slf5" ] && [ "${myplat}" = "x86_64" ]
@@ -125,10 +142,10 @@ function check_install()
      myflvr="-f Darwin+12"
    elif  [ "${myarch}" = "d13" ] && [ "${myplat}" = "x86_64" ]
    then
-     myflvr="-f Darwin+13"
+     myflvr="-f Darwin64bit+13"
    elif  [ "${myarch}" = "d14" ] && [ "${myplat}" = "x86_64" ]
    then
-     myflvr="-f Darwin+14"
+     myflvr="-f Darwin64bit+14"
    fi
    if [ ${#tarparts[@]} -lt 5 ]
    then
