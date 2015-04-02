@@ -34,7 +34,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.02"
+  echo "$(basename ${0}) 1.00.03"
 }
 
 function pull_product()
@@ -78,8 +78,12 @@ function setup_ups()
    if [ -e ${product_topdir}/setup ]
    then
      source ${product_topdir}/setup
-     export PRODUCTS=${product_topdir}
-     echo "product directory: ${PRODUCTS}"
+     ##export PRODUCTS=${product_topdir}
+     echo
+     echo "INFO: ups will check these product directories:"
+     echo "     ${PRODUCTS}"
+     echo "INFO: products will be installed in ${product_topdir}"
+     echo
      return 0
    else
      echo "did not find ups"
