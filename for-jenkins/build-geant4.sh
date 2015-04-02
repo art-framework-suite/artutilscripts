@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e5, e6, e6:qt, e7, e7:qt
+  qual_set         Supported qualifier sets: e5, e6, e7
 
   build_type       debug, prof
 
@@ -44,7 +44,6 @@ version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
-geant4_build_label=""
 case ${qual_set} in
   e5) 
     basequal=e5
@@ -54,18 +53,8 @@ case ${qual_set} in
     basequal=e6
     gccver=v4_9_1
     ;;
-  e6:qt)
-    basequal=e6
-    geant4_build_label="-l qt"
-    gccver=v4_9_1
-    ;;
   e7) 
     basequal=e7
-    gccver=v4_9_2
-    ;;
-  e7:qt)
-    basequal=e7
-    geant4_build_label="-l qt"
     gccver=v4_9_2
     ;;
   *)
@@ -101,21 +90,6 @@ echo ""
 
 rm -rf $WORKSPACE/copyBack
 mkdir -p $WORKSPACE/copyBack || exit 1
-
-if [ "${qual_set}" = "e6:qt" ] && [ "${flvr}" = "slf6" ]
-then
-  echo "The QT build is supported for ${flvr}"
-  echo
-elif [ "${qual_set}" = "e6:qt" ]
-then
-  echo "The QT build is NOT supported for ${flvr}"
-  echo "The QT build is NOT supported for ${flvr}" > $WORKSPACE/copyBack/unsupported_build_request
-  echo
-  exit 0
-else
-  echo "building without QT for ${flvr}"
-  echo
-fi
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
@@ -153,7 +127,7 @@ EOF
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${geant4_build_label} ${blddir} ${build_type} geant4-${version} || \
+./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
