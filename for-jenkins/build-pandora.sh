@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e6, e7, e6:nu, e7:nu
+  qual_set         Supported qualifier sets: e6, e7, e6-nu, e7-nu
 
   build_type       debug, prof
 
@@ -41,10 +41,11 @@ OPTIND=1
 
 working_dir=${WORKSPACE}
 version=${PVER}
-qual_set="${QUAL}"
+quals="${QUAL}"
 build_type=${BUILDTYPE}
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+qual_set=`echo ${quals} | sed -e 's/-/:/g'`
 
 case ${qual_set} in
   e6) 
