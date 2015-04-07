@@ -62,14 +62,14 @@ case ${qual_set} in
     qualdir=e7
     product_dir=/cvmfs/mu2e.opensciencegrid.org/artexternals
     ;;
-  e6:nu) 
+  nu:e6) 
     basequal=e6
     gccver=v4_9_1
     pull_dist=nu-v1_09_01
     qualdir=s7-e6
     product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
     ;;
-  e7:nu) 
+  nu:e7) 
     basequal=e7
     gccver=v4_9_2
     pull_dist=nu-v1_09_01
