@@ -119,6 +119,7 @@ source ${product_dir}/setup || exit 1
 
 set -x
 cd ${blddir} || exit 1
+cp -pr  ${product_dir}/.upsfiles .
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/pandora/${version}/pandora-${dotver}-source.tar.bz2 || exit 1
 tar xf pandora-${dotver}-source.tar.bz2 || exit 1
 cd ${blddir}/pandora/${version} || exit 1
