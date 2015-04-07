@@ -52,24 +52,28 @@ case ${qual_set} in
     gccver=v4_9_1
     pull_dist=art-v1_13_01
     qualdir=e6
+    product_dir=/cvmfs/mu2e.opensciencegrid.org/artexternals
     ;;
   e7) 
     basequal=e7
     gccver=v4_9_2
     pull_dist=art-v1_13_01
     qualdir=e7
+    product_dir=/cvmfs/mu2e.opensciencegrid.org/artexternals
     ;;
   e6:nu) 
     basequal=e6
     gccver=v4_9_1
     pull_dist=nu-v1_09_01
     qualdir=s7-e6
+    product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
     ;;
   e7:nu) 
     basequal=e7
     gccver=v4_9_2
     pull_dist=nu-v1_09_01
     qualdir=s7-e7
+    product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
     ;;
   *)
     usage
@@ -103,42 +107,20 @@ echo ""
 rm -rf $WORKSPACE/copyBack
 mkdir -p $WORKSPACE/copyBack || exit 1
 
-set -x
-
 blddir=${working_dir}/build
 mkdir -p ${blddir} || exit 1
 
-
-cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source ${pull_dist} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of  ${pull_dist} failed
-EOF
-        exit 1
-      }
-
-cd ${blddir} || exit 1
-# require gcc, etc. and the correct build of root
-./pullProducts ${blddir} ${flvr} ${pull_dist} ${qualdir} ${build_type}  || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${pull_dist} ${basequal} ${build_type} failed
-EOF
-        exit 1
-      }
 echo
 echo "begin build"
 echo
+
+set -x
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/pandora/${version}/pandora-${dotver}-source.tar.bz2 || exit 1
 tar xf pandora-${dotver}-source.tar.bz2 || exit 1
+source ${product_dir}/setup || exit 1
 cd ${blddir}/pandora/${version} || exit 1
-./build_pandora.sh ${blddir} ${qual_set} ${build_type} tar || \
- { 
-   exit 1 
- }
+./build_pandora.sh ${blddir} ${qual_set} ${build_type} tar || exit 1 
 
 echo
 echo "move tarball"
