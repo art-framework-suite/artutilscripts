@@ -84,9 +84,7 @@ case ${build_type} in
     exit 1
 esac
 
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-
-echo "building the geant4 distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+ls /cvmfs/fermilab.opensciencegrid.org/products
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
