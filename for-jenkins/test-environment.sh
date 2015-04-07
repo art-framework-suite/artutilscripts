@@ -13,12 +13,18 @@ df
 
 echo ""
 echo "can we find oasis cvmfs?"
+set -x
 ls /cvmfs/oasis.opensciencegrid.org/fermilab/
 ls /cvmfs/oasis.opensciencegrid.org/fermilab/products
+ls /cvmfs/oasis.opensciencegrid.org/fermilab/mu2e
+ls /cvmfs/oasis.opensciencegrid.org/mu2e
+set +x
 echo ""
 echo "can we find fermi cvmfs?"
+set -x
 ls /cvmfs/fermilab.opensciencegrid.org/
 ls /cvmfs/fermilab.opensciencegrid.org/products
+set +x
 echo ""
 echo "where am I right now?"
 pwd
