@@ -114,11 +114,12 @@ echo
 echo "begin build"
 echo
 
+source ${product_dir}/setup || exit 1
+
 set -x
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/pandora/${version}/pandora-${dotver}-source.tar.bz2 || exit 1
 tar xf pandora-${dotver}-source.tar.bz2 || exit 1
-source ${product_dir}/setup || exit 1
 cd ${blddir}/pandora/${version} || exit 1
 ./build_pandora.sh ${blddir} ${qual_set} ${build_type} tar || exit 1 
 
