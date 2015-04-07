@@ -18,6 +18,7 @@ ls /cvmfs/oasis.opensciencegrid.org/fermilab/
 ls /cvmfs/oasis.opensciencegrid.org/fermilab/products
 ls /cvmfs/oasis.opensciencegrid.org/fermilab/mu2e
 ls /cvmfs/oasis.opensciencegrid.org/mu2e
+ls /cvmfs/mu2e.opensciencegrid.org/
 set +x
 echo ""
 echo "can we find fermi cvmfs?"
