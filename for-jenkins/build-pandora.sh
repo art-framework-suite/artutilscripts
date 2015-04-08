@@ -67,14 +67,14 @@ case ${qual_set} in
     gccver=v4_9_1
     pull_dist=nu-v1_09_01
     qualdir=s7-e6
-    product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
+    product_dir=/cvmfs/oasis.opensciencegrid.org/fermilab/products/larsoft
     ;;
   nu:e7) 
     basequal=e7
     gccver=v4_9_2
     pull_dist=nu-v1_09_01
     qualdir=s7-e7
-    product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
+    product_dir=/cvmfs/oasis.opensciencegrid.org/fermilab/products/larsoft
     ;;
   *)
     usage
