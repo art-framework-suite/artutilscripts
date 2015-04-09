@@ -10,6 +10,7 @@ Options:
 
   -f    Force pull of tarball if it already exists
   -h    This help.
+  -p    Only check for existing products in product_topdir
   -V    Print version and exit
 
 Arguments:
@@ -34,7 +35,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.03"
+  echo "$(basename ${0}) 1.01.00"
 }
 
 function pull_product()
@@ -78,16 +79,9 @@ function setup_ups()
    if [ -e ${product_topdir}/setup ]
    then
      source ${product_topdir}/setup
-     ##export PRODUCTS=${product_topdir}
-     echo
-     echo "INFO: ups will check these product directories:"
-     echo "     ${PRODUCTS}"
-     echo "INFO: products will be installed in ${product_topdir}"
-     echo
      return 0
    else
-     echo "did not find ups"
-     
+     echo "did not find ups in ${product_topdir}"
    fi
    return 1
 }
@@ -272,8 +266,9 @@ current_os=$(uname)
 
 
 logdir=$(/bin/pwd)
+private_product_check=false
 
-while getopts :fhV OPT; do
+while getopts :fhpV OPT; do
   case ${OPT} in
     f)
       (( force = 1 ))
@@ -281,6 +276,9 @@ while getopts :fhV OPT; do
     h)
       usage
       exit 1
+      ;;
+    p)
+      private_product_check=true
       ;;
     V)
       print_version
@@ -374,6 +372,17 @@ fi
 
 # want to use ups exist at this point
 setup_ups 
+
+# reset $PRODUCTS if desired
+if [ "${private_product_check}" = "true" ]
+then
+  export PRODUCTS=${product_topdir}
+fi
+echo
+echo "INFO: ups will check these product directories:"
+echo "     ${PRODUCTS}"
+echo "INFO: products will be installed in ${product_topdir}"
+echo
 
 # now process the manifest
 parse_manifest
