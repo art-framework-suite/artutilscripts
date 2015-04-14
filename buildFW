@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.00"
+  echo "$(basename ${0}) 1.00.01"
 }
 
 ########################################################################
@@ -1109,7 +1109,7 @@ if [ -z ${bqual} ]; then
     exit 1
 fi
 
-product_topdir="${1}"
+declare readonly product_topdir="${1}"
 
 [[ -n "$product_topdir" ]] && \
   [[ -d "${product_topdir}" ]] && \
