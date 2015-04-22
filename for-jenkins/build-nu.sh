@@ -75,6 +75,18 @@ case ${qual_set} in
      artver=v1_13_01
      gccver=v4_9_2
   ;;
+  s8:e6) 
+     basequal=e6
+     squal=s8
+     artver=v1_13_02
+     gccver=v4_9_1
+  ;;
+  s8:e7) 
+     basequal=e7
+     squal=s8
+     artver=v1_13_02
+     gccver=v4_9_2
+  ;;
   *)
     usage
     exit 1
@@ -143,9 +155,9 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
+#./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
