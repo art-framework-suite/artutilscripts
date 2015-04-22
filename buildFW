@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.01"
+  echo "$(basename ${0}) 1.00.02"
 }
 
 ########################################################################
@@ -1199,7 +1199,7 @@ esac
 
 print_version
 
-ups_version=v5_1_3
+ups_version=v5_1_4
 ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 bootstrap_ups
 
