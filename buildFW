@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.03"
+  echo "$(basename ${0}) 1.00.04"
 }
 
 ########################################################################
@@ -1060,8 +1060,11 @@ if [ -e /usr/bin/lsb_release ]
 then
   current_id=`lsb_release -is`
   [[ "${current_id}" == ScientificFermi ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == ScientificSLF ]] && (( build_slf_extras = 1 ))
 fi
 build_git=${build_slf_extras}
+
+
 
 logdir=$(/bin/pwd)
 scriptdir=$(find_scriptdir)
@@ -1176,7 +1179,7 @@ case ${bqual} in
         exit 1
 esac
 
-# ifdh uses p276 or p278
+# ifdh uses p276, p278, p279
 case ${version_set} in
     s8)
         ifdh_version_set=p279
