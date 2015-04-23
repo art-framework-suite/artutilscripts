@@ -125,7 +125,8 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-${version} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-${artver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
