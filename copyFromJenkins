@@ -19,7 +19,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.01"
+  echo "$(basename ${0}) 1.00.02"
 }
 
 while getopts :t:m:hV OPT; do
@@ -50,7 +50,7 @@ print_version
 
 project="${1}"
 
-##echo "copy ${project} ${build_type} ${build_os}"
+echo "copy ${project} ${build_type} ${build_os}"
 
 if [ -z ${project} ]
 then
@@ -82,27 +82,31 @@ case ${build_os} in
   SLF6)  
     os_array=(${build_os}) ;;
   OS_X)
-    os_array=(mac-10.9.5 mac-10.10.3) ;;
+    os_array=(OSX-10.9 OSX-10.10) ;;
   slf5)  
     os_array=(SLF5) ;;
   slf6)  
     os_array=(SLF6) ;;
   d13)
-    os_array=(mac-10.9.5) ;;
+    os_array=(OSX-10.9) ;;
   d14)
-    os_array=(mac-10.10.3) ;;
-  mac-10.9.5)
+    os_array=(OSX-10.10) ;;
+  mac-10.9)
+    os_array=(OSX-10.9) ;;
+  mac-10.10)
+    os_array=(OSX-10.10) ;;
+  OSX-10.9)
     os_array=(${build_os}) ;;
-  mac-10.10.3)
+  OSX-10.10)
     os_array=(${build_os}) ;;
   *)
-    echo "will copy artifacts for SLF5 SLF6 mac-10.9.5 mac-10.10.3"
-    os_array=(SLF5 SLF6 mac-10.9.5 mac-10.10.3)
+    echo "will copy artifacts for SLF5 SLF6 OSX-10.9 OSX-10.10"
+    os_array=(SLF5 SLF6 OSX-10.9 OSX-10.10)
 esac
 
-##echo "copy ${project} ${build_type} ${build_os}"
-##echo "   ${build_array[@]}"
-##echo "   ${os_array[@]}"
+echo "copy ${project} ${build_type} ${build_os}"
+echo "   ${build_array[@]}"
+echo "   ${os_array[@]}"
 
 for (( i=0; i<${#os_array[@]}; i++ ));
 do
