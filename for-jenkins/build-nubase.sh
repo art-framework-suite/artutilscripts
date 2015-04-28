@@ -126,6 +126,7 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${artver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-v1_10_01 ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 echo
 echo "begin build"
