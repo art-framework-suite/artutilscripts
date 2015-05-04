@@ -91,8 +91,6 @@ echo ""
 rm -rf $WORKSPACE/copyBack
 mkdir -p $WORKSPACE/copyBack || exit 1
 
-qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
-
 set -x
 
 blddir=${working_dir}/build
@@ -123,7 +121,6 @@ EOF
       }
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} geant4-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} geant4-${version} ${qualdir} ${build_type} 
 echo
 echo "begin build"
 echo
