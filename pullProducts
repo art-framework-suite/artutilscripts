@@ -10,6 +10,7 @@ Options:
 
   -f    Force pull of tarball if it already exists
   -h    This help.
+  -l    Use a local manifest.  This is for development, not for production.
   -p    Only check for existing products in product_topdir
   -V    Print version and exit
 
@@ -35,7 +36,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.00"
+  echo "$(basename ${0}) 1.01.01"
 }
 
 function pull_product()
@@ -177,6 +178,13 @@ function check_install()
 get_manifest()
 {
   local mname=${1}
+  if [ "${local_manifest}" = "true" ]
+  then
+    if [ ! -e ${mname} ]; then
+      echo "ERROR: local manifest requested, but could not find ${mname}"
+      exit 1
+    fi
+  else
   local newlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest
   local oldlocation=http://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}
   curl --fail --silent --location --insecure -O ${newlocation}/${mname} || \
@@ -187,6 +195,7 @@ ERROR: pull of ${mname} failed
 EOF
         exit 1
       }
+  fi
 }
 
 parse_manifest()
@@ -267,8 +276,9 @@ current_os=$(uname)
 
 logdir=$(/bin/pwd)
 private_product_check=false
+local_manifest=false
 
-while getopts :fhpV OPT; do
+while getopts :fhlpV OPT; do
   case ${OPT} in
     f)
       (( force = 1 ))
@@ -276,6 +286,9 @@ while getopts :fhpV OPT; do
     h)
       usage
       exit 1
+      ;;
+    l)
+      local_manifest=true
       ;;
     p)
       private_product_check=true
