@@ -88,6 +88,17 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
+# only allow Yosemite (d14) build with e7
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum}"
+  exit 0
+  fi
+fi
+
 set -x
 
 blddir=${working_dir}/build
