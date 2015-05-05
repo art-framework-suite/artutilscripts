@@ -108,6 +108,12 @@ ERROR: pull of build_base-${gccver} failed
 EOF
         exit 1
       }
+./pullProducts ${blddir} source artbase-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of artbase-${version} failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source art-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${version} failed
@@ -124,6 +130,10 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
