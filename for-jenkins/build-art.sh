@@ -62,6 +62,17 @@ case ${build_type} in
     exit 1
 esac
 
+# only allow Yosemite (d14) build with e7
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  if [[ ${OSnum} > 13 ]] && [[ ${qual_set} != e7 ]]
+  then
+  echo "${qual_set} build not supported on `uname -s`${OSnum}"
+  exit 0
+  fi
+fi
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
@@ -102,12 +113,6 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${gccver} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${gccver} failed
-EOF
-        exit 1
-      }
 ./pullProducts ${blddir} source artbase-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of artbase-${version} failed
