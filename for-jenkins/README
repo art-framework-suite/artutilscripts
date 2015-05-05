@@ -1,0 +1,7 @@
+recommended custom workspace
+
+set under Advanced Project Options
+
+Directory: workspace/build-art-base/$ARTVER/$QUAL
+Directory for sub-builds: $LABEL2/$BUILDTYPE
+
