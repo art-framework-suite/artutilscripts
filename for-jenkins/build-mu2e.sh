@@ -162,9 +162,15 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
+./pullProducts ${blddir} source mubase-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of mubase-${version} failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source mu2e-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of art-${version} failed
+ERROR: pull of mu2e-${version} failed
 EOF
         exit 1
       }
