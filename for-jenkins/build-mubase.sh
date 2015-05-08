@@ -87,8 +87,7 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-set -x
-
+# create directories so artifact copy does not fail on early exit
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
@@ -99,6 +98,19 @@ rm -rf $WORKSPACE/copyBack
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
+
+# only allow Yosemite (d14) build with e7
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum}"
+  exit 0
+  fi
+fi
+
+set -x
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1

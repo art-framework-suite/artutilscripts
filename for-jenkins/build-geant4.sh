@@ -88,6 +88,18 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
+# create directories so artifact copy does not fail on early exit
+blddir=${working_dir}/build
+srcdir=${working_dir}/source
+# start with clean directories
+rm -rf ${blddir}
+rm -rf ${srcdir}
+rm -rf $WORKSPACE/copyBack 
+# now make the dfirectories
+mkdir -p ${srcdir} || exit 1
+mkdir -p ${blddir} || exit 1
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 # only allow Yosemite (d14) build with e7
 if [[ `uname -s` == Darwin ]] 
 then
@@ -100,17 +112,6 @@ then
 fi
 
 set -x
-
-blddir=${working_dir}/build
-srcdir=${working_dir}/source
-# start with clean directories
-rm -rf ${blddir}
-rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
-# now make the dfirectories
-mkdir -p ${srcdir} || exit 1
-mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
