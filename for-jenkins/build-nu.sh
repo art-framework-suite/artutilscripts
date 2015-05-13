@@ -136,6 +136,7 @@ case ${qual_set} in
      gccver=v4_9_2
   ;;
   *)
+    echo "unexpected qualifier set ${qual_set}"
     usage
     exit 1
 esac
@@ -144,13 +145,25 @@ case ${build_type} in
   debug) ;;
   prof) ;;
   *)
+    echo "ERROR: build type must be debug or prof"
     usage
     exit 1
 esac
 
+# only allow Yosemite (d14) build with e7
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum}"
+  exit 0
+  fi
+fi
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the nu base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the nu distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
 ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
