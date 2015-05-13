@@ -49,64 +49,75 @@ case ${qual_set} in
      gccver=v4_9_1
      oldver=v1_04_07
   ;;
+  s8:e6)
      basequal=e6
      squal=s8
      artver=v1_13_02
      gccver=v4_9_1
+     oldver=v1_04_11
   ;;
   s8:e7) 
      basequal=e7
      squal=s8
      artver=v1_13_02
      gccver=v4_9_2
+     oldver=v1_04_11
   ;;
   s10:e6) 
      basequal=e6
      squal=s10
      artver=v1_14_01
      gccver=v4_9_1
+     oldver=v1_04_12
   ;;
   s10:e7) 
      basequal=e7
      squal=s10
      artver=v1_14_01
      gccver=v4_9_2
+     oldver=v1_04_12
   ;;
   s7-e6) 
      basequal=e6
      squal=s7
      artver=v1_13_01
      gccver=v4_9_1
+     oldver=v1_04_10
   ;;
   s7-e7) 
      basequal=e7
      squal=s7
      artver=v1_13_01
      gccver=v4_9_2
+     oldver=v1_04_10
   ;;
   s8-e6) 
      basequal=e6
      squal=s8
      artver=v1_13_02
      gccver=v4_9_1
+     oldver=v1_04_11
   ;;
   s8-e7) 
      basequal=e7
      squal=s8
      artver=v1_13_02
      gccver=v4_9_2
+     oldver=v1_04_11
   ;;
   s10-e6) 
      basequal=e6
      squal=s10
      artver=v1_14_01
      gccver=v4_9_1
+     oldver=v1_04_12
   ;;
   s10-e7) 
      basequal=e7
      squal=s10
      artver=v1_14_01
      gccver=v4_9_2
+     oldver=v1_04_12
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
