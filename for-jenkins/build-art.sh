@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e5, e6
+  qual_set         Supported qualifier sets: e5, e6, e7
 
   build_type       debug, prof
 
@@ -138,6 +138,7 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} artbase-v1_14_01 ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${version} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo
