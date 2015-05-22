@@ -136,6 +136,18 @@ case ${qual_set} in
      gccver=v4_9_2
      bartver=v1_14_01
   ;;
+  s11-e6) 
+     basequal=e6
+     squal=s10
+     gccver=v4_9_1
+     bartver=v1_14_02
+  ;;
+  s11-e7) 
+     basequal=e7
+     squal=s10
+     gccver=v4_9_2
+     bartver=v1_14_02
+  ;;
   *)
     usage
     exit 1
@@ -217,6 +229,7 @@ cd ${blddir} || exit 1
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${bartver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${bartver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-v1_14_01 ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
