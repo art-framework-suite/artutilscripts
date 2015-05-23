@@ -138,13 +138,13 @@ case ${qual_set} in
   ;;
   s11-e6) 
      basequal=e6
-     squal=s10
+     squal=s11
      gccver=v4_9_1
      bartver=v1_14_02
   ;;
   s11-e7) 
      basequal=e7
-     squal=s10
+     squal=s11
      gccver=v4_9_2
      bartver=v1_14_02
   ;;
