@@ -36,7 +36,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.01"
+  echo "$(basename ${0}) 1.01.02"
 }
 
 function pull_product()
@@ -233,6 +233,10 @@ pull_buildcfg()
     "larsoft" ) mybuildscript=buildLAr-${bundle_version} ;;
     *) mybuildscript=buildFW-${bundle_version}
   esac
+  if [ "${local_manifest}" = "true" ] && [ -e ${mybuildcfg} ]
+  then
+      echo "found local buildcfg script ${mybuildcfg}"
+  else
   curl --fail --silent --location --insecure -O ${newbldlocation}/${mybuildcfg}  || \
   curl --fail --silent --location --insecure -O ${oldbldlocation}/${mybuildscript}  || \
       { cat 1>&2 <<EOF
@@ -240,6 +244,7 @@ ERROR: pull of ${mybuildcfg} or ${mybuildscript} failed
 EOF
         exit 1
       }
+  fi
   if [ -e ${mybuildcfg} ]; then chmod +x ${mybuildcfg}; fi
   if [ -e ${mybuildscript} ]; then chmod +x ${mybuildscript}; fi
 }
