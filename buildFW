@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.07"
+  echo "$(basename ${0}) 1.00.08"
 }
 
 ########################################################################
@@ -1238,7 +1238,7 @@ echo "INFO: build will use ${CETPKG_J} cores"
 
 echo "INFO: Assembling bundle \"$bundle\"."
 
-source ${scriptdir}/${bundle} ${bqual}
+source ${scriptdir}/${bundle} ${bqual} || exit $?
 
 echo "INFO: Bundle \"$bundle\" complete."
 
