@@ -135,6 +135,18 @@ case ${qual_set} in
      artver=v1_14_01
      gccver=v4_9_2
   ;;
+  s11-e6) 
+     basequal=e6
+     squal=s11
+     artver=v1_14_02
+     gccver=v4_9_1
+  ;;
+  s11-e7) 
+     basequal=e7
+     squal=s11
+     artver=v1_14_02
+     gccver=v4_9_2
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
@@ -218,9 +230,9 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-v1_10_01 ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-v1_11_00 ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-v1_10_01 ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-v1_11_00 ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
