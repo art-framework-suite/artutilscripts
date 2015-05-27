@@ -21,6 +21,16 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
+  s11:e7) 
+     basequal=e7
+     squal=s11
+     artver=v1_14_02
+  ;;
+  s11:e6) 
+     basequal=e6
+     squal=s11
+     artver=v1_14_02
+  ;;
   s6:e6) 
      basequal=e6
      squal=s6
@@ -124,6 +134,5 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
-mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0
