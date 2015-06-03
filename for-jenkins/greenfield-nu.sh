@@ -92,6 +92,9 @@ ERROR: pull of nu-${version} source failed
 EOF
         exit 1
       }
+# copy root v6
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/root/v6_02_10/root-6.02.10-source.tar.bz2 || exit 1
+tar xf root-6.02.10-source.tar.bz2
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
@@ -113,6 +116,13 @@ echo
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
+
+echo
+echo "begin root v6 build"
+echo
+cd ${blddir}/root/v6_02_10 || exit 1
+./build_root.sh ${blddir} e7 prof tar >& log.e7.prof 
+./build_root.sh ${blddir} e7:nu prof tar >& log.e7.nu.prof 
 
 echo
 echo "move files"
