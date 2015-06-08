@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.09"
+  echo "$(basename ${0}) 1.01.00"
 }
 
 ########################################################################
@@ -550,6 +550,70 @@ function bootstrap_cet() {
      ( cd .. && rm -rf src )
      exit 1;
    }
+}
+
+########################################################################
+# build_with_cmake_detail
+#
+# Actually ensure the presence of a particular support package (wrapped
+# to ensure good pass-fail semantics).
+function build_with_cmake_detail() {
+  while getopts :f: OPT; do
+    case $OPT in
+      f)
+       local farg=(-f "$OPTARG")
+        ;;
+      *)
+        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  local cetprod=${1}
+  local cetver=${2}
+  local compext=.bz2
+  bootstrap_cet ${cetprod} ${cetver} || return $?
+  prep_build "${farg[@]}" ${cetprod} ${cetver} || return 0
+  local sourcedir="${product_topdir}/${pname}/${pver}/src"
+  local builddir="${product_topdir}/${pname}/${pver}/build/"
+  mkdir -p "${builddir}" || \
+   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; return 1; }
+  echo "INFO: Installing ${cetprod} ${cetver}."
+  ( cd ${builddir} && \
+    cmake -DCMAKE_INSTALL_PREFIX="${product_topdir}" "${sourcedir}" || exit $?
+    make install || exit $?
+    if [[ -n "${maketar}" ]]; then
+      make package && \
+       mv "${pname}-"*.tar${compext} "${product_topdir}"
+    fi
+  ) > "${logfile}" 2>&1
+}
+
+########################################################################
+# build_with_cmake
+#
+# build a package with cmake directly
+# e.g., cosmosis_ups
+function build_with_cmake() {
+  while getopts :f: OPT; do
+    case $OPT in
+      f)
+       local farg=(-f "$OPTARG")
+        ;;
+      *)
+        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  local cetprod=${1}
+  local cetver=${2}
+  in_manifest ${cetprod} ${cetver} && return
+  local start=$(date +%s)
+  build_with_cmake_detail "${farg[@]}" "${@}"; passfail
+  maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
 ########################################################################
