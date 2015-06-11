@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.00"
+  echo "$(basename ${0}) 1.02.00"
 }
 
 ########################################################################
@@ -464,17 +464,44 @@ function prep_pull() {
 ########################################################################
 # do_pull
 #
-# For a few special cases - should be temporary
+# For a few special cases 
+# Used by artdaq and ds50daq for TRACE
 function do_pull() {
-  do_pull_detail "$@"
+  while getopts :n OPT; do
+    case $OPT in
+      n)
+        (( no_build_type=1 ))
+        ;;
+      *)
+        echo "usage: ${0##*/} [-n] product version [basequal]"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+
+  do_pull_detail ${no_build_type:+-n} "$@"
   passfail
 }
 
 ########################################################################
 # do_pull_detail
 #
-# For a few special cases - should be temporary
+# For a few special cases 
 function do_pull_detail() {
+  while getopts :n OPT; do
+    case $OPT in
+      n)
+        (( no_build_type=1 ))
+        ;;
+      *)
+        echo "usage: ${0##*/} [-n] product version [basequal]"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+
   local product=${1}; shift
   local version=${1}; shift
   local xqual=${1}
@@ -483,8 +510,13 @@ function do_pull_detail() {
     qualdir=""
     fullqual=""
   else
-    qualdir="-${xqual}-${build_type}"
-    fullqual="${xqual}:${build_type}"
+    if (( ${no_build_type:-0} == 0 )); then
+      qualdir="-${xqual}-${build_type}"
+      fullqual="${xqual}:${build_type}"
+    else
+      qualdir="-${xqual}"
+      fullqual="${xqual}"
+    fi
   fi
   # cannot use prep_build with do_pull
   #prep_build "${farg[@]}" ${product} ${version} ${fullqual} || return 0
