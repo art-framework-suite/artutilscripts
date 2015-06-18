@@ -611,7 +611,7 @@ function build_with_cmake_detail() {
   local builddir="${product_topdir}/${pname}/${pver}/build/"
   # temporary kludge until cosmosis_ups has some script to use
   cmake_ver=v3_2_1
-  if ups exist cmake ${cmake_ver} "${@}" >/dev/null 2>&1; then
+  if ups exist cmake ${cmake_ver} >/dev/null 2>&1; then
     setup cmake ${cmake_ver}
   else
    echo "ERROR: Unable to setup cmake ${cmake_ver}"
