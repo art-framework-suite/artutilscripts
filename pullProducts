@@ -18,25 +18,24 @@ Arguments:
 
   product_topdir   Top directory for relocatable-UPS products area.
   
-  OS               Supported os distributions: slf5, slf6, d13, d14
+  OS               Supported os distributions: slf5, slf6, d13, d14, u14
  
   bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
   qual_set         Some possible qualifier sets: 
-		   e5
 		   e6
 		   s6-e6
 		   e7
 		   s7-e7
 
-  build-spec       debug, opt, or prof.
+  build-spec       debug or prof.
 
 EOF
 }
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.02"
+  echo "$(basename ${0}) 1.01.03"
 }
 
 function pull_product()
@@ -357,6 +356,7 @@ case ${install_os} in
   d12)  manifest_os="Darwin64bit+12";;
   d13)  manifest_os="Darwin64bit+13";;    
   d14)  manifest_os="Darwin64bit+14";;    
+  u14)  manifest_os="Linux64bit+3.13-2.19";;    
   source)
      manifest_os=${install_os}
      install_source
