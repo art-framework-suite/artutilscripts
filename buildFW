@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.00"
+  echo "$(basename ${0}) 1.02.01"
 }
 
 ########################################################################
@@ -609,6 +609,14 @@ function build_with_cmake_detail() {
   prep_build "${farg[@]}" ${cetprod} ${cetver} || return 0
   local sourcedir="${product_topdir}/${pname}/${pver}/src"
   local builddir="${product_topdir}/${pname}/${pver}/build/"
+  # temporary kludge until cosmosis_ups has some script to use
+  cmake_ver=v3_2_1
+  if ups exist cmake ${cmake_ver} "${@}" >/dev/null 2>&1; then
+    setup cmake ${cmake_ver}
+  else
+   echo "ERROR: Unable to setup cmake ${cmake_ver}"
+   return 1
+  fi
   mkdir -p "${builddir}" || \
    { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; return 1; }
   echo "INFO: Installing ${cetprod} ${cetver}."
