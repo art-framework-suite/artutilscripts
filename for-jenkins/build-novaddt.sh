@@ -196,16 +196,16 @@ mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts -p || exit 1
+chmod +x pullProducts -p
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source novaddt-${version} || \
+./pullProducts -p ${blddir} source novaddt-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of novaddt-${version} failed
 EOF
         exit 1
       }
-./pullProducts ${blddir} source novaddt-${oldver} || \
+./pullProducts -p ${blddir} source novaddt-${oldver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of novaddt-${oldver} failed
 EOF
@@ -215,10 +215,10 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} novaddt-${oldver} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} novaddt-${version} ${squal}-${basequal} ${build_type} 
+./pullProducts -p ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
+./pullProducts -p ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
+./pullProducts -p ${blddir} ${flvr} novaddt-${oldver} ${squal}-${basequal} ${build_type} 
+./pullProducts -p ${blddir} ${flvr} novaddt-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
