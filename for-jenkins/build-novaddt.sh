@@ -196,8 +196,8 @@ mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts -p || exit 1
-chmod +x pullProducts -p
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+chmod +x pullProducts
 # source code tarballs MUST be pulled first
 ./pullProducts -p ${blddir} source novaddt-${version} || \
       { cat 1>&2 <<EOF
