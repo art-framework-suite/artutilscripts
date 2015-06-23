@@ -205,6 +205,12 @@ ERROR: pull of novaddt-${version} failed
 EOF
         exit 1
       }
+./pullProducts -p ${blddir} source build_base-${gccver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-${gccver} failed
+EOF
+        exit 1
+      }
 ./pullProducts -p ${blddir} source art-${artver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${artver} failed
