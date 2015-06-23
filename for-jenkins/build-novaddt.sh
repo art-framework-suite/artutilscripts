@@ -205,9 +205,9 @@ ERROR: pull of novaddt-${version} failed
 EOF
         exit 1
       }
-./pullProducts -p ${blddir} source art-{artver} || \
+./pullProducts -p ${blddir} source art-${artver} || \
       { cat 1>&2 <<EOF
-ERROR: pull of art-{artver} failed
+ERROR: pull of art-${artver} failed
 EOF
         exit 1
       }
@@ -228,7 +228,7 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} art-{artver} || \
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} art-${artver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
