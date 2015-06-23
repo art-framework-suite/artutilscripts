@@ -205,6 +205,12 @@ ERROR: pull of novaddt-${version} failed
 EOF
         exit 1
       }
+./pullProducts -p ${blddir} source art-{artver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of art-{artver} failed
+EOF
+        exit 1
+      }
 ./pullProducts -p ${blddir} source novaddt-${oldver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of novaddt-${oldver} failed
@@ -222,9 +228,12 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} art-{artver} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 ./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} novaddt-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 
