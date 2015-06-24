@@ -192,6 +192,18 @@ ERROR: pull of build_base-${gccver} source failed
 EOF
         exit 1
       }
+./pullProducts ${blddir} source nubase-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of nubase-${version} source failed
+EOF
+        exit 1
+      }
+./pullProducts ${blddir} source ifdh-${ifver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ifdh-${ifver} source failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source nu-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of nu-${version} source failed
