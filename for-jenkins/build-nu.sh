@@ -45,65 +45,11 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  s5:e5) 
-     basequal=e5
-     squal=s5
-     artver=v1_12_04
-     gccver=v4_8_2
-  ;;
-  s5:e6) 
-     basequal=e6
-     squal=s5
-     artver=v1_12_04
-     gccver=v4_9_1
-  ;;
-  s6:e6) 
+  s6-e6) 
      basequal=e6
      squal=s6
      artver=v1_12_05
      gccver=v4_9_1
-  ;;
-  s7:e6) 
-     basequal=e6
-     squal=s7
-     artver=v1_13_01
-     gccver=v4_9_1
-     ifver=v1_08_00
-  ;;
-  s7:e7) 
-     basequal=e7
-     squal=s7
-     artver=v1_13_01
-     gccver=v4_9_2
-     ifver=v1_08_00
-  ;;
-  s8:e6) 
-     basequal=e6
-     squal=s8
-     artver=v1_13_02
-     gccver=v4_9_1
-     ifver=v1_09_00
-  ;;
-  s8:e7) 
-     basequal=e7
-     squal=s8
-     artver=v1_13_02
-     gccver=v4_9_2
-     ifver=v1_09_00
-  ;;
-  s10:e6) 
-     basequal=e6
-     squal=s10
-     artver=v1_14_01
-     gccver=v4_9_1
-     ifver=v1_10_00
-  ;;
-  s10:e7) 
-     basequal=e7
-     squal=s10
-     artver=v1_14_01
-     gccver=v4_9_2
-     ifver=v1_10_00
   ;;
   s7-e6) 
      basequal=e6
@@ -160,6 +106,20 @@ case ${qual_set} in
      artver=v1_14_02
      gccver=v4_9_2
      ifver=v1_10_01
+  ;;
+  s12-e6) 
+     basequal=e6
+     squal=s12
+     artver=v1_14_03
+     gccver=v4_9_1
+     ifver=v1_11_00
+  ;;
+  s12-e7) 
+     basequal=e7
+     squal=s12
+     artver=v1_14_03
+     gccver=v4_9_2
+     ifver=v1_11_00
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -242,19 +202,25 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-#./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-v1_11_00 ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-v1_11_01 ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-v1_11_00 ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-v1_11_01 ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
+./buildFW -t -b ${basequal} ${blddir} ${build_type} nubase-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} ifdh-${ifver} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 ./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} nu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 
