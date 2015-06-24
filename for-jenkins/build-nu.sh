@@ -198,12 +198,6 @@ ERROR: pull of nubase-${version} source failed
 EOF
         exit 1
       }
-./pullProducts ${blddir} source ifdh-${ifver} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ifdh-${ifver} source failed
-EOF
-        exit 1
-      }
 ./pullProducts ${blddir} source nu-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of nu-${version} source failed
@@ -224,10 +218,6 @@ echo
 echo "begin build"
 echo
 ./buildFW -t -b ${basequal} ${blddir} ${build_type} nubase-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} ifdh-${ifver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
