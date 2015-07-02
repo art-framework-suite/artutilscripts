@@ -4,6 +4,7 @@
 # copyback directory is $WORKSPACE/copyBack
 
 # build the toyExperiment product
+# build both the nu and vanilla distributions
 
 usage()
 {
@@ -43,21 +44,15 @@ version=${TOYVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
-nuver=0
 case ${qual_set} in
   s13-e7) 
      basequal=e7
      squal=s13
      gccver=v4_9_2
      artver=v1_15_00
+     nuver=0
   ;;
   s12-e7) 
-     basequal=e7
-     squal=s12
-     gccver=v4_9_2
-     artver=v1_14_03
-  ;;
-  s12-nu-e7) 
      basequal=e7
      squal=s12
      gccver=v4_9_2
@@ -69,6 +64,7 @@ case ${qual_set} in
      squal=s11
      gccver=v4_9_2
      artver=v1_14_02
+     nuver=v1_11_01
   ;;
   *)
     usage
@@ -144,21 +140,23 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-if (( ${nuver:-0} )); then
-./pullProducts ${blddir} ${flvr} nu-${nuver} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-nu-${basequal} ${build_type} 
-extras="-l nu"
-else
 ./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-${basequal} ${build_type} 
-extras=""
+if (( ${nuver:-0} )); then
+./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-nu-${basequal} ${build_type} 
 fi
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} -s ${squal} ${extras} ${blddir} ${build_type} toyExperiment-${version} || \
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} toyExperiment-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+if (( ${nuver:-0} )); then
+./buildFW -t -b ${basequal} -s ${squal} -l nu ${blddir} ${build_type} toyExperiment-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+fi
 
 echo
 echo "move files"
