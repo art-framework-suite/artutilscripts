@@ -3,7 +3,7 @@
 # build in $WORKSPACE/build
 # copyback directory is $WORKSPACE/copyBack
 
-# the mu2e distribution uses the art release version
+# the mu distribution uses the art release version
 
 usage()
 {
@@ -109,7 +109,7 @@ esac
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the mu2e distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the mu distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -162,9 +162,9 @@ ERROR: pull of mubase-${version} failed
 EOF
         exit 1
       }
-./pullProducts ${blddir} source mu2e-${version} || \
+./pullProducts ${blddir} source mu-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of mu2e-${version} failed
+ERROR: pull of mu-${version} failed
 EOF
         exit 1
       }
@@ -175,7 +175,7 @@ cd ${blddir} || exit 1
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${bartver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${bartver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-v1_14_01 ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-v1_14_03 ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
@@ -184,7 +184,7 @@ echo
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu2e-${version} || \
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
