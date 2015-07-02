@@ -43,48 +43,32 @@ version=${TOYVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+nuver=0
 case ${qual_set} in
-  s11-e6) 
-     basequal=e6
-     squal=s11
-     gccver=v4_9_1
-     artver=v1_14_02
-     nuver=v1_11_01
-  ;;
-  s11-e7) 
+  s13-e7) 
      basequal=e7
-     squal=s11
+     squal=s13
      gccver=v4_9_2
-     artver=v1_14_02
-     nuver=v1_11_01
-  ;;
-  s12-e6) 
-     basequal=e6
-     squal=s12
-     gccver=v4_9_1
-     artver=v1_14_03
-     nuver=v1_13_01
+     artver=v1_15_00
   ;;
   s12-e7) 
      basequal=e7
      squal=s12
      gccver=v4_9_2
      artver=v1_14_03
+  ;;
+  s12-nu-e7) 
+     basequal=e7
+     squal=s12
+     gccver=v4_9_2
+     artver=v1_14_03
      nuver=v1_13_01
   ;;
-  s13-e6) 
-     basequal=e6
-     squal=s13
-     gccver=v4_9_1
-     artver=v1_15_00
-     nuver=v1_14_00
-  ;;
-  s13-e7) 
+  s11-e7) 
      basequal=e7
-     squal=s13
+     squal=s11
      gccver=v4_9_2
-     artver=v1_15_00
-     nuver=v1_14_00
+     artver=v1_14_02
   ;;
   *)
     usage
@@ -148,13 +132,7 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source mubase-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of mubase-${version} failed
-EOF
-        exit 1
-      }
-./pullProducts ${blddir} source mu-${version} || \
+./pullProducts ${blddir} source toyExperiment-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of mu-${version} failed
 EOF
@@ -165,18 +143,19 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-v1_14_03 ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
+if (( ${nuver:-0} )); then
+./pullProducts ${blddir} ${flvr} nu-${nuver} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-nu-${basequal} ${build_type} 
+extras="-l nu"
+else
+./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-${basequal} ${build_type} 
+extras=""
+fi
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mubase-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
+./buildFW -t -b ${basequal} -s ${squal} ${extras} ${blddir} ${build_type} toyExperiment-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
