@@ -45,40 +45,6 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  s6-e6) 
-     basequal=e6
-     squal=s6
-     artver=v1_12_05
-     gccver=v4_9_1
-  ;;
-  s7-e6) 
-     basequal=e6
-     squal=s7
-     artver=v1_13_01
-     gccver=v4_9_1
-     ifver=v1_08_00
-  ;;
-  s7-e7) 
-     basequal=e7
-     squal=s7
-     artver=v1_13_01
-     gccver=v4_9_2
-     ifver=v1_08_00
-  ;;
-  s8-e6) 
-     basequal=e6
-     squal=s8
-     artver=v1_13_02
-     gccver=v4_9_1
-     ifver=v1_09_00
-  ;;
-  s8-e7) 
-     basequal=e7
-     squal=s8
-     artver=v1_13_02
-     gccver=v4_9_2
-     ifver=v1_09_00
-  ;;
   s10-e6) 
      basequal=e6
      squal=s10
@@ -120,6 +86,20 @@ case ${qual_set} in
      artver=v1_14_03
      gccver=v4_9_2
      ifver=v1_11_00
+  ;;
+  s13-e6) 
+     basequal=e6
+     squal=s13
+     artver=v1_15_00
+     gccver=v4_9_1
+     ifver=v1_12_00
+  ;;
+  s13-e7) 
+     basequal=e7
+     squal=s13
+     artver=v1_15_00
+     gccver=v4_9_2
+     ifver=v1_12_00
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"

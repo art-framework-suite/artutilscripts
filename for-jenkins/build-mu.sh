@@ -46,84 +46,6 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  s5:e5) 
-     basequal=e5
-     squal=s5
-     gccver=v4_8_2
-     bartver=v1_12_04 
-  ;;
-  s5:e6) 
-     basequal=e6
-     squal=s5
-     gccver=v4_9_1
-     bartver=v1_12_04 
-  ;;
-  s6:e6) 
-     basequal=e6
-     squal=s6
-     gccver=v4_9_1
-     bartver=v1_12_05
-  ;;
-  s7:e6) 
-     basequal=e6
-     squal=s7
-     gccver=v4_9_1
-     bartver=v1_13_01
-  ;;
-  s7:e7) 
-     basequal=e7
-     squal=s7
-     gccver=v4_9_2
-     bartver=v1_13_01
-  ;;
-  s8:e6) 
-     basequal=e6
-     squal=s8
-     gccver=v4_9_1
-     bartver=v1_13_02
-  ;;
-  s8:e7) 
-     basequal=e7
-     squal=s8
-     gccver=v4_9_2
-     bartver=v1_13_02
-  ;;
-  s10:e6) 
-     basequal=e6
-     squal=s10
-     gccver=v4_9_1
-     bartver=v1_14_01
-  ;;
-  s10:e7) 
-     basequal=e7
-     squal=s10
-     gccver=v4_9_2
-     bartver=v1_14_01
-  ;;
-  s7-e6) 
-     basequal=e6
-     squal=s7
-     gccver=v4_9_1
-     bartver=v1_13_01
-  ;;
-  s7-e7) 
-     basequal=e7
-     squal=s7
-     gccver=v4_9_2
-     bartver=v1_13_01
-  ;;
-  s8-e6) 
-     basequal=e6
-     squal=s8
-     gccver=v4_9_1
-     bartver=v1_13_02
-  ;;
-  s8-e7) 
-     basequal=e7
-     squal=s8
-     gccver=v4_9_2
-     bartver=v1_13_02
-  ;;
   s10-e6) 
      basequal=e6
      squal=s10
@@ -147,6 +69,30 @@ case ${qual_set} in
      squal=s11
      gccver=v4_9_2
      bartver=v1_14_02
+  ;;
+  s12-e6) 
+     basequal=e6
+     squal=s12
+     gccver=v4_9_1
+     bartver=v1_14_03
+  ;;
+  s12-e7) 
+     basequal=e7
+     squal=s12
+     gccver=v4_9_2
+     bartver=v1_14_03
+  ;;
+  s13-e6) 
+     basequal=e6
+     squal=s13
+     gccver=v4_9_1
+     bartver=v1_15_00
+  ;;
+  s13-e7) 
+     basequal=e7
+     squal=s13
+     gccver=v4_9_2
+     bartver=v1_15_00
   ;;
   *)
     usage

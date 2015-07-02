@@ -21,40 +21,25 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  s12:e7) 
+  s13-e7) 
+     basequal=e7
+     squal=s13
+     artver=v1_15_00
+  ;;
+  s12-e7) 
      basequal=e7
      squal=s12
      artver=v1_14_03
   ;;
-  s11:e7) 
+  s11-e7) 
      basequal=e7
      squal=s11
      artver=v1_14_02
   ;;
-  s11:e6) 
+  s11-e6) 
      basequal=e6
      squal=s11
      artver=v1_14_02
-  ;;
-  s6:e6) 
-     basequal=e6
-     squal=s6
-     artver=v1_12_05
-  ;;
-  s5:e5) 
-     basequal=e5
-     squal=s5
-     artver=v1_12_04
-  ;;
-  s5:e6) 
-     basequal=e6
-     squal=s5
-     artver=v1_12_04
-  ;;
-  s3) 
-     basequal=e5
-     squal=s3
-     artver=v1_10_00b
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -88,8 +73,6 @@ else
 fi
 echo "build flavor is ${flvr}"
 echo ""
-
-qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
