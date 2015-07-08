@@ -35,7 +35,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.03"
+  echo "$(basename ${0}) 1.02.00"
 }
 
 function pull_product()
@@ -71,6 +71,81 @@ EOF
    cd ${product_topdir}
    tar xf ${working_dir}/${mytar} || exit 1
    cd ${working_dir}
+   return 0
+}
+
+########################################################################
+# version_greater
+#
+# Compare two UPS version strings and return success if the first is
+# greater.
+function version_greater() {
+  perl -e 'use strict;
+$ARGV[0] =~ s&^\s*"([^"]+)"\s*$&${1}&;
+$ARGV[1] =~ s&^\s*"([^"]+)"\s*$&${1}&;
+my @v1 = ( $ARGV[0] =~ m&^v(\d+)(?:_(\d+)(?:_(\d+))?)?(.*)& );
+my @v2 = ( $ARGV[1] =~ m&^v(\d+)(?:_(\d+)(?:_(\d+))?)?(.*)& );
+my $result;
+if (defined $v1[0] and defined $v2[0] and $v1[0] == $v2[0]) {
+  if (defined $v1[1] and defined $v2[1] and $v1[1] == $v2[1]) {
+    if (defined $v1[2] and defined $v2[2] and $v1[2] == $v2[2]) {
+      $result = ($v1[3] and (!$v2[3] or $v1[3] gt $v2[3]))?1:0;
+    } else {
+      $result = (defined $v1[2] and (!defined $v2[2] or $v1[2] > $v2[2]))?1:0;
+    }
+  } else {
+    $result = (defined $v1[1] and (!defined $v2[1] or $v1[1] > $v2[1]))?1:0;
+  }
+} else {
+  $result = (defined $v1[0] and (!defined $v2[0] or $v1[0] > $v2[0]))?1:0
+}
+exit(($result == 1)? 0 : 1);
+' "$@"
+}
+
+## handle ups 
+function install_ups()
+{
+   line=`grep ups ${manifest}`
+   if [ ! "${line}" ]; then
+      echo "INFO: failed to find ups in manifest"
+      return 0
+   fi
+   words=($(echo $line | tr " " "\n"))
+   product=$(echo ${words[0]} | tr "\"" " ")
+   if [ ${product} != "ups" ]; then
+      echo "INFO: ups misidentified as ${product} in manifest"
+      return 0
+   fi
+   ups_version=$(echo ${words[1]} | tr "\"" " ")
+   tarball=$(echo ${words[2]} | tr "\"" " ")
+   mydist=http://scisoft.fnal.gov/scisoft/packages/${product}/${ups_version}/${tarball}
+   want_ups_install=0
+   if [ -d ${product_topdir}/ups ]; then
+      current_ups=`ls ${product_topdir}/ups | grep -v version | grep -v current | sort -r | head -n 1`
+        if version_greater ${ups_version} ${current_ups}; then
+          want_ups_install=1
+	fi
+   else
+      want_ups_install=1
+   fi
+   if (( ${want_ups_install:-0} )); then
+      echo "pull ups ${tarball}"
+      cd ${working_dir}
+      curl --fail --silent --location --insecure -O ${mydist}  || \
+	 { cat 1>&2 <<EOF
+ERROR: pull of ${mydist} failed
+EOF
+           exit 1
+         }
+      if [ ! -e ${working_dir}/${tarball} ]; then
+	echo "ERROR: could not find ${working_dir}/${tarball}"
+	exit 1
+      fi
+      cd ${product_topdir}
+      tar xf ${working_dir}/${tarball} || exit 1
+      cd ${working_dir}
+   fi
    return 0
 }
 
@@ -388,6 +463,8 @@ if [ ! -e ${working_dir}/${manifest} ]; then
   exit 1
 fi
 
+# Even if ups is installed elsewhere, we want to install it in this product directory
+install_ups
 # want to use ups exist at this point
 setup_ups 
 
