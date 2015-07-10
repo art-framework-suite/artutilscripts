@@ -189,7 +189,7 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} art-${bartver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-v1_15_00 ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-v1_15_00 ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-v1_15_00 s13-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
