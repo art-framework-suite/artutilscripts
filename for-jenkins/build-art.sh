@@ -46,7 +46,6 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  e5) gccver=v4_8_2 ;;
   e6) gccver=v4_9_1 ;;
   e7) gccver=v4_9_2 ;;
   *)
@@ -138,7 +137,7 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} artbase-v1_14_03 ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} artbase-v1_15_00 ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${version} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo

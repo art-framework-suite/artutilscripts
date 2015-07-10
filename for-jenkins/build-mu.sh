@@ -94,6 +94,18 @@ case ${qual_set} in
      gccver=v4_9_2
      bartver=v1_15_00
   ;;
+  s14-e6) 
+     basequal=e6
+     squal=s14
+     gccver=v4_9_1
+     bartver=v1_15_01
+  ;;
+  s14-e7) 
+     basequal=e7
+     squal=s14
+     gccver=v4_9_2
+     bartver=v1_15_01
+  ;;
   *)
     usage
     exit 1
