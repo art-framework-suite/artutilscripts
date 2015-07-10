@@ -187,12 +187,14 @@ cd ${blddir} || exit 1
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${bartver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${bartver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-v1_14_03 ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-v1_15_00 ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-${version} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-v1_15_00 ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mubase-${version} || \
+./buildFW -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
