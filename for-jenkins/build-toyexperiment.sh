@@ -88,7 +88,7 @@ esac
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the mu distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the toyExperiment distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -135,9 +135,15 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
+./pullProducts ${blddir} source art-${artver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of art-${artver} failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source toyExperiment-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of mu-${version} failed
+ERROR: pull of toyExperiment-${version} failed
 EOF
         exit 1
       }
