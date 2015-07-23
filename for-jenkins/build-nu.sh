@@ -203,8 +203,8 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-v1_13_01 ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-v1_13_01 ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-v1_14_00 ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-v1_14_00 ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
