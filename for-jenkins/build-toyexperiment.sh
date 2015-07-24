@@ -141,6 +141,12 @@ ERROR: pull of art-${artver} failed
 EOF
         exit 1
       }
+./pullProducts ${blddir} source nu-${nuver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of nu-${nuver} failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source toyExperiment-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of toyExperiment-${version} failed
@@ -153,6 +159,7 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-${nuver} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-nu-${basequal} ${build_type} 
 echo
