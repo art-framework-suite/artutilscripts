@@ -1287,6 +1287,10 @@ case ${bqual} in
         gccqual=gcc492
         gcc_version=v4_9_2
         ;;
+    e8)
+        gccqual=gcc520
+        gcc_version=v5_2_0
+        ;;
     *)
         echo "ERROR: Unrecognized base qualifier ${bqual}." 1>&2
         exit 1
