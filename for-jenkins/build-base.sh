@@ -51,6 +51,7 @@ mkdir -p ${blddir} || exit 1
 case ${version} in
   v4_9_1) bqual=e6 ;;
   v4_9_2) bqual=e7 ;;
+  v5_2_0) bqual=e8 ;;
   *)
     echo "ERROR: unrecognized base build version ${version}"
     exit 1
