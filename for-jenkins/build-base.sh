@@ -38,15 +38,19 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
-rm -rf $WORKSPACE/copyBack
-mkdir -p $WORKSPACE/copyBack || exit 1
-
 set -x
 
-blddir=${working_dir}/build
 srcdir=${working_dir}/source
+blddir=${working_dir}/build
+
+# start with clean directories
+rm -rf ${blddir}
+rm -rf ${srcdir}
+rm -rf $WORKSPACE/copyBack 
+# now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+mkdir -p $WORKSPACE/copyBack || exit 1
 
 case ${version} in
   v4_9_1) bqual=e6 ;;
