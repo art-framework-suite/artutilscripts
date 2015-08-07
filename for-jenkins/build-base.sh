@@ -82,6 +82,10 @@ echo
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+./buildFW -t -b ${bqual} ${blddir} debug build_base-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 
 echo
 echo "move files"
