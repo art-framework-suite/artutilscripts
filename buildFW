@@ -125,13 +125,13 @@ Arguments:
 
   bundle-spec   Bundle identifier: 
                 art-1.12.00 (e.g.)
-                
+
 EOF
 }
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.05"
+  echo "$(basename ${0}) 1.03.00"
 }
 
 ########################################################################
@@ -1154,7 +1154,7 @@ EOF
 # Make sure we know our bundle version and manifest filename.
 function prep_bundle() {
   echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
-  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}-${bqual}${build_label:+-${build_label}}-${build_type}_MANIFEST.txt
+  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
   pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
@@ -1234,6 +1234,9 @@ declare readonly product_topdir="${1}"
 
 build_type="${2}"
 case ${build_type} in
+  "-")
+     build_type=""
+     ;;
   debug)
     btopt=-d
     ;;
@@ -1274,7 +1277,13 @@ fi
     exit 1
   }
 
+
 case ${bqual} in
+    "-") 
+        bqual=""
+        gccqual=""
+        gcc_version=""
+        ;;
     e5)
         gccqual=gcc482
         gcc_version=v4_8_2
