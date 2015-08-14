@@ -115,6 +115,20 @@ case ${qual_set} in
      gccver=v4_9_2
      ifver=v1_12_01
   ;;
+  s15-e6) 
+     basequal=e6
+     squal=s15
+     artver=v1_15_02
+     gccver=v4_9_1
+     ifver=v1_12_02
+  ;;
+  s15-e7) 
+     basequal=e7
+     squal=s15
+     artver=v1_15_02
+     gccver=v4_9_2
+     ifver=v1_12_02
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
