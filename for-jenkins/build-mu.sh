@@ -51,72 +51,84 @@ case ${qual_set} in
      squal=s10
      gccver=v4_9_1
      bartver=v1_14_01
+     ifver=v1_10_00
   ;;
   s10-e7) 
      basequal=e7
      squal=s10
      gccver=v4_9_2
      bartver=v1_14_01
+     ifver=v1_10_00
   ;;
   s11-e6) 
      basequal=e6
      squal=s11
      gccver=v4_9_1
      bartver=v1_14_02
+     ifver=v1_10_01
   ;;
   s11-e7) 
      basequal=e7
      squal=s11
      gccver=v4_9_2
      bartver=v1_14_02
+     ifver=v1_10_01
   ;;
   s12-e6) 
      basequal=e6
      squal=s12
      gccver=v4_9_1
      bartver=v1_14_03
+     ifver=v1_11_00
   ;;
   s12-e7) 
      basequal=e7
      squal=s12
      gccver=v4_9_2
      bartver=v1_14_03
+     ifver=v1_11_00
   ;;
   s13-e6) 
      basequal=e6
      squal=s13
      gccver=v4_9_1
      bartver=v1_15_00
+     ifver=v1_12_00
   ;;
   s13-e7) 
      basequal=e7
      squal=s13
      gccver=v4_9_2
      bartver=v1_15_00
+     ifver=v1_12_00
   ;;
   s14-e6) 
      basequal=e6
      squal=s14
      gccver=v4_9_1
      bartver=v1_15_01
+     ifver=v1_12_01
   ;;
   s14-e7) 
      basequal=e7
      squal=s14
      gccver=v4_9_2
      bartver=v1_15_01
+     ifver=v1_12_01
   ;;
   s15-e6) 
      basequal=e6
      squal=s15
      gccver=v4_9_1
      bartver=v1_15_02
+     ifver=v1_12_02
   ;;
   s15-e7) 
      basequal=e7
      squal=s15
      gccver=v4_9_2
      bartver=v1_15_02
+     ifver=v1_12_02
   ;;
   *)
     usage
@@ -199,9 +211,10 @@ cd ${blddir} || exit 1
 #./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${bartver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${bartver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-v1_15_00 ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-v1_15_00 s13-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mubase-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
