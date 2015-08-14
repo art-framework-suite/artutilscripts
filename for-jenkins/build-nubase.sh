@@ -47,12 +47,12 @@ build_type=${BUILDTYPE}
 case ${qual_set} in
   e6) 
      basequal=e6
-     artver=v1_13_02
+     artver=v1_15_02
      gccver=v4_9_1
   ;;
   e7) 
      basequal=e7
-     artver=v1_14_02
+     artver=v1_15_02
      gccver=v4_9_2
   ;;
   *)
@@ -126,7 +126,7 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-v1_11_00 ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-v1_14_00 ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 echo
 echo "begin build"
