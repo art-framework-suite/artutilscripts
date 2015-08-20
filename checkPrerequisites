@@ -335,7 +335,7 @@ lsb-core
 # Main program.
 #
 
-echo "INFO: Checking prerequisites for art suite v1_13_02 and dependent packages."
+echo "INFO: Checking prerequisites for art and dependent packages."
 
 if [[ "$(uname)" == Linux ]] && \
   ! type lsb_release >/dev/null 2>&1; then
@@ -380,7 +380,7 @@ EOF
 esac
 status=$?
 if (( ${status} == 0 )); then
-  echo "INFO: All known prerequisites satisfied for art suite v1_13_02 and dependencies."
+  echo "INFO: All known prerequisites satisfied for art and dependencies."
 else
   echo "ERROR: Some prerequisites missing: see above for details." 1>&2
 fi
