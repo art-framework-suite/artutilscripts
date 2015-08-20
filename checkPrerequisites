@@ -6,6 +6,19 @@
 # for remediation if necessary.
 #########################################################################
 
+## copy to SciSoft and rename:
+## cp -p checkPrerequisites /nasroot/SciSoft/bundles/tools/checkPrerequisitesV1
+## As long as the only changes are additions to the prerequisites,
+## the name in /nasroot/SciSoft/bundles/tools does not need to change.
+##
+## The internal version listed by print_version should change whenever any 
+## change at all is made to this file. 
+
+print_version()
+{
+  echo "$(basename ${0}) 1.00.00"
+}
+
 ########################################################################
 # These functions adapted from ssibuildshims/get_os_platform from
 # ssibuildshims v0_06_09, pending a reorganisation for reuse purposes.
@@ -335,6 +348,7 @@ lsb-core
 # Main program.
 #
 
+print_version
 echo "INFO: Checking prerequisites for art and dependent packages."
 
 if [[ "$(uname)" == Linux ]] && \
