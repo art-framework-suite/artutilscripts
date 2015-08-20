@@ -296,10 +296,46 @@ set_wanted_slf6() {
 }
 
 ########################################################################
+# set_wanted_u14
+#
+set_wanted_u14() {
+  wanted=(tcl-dev
+tk-dev
+cvs
+git
+g++
+libc6-dev-i386
+zlib1g-dev
+texinfo
+libncurses5-dev
+libssl-dev
+libcurl4-openssl-dev
+libexpat1-dev
+libtk8.6 libtcl8.6
+gettext
+autoconf
+libbz2-dev
+libgdbm-dev
+libreadline-dev
+libX11-dev
+libXmu-dev
+libgl1-mesa-dev
+libglu1-mesa-dev
+dpkg-dev
+libxpm-dev
+libxft-dev
+libxext-dev
+subversion
+lsb-core
+
+      )
+}
+
+########################################################################
 # Main program.
 #
 
-echo "INFO: Checking prerequisites for art suite v1_13_01 and dependent packages."
+echo "INFO: Checking prerequisites for art suite v1_13_02 and dependent packages."
 
 if [[ "$(uname)" == Linux ]] && \
   ! type lsb_release >/dev/null 2>&1; then
@@ -344,7 +380,7 @@ EOF
 esac
 status=$?
 if (( ${status} == 0 )); then
-  echo "INFO: All known prerequisites satisfied for art suite v1_13_01 and dependencies."
+  echo "INFO: All known prerequisites satisfied for art suite v1_13_02 and dependencies."
 else
   echo "ERROR: Some prerequisites missing: see above for details." 1>&2
 fi
