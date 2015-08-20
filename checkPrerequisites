@@ -186,8 +186,10 @@ EOF
 ########################################################################
 # set_wanted_slf5
 #
+# note that libconfuse-devel is in the dag repository for slf5
 set_wanted_slf5() {
   wanted=(atk-devel
+      apr-devel
       asciidoc
       cairo-devel
       curl-devel
@@ -197,6 +199,7 @@ set_wanted_slf5() {
       glibc-devel
       gtk2-devel
       krb5-devel
+      libconfuse-devel
       libICE-devel
       libSM-devel
       libX11-devel
@@ -226,6 +229,7 @@ set_wanted_slf5() {
       libXmu-devel
       gdbm-devel
       bzip2-devel
+      texinfo
       tk-devel
       tcl-devel)
 }
@@ -235,8 +239,10 @@ set_wanted_slf5() {
 #
 set_wanted_slf6() {
   wanted=(atk-devel
+      apr-devel
       asciidoc
       cairo-devel
+      libconfuse-devel
       libcurl-devel
       fontconfig-devel
       freetype-devel
@@ -273,6 +279,7 @@ set_wanted_slf6() {
       libXmu-devel
       gdbm-devel
       bzip2-devel
+      texinfo
       tk-devel
       tcl-devel)
 }
@@ -281,7 +288,7 @@ set_wanted_slf6() {
 # Main program.
 #
 
-echo "INFO: Checking prerequisites for art suite v1_09_02 and dependent packages."
+echo "INFO: Checking prerequisites for art suite v1_11_02 and dependent packages."
 
 if [[ "$(uname)" == Linux ]] && \
   ! type lsb_release >/dev/null 2>&1; then
@@ -321,7 +328,7 @@ EOF
 esac
 status=$?
 if (( ${status} == 0 )); then
-  echo "INFO: All known prerequisites satisfied for art suite v1_09_02 and dependencies."
+  echo "INFO: All known prerequisites satisfied for art suite v1_11_02 and dependencies."
 else
   echo "ERROR: Some prerequisites missing: see above for details." 1>&2
 fi
