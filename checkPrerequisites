@@ -231,7 +231,10 @@ set_wanted_slf5() {
       bzip2-devel
       texinfo
       tk-devel
-      tcl-devel)
+      tcl-devel
+      gcc
+      gcc-c++
+      libgcc)
 }
 
 ########################################################################
@@ -281,14 +284,20 @@ set_wanted_slf6() {
       bzip2-devel
       texinfo
       tk-devel
-      tcl-devel)
+      tcl-devel
+      gcc
+      gcc-c++
+      libgcc.i686
+      libgcc
+      glibc-devel.i686
+      libstdc++.i686)
 }
 
 ########################################################################
 # Main program.
 #
 
-echo "INFO: Checking prerequisites for art suite v1_11_02 and dependent packages."
+echo "INFO: Checking prerequisites for art suite v1_12_05 and dependent packages."
 
 if [[ "$(uname)" == Linux ]] && \
   ! type lsb_release >/dev/null 2>&1; then
@@ -319,6 +328,11 @@ case ${OS} in
       set_wanted_slf6
       check_rpms
       ;;
+    osx*)
+      echo "INFO: this script does not check OSX"
+      echo "INFO: make sure that Xcode, Xquartz, and the command line tools are installed"
+      exit 0
+      ;;
     *)
       cat 1>&2 <<EOF
 Currently unable to identify prerequisites for your system
@@ -328,7 +342,7 @@ EOF
 esac
 status=$?
 if (( ${status} == 0 )); then
-  echo "INFO: All known prerequisites satisfied for art suite v1_11_02 and dependencies."
+  echo "INFO: All known prerequisites satisfied for art suite v1_12_05 and dependencies."
 else
   echo "ERROR: Some prerequisites missing: see above for details." 1>&2
 fi
