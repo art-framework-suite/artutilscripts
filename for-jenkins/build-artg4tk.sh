@@ -67,6 +67,7 @@ case ${build_type} in
 esac
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+artver=v1_15_01
 
 echo "building the artg4tk distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -124,7 +125,7 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} geant4-${version} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
 
 echo
 echo "begin build"
