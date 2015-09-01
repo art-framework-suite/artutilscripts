@@ -122,16 +122,10 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# require gcc, etc.
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${gccver} ${basequal} ${build_type} failed
-EOF
-        exit 1
-      }
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} || \
+./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} geant4-${version} ${basequal} ${build_type} 
+
 echo
 echo "begin build"
 echo
