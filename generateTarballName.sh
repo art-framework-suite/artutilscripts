@@ -97,7 +97,7 @@ do
         echo "ERROR: unrecognized product flavor --${flvr}--"
         exit 1
     fi
-  echo "${product_name} ${product_version} ${qual_string} ${mytar}"
+  echo "${product} ${version} ${quals} ${mytar}"
 done || exit $?
 
 
