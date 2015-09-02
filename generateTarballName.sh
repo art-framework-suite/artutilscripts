@@ -83,7 +83,9 @@ do
   flvr=$(echo ${words[2]} | tr -d \"[:space:] )
   quals=$(echo ${words[3]} | tr -d \"[:space:] )
   tarquals=$(tar_qualstring "${quals}")
-    if [ "${flvr}" = "Linux64bit+2.6-2.5" ]; then
+    if [ "${product}" = "ups" ]; then
+        mytar=${product}-${dotversion}-${flvr}${tarquals:+-${tarquals}}.tar.bz2
+    elif [ "${flvr}" = "Linux64bit+2.6-2.5" ]; then
         mytar=${product}-${dotversion}-slf5-x86_64${tarquals:+-${tarquals}}.tar.bz2
     elif [ "${flvr}" = "Linux64bit+2.6-2.12" ]; then
         mytar=${product}-${dotversion}-slf6-x86_64${tarquals:+-${tarquals}}.tar.bz2
