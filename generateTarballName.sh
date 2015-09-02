@@ -93,6 +93,8 @@ do
         mytar=${product}-${dotversion}-d13-x86_64${tarquals:+-${tarquals}}.tar.bz2
     elif [ "${flvr}" = "Darwin64bit+14" ]; then
         mytar=${product}-${dotversion}-d14-x86_64${tarquals:+-${tarquals}}.tar.bz2
+    elif [ "${flvr}" = "NULL" ]; then
+        mytar=${product}-${dotversion}-noarch${tarquals:+-${tarquals}}.tar.bz2
     else
         echo "ERROR: unrecognized product flavor --${flvr}--"
         exit 1
