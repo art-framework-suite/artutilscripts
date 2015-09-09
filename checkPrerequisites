@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.00"
+  echo "$(basename ${0}) 1.01.01"
 }
 
 ########################################################################
@@ -274,6 +274,7 @@ set_wanted_slf5() {
 ########################################################################
 # set_wanted_slf6
 #
+# note that libconfuse-devel is in the epel repository for slf6
 set_wanted_slf6() {
   wanted=(atk-devel
       apr-devel
