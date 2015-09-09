@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.00"
+  echo "$(basename ${0}) 1.01.00"
 }
 
 ########################################################################
@@ -34,7 +34,7 @@ check_with_lsb_release () {
   local OSnum
   if [ "$(lsb_release -d | cut -f2 | cut  -f1 -d" ")" = "Ubuntu" ]
   then
-    OS1=ub
+    OS1=u
     OSnum="$(lsb_release -r | cut -f2 | cut -f1 -d".")"
     OS=${OS1}${OSnum}
     plat="$(uname -m)"
@@ -190,6 +190,26 @@ check_rpms() {
     cat 1>&2 <<EOF
 ERROR: Missing rpms -- do:
   yum install ${missing[@]}
+and re-run.
+EOF
+    return 1
+  fi
+}
+
+########################################################################
+# check_apt
+#
+# For sl5-like and sl6-like machines we know what rpms are required.
+  local missing
+  declare -a missing
+check_apt() {
+ for pkg in "${wanted[@]}"; do
+    apt-cache policy "${pkg}" | grep none  >/dev/null 2>&1 && missing[${#missing[@]}]=${pkg}
+  done
+  if (( ${#missing[@]} )); then
+    cat 1>&2 <<EOF
+ERROR: Missing packages -- do:
+  sudo apt-get install ${missing[@]}
 and re-run.
 EOF
     return 1
@@ -379,6 +399,10 @@ case ${OS} in
     sl[cf]6)
       set_wanted_slf6
       check_rpms
+      ;;
+    u14)
+      set_wanted_u14
+      check_apt
       ;;
     osx*)
       echo "INFO: this script does not check OSX"
