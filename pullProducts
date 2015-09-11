@@ -35,7 +35,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.00"
+  echo "$(basename ${0}) 1.02.01"
 }
 
 function pull_product()
@@ -259,10 +259,16 @@ get_manifest()
       exit 1
     fi
   else
-  local newlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest
-  local oldlocation=http://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}
+     local newlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest
+     local oldlocation=http://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}
+     local alternate_manifest=${oldlocation}/${mname}
+     if [ "${install_os}" = "u14" ]
+     then
+        alternate_manifest=${newlocation}/${alternate_manifest_name}
+        echo "Ubunutu alternate: ${alternate_manifest}"
+     fi
   curl --fail --silent --location --insecure -O ${newlocation}/${mname} || \
-  curl --fail --silent --location --insecure -O ${oldlocation}/${mname} || \
+  curl --fail --silent --location --insecure -O ${alternate_manifest} || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${mname} failed
        Please check the spelling and try again
@@ -456,11 +462,19 @@ esac
 # next download the manifest
 
 manifest=${bundle}-${bundle_dot_version}-${manifest_os}-${qual_set}-${build_type}_MANIFEST.txt  
+if [ "${install_os}" = "u14" ]
+then
+   alternate_manifest_name=${bundle}-${bundle_dot_version}-Linux64bit+3.19-2.19-${qual_set}-${build_type}_MANIFEST.txt  
+fi
 get_manifest ${manifest}
 
 if [ ! -e ${working_dir}/${manifest} ]; then
-  echo "ERROR: could not find ${working_dir}/${manifest}"
-  exit 1
+  if [ -e ${working_dir}/${alternate_manifest_name} ]; then
+    manifest=${alternate_manifest_name}
+  else
+    echo "ERROR: could not find ${working_dir}/${manifest}"
+    exit 1
+  fi
 fi
 
 # Even if ups is installed elsewhere, we want to install it in this product directory
