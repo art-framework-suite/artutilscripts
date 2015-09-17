@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.01"
+  echo "$(basename ${0}) 1.02.00"
 }
 
 ########################################################################
@@ -311,7 +311,6 @@ set_wanted_slf6() {
       util-linux-ng
       xmlto
       zlib-devel
-      glibc-devel.i686
       readline-devel
       expat-devel
       libXpm-devel
@@ -325,6 +324,49 @@ set_wanted_slf6() {
       gcc-c++
       libgcc.i686
       libgcc
+      glibc-devel.i686
+      libstdc++.i686)
+}
+
+########################################################################
+# set_wanted_slf7
+#
+# note that libconfuse-devel is in the epel repository for slf6
+# you will need redhat-lsb-core
+set_wanted_slf7() {
+  wanted=(subversion
+      bzip2-devel
+      fontconfig-devel
+      freetype-devel
+      gdbm-devel
+      glibc-devel
+      ncurses-devel
+      openssl-devel
+      openldap-devel
+      readline-devel
+      swig
+      texinfo
+      tcl-devel
+      tk-devel
+      zlib-devel
+      libcurl-devel
+      libjpeg-turbo-devel
+      libpng-devel
+      libstdc++-devel
+      libX11-devel
+      libXext-devel
+      libXft-devel
+      libXi-devel
+      libXrender-devel
+      libXt-devel
+      libXpm-devel
+      libXmu-devel
+      mesa-libGL-devel
+      mesa-libGLU-devel
+      gcc
+      gcc-c++
+      libgcc
+      libgcc.i686
       glibc-devel.i686
       libstdc++.i686)
 }
@@ -399,6 +441,10 @@ case ${OS} in
       ;;
     sl[cf]6)
       set_wanted_slf6
+      check_rpms
+      ;;
+    sl[cf]7)
+      set_wanted_slf7
       check_rpms
       ;;
     u14)
