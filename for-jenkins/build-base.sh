@@ -38,6 +38,18 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
+function find_scriptdir() {
+  local sdir
+  if [[ -L "${BASH_SOURCE}" ]]; then
+    sdir=$(readlink "${BASH_SOURCE}")
+  else
+    sdir="${BASH_SOURCE}"
+  fi
+  ( cd "$(dirname "${sdir}")" && /bin/pwd )
+}
+scriptdir=$(find_scriptdir)
+
+
 set -x
 
 srcdir=${working_dir}/source
@@ -55,6 +67,7 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 case ${version} in
   v4_9_1) bqual=e6 ;;
   v4_9_2) bqual=e7 ;;
+  v4_9_2a) bqual=e7 ;;
   v5_2_0) bqual=e8 ;;
   *)
     echo "ERROR: unrecognized base build version ${version}"
@@ -73,6 +86,9 @@ EOF
         exit 1
       }
 mv ${blddir}/*source* ${srcdir}/
+
+# testing a new buildFW
+cp ${scriptdir}/../buildFW ${blddir}/ || exit 1
 
 cd ${blddir} || exit 1
 echo
