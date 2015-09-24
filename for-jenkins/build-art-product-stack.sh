@@ -25,6 +25,16 @@ Arguments:
 EOF
 }
 
+function find_scriptdir() {
+  local sdir
+  if [[ -L "${BASH_SOURCE}" ]]; then
+    sdir=$(readlink "${BASH_SOURCE}")
+  else
+    sdir="${BASH_SOURCE}"
+  fi
+  ( cd "$(dirname "${sdir}")" && /bin/pwd )
+}
+
 while getopts :h OPT; do
   case ${OPT} in
     h)
@@ -86,6 +96,8 @@ else
 fi
 echo "build flavor is ${flvr}"
 echo ""
+
+scriptdir=$(find_scriptdir)
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 

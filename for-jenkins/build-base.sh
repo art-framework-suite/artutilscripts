@@ -6,6 +6,16 @@
 
 # These basic products have no qualifiers
 
+function find_scriptdir() {
+  local sdir
+  if [[ -L "${BASH_SOURCE}" ]]; then
+    sdir=$(readlink "${BASH_SOURCE}")
+  else
+    sdir="${BASH_SOURCE}"
+  fi
+  ( cd "$(dirname "${sdir}")" && /bin/pwd )
+}
+
 working_dir=${WORKSPACE}
 version=${BVER}
 
@@ -38,15 +48,6 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
-function find_scriptdir() {
-  local sdir
-  if [[ -L "${BASH_SOURCE}" ]]; then
-    sdir=$(readlink "${BASH_SOURCE}")
-  else
-    sdir="${BASH_SOURCE}"
-  fi
-  ( cd "$(dirname "${sdir}")" && /bin/pwd )
-}
 scriptdir=$(find_scriptdir)
 
 
