@@ -47,7 +47,7 @@ build_type=${BUILDTYPE}
 
 case ${qual_set} in
   e6) basever=v4_9_1 ;;
-  e7) basever=v4_9_2 ;;
+  e7) basever=v4_9_2a ;;
   *)
     usage
     exit 1
