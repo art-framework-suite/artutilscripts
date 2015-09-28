@@ -49,6 +49,7 @@ case ${qual_set} in
   e5) gccver=v4_8_2 ;;
   e6) gccver=v4_9_1 ;;
   e7) gccver=v4_9_2 ;;
+  e9) gccver=v4_9_3 ;;
   *)
     usage
     exit 1
@@ -131,10 +132,6 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} build_base-${gccver} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
@@ -145,6 +142,5 @@ echo "move files"
 echo
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
-#mv ${blddir}/*.log  $WORKSPACE/copyBack/
 
 exit 0
