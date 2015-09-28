@@ -77,6 +77,9 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+  # check XCode version
+  xcodebuild -version
+  xcode-select -v
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1

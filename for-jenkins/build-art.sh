@@ -85,6 +85,9 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+  # check XCode version
+  xcodebuild -version
+  xcode-select -v
   # set locale
   echo
   locale
