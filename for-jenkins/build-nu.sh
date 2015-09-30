@@ -10,18 +10,6 @@ usage()
 Usage: $(basename ${0}) [-h]
        $(basename ${0}) <version> <qual_set> <build_type>
 
-Options:
-
-  -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e5, e6
-
-  build_type       debug, prof
-
 EOF
 }
 
@@ -45,89 +33,61 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  s10-e6) 
-     basequal=e6
-     squal=s10
-     artver=v1_14_01
-     gccver=v4_9_1
-     ifver=v1_10_00
-  ;;
-  s10-e7) 
-     basequal=e7
-     squal=s10
-     artver=v1_14_01
-     gccver=v4_9_2
-     ifver=v1_10_00
-  ;;
-  s11-e6) 
-     basequal=e6
-     squal=s11
-     artver=v1_14_02
-     gccver=v4_9_1
-     ifver=v1_10_01
-  ;;
-  s11-e7) 
-     basequal=e7
-     squal=s11
-     artver=v1_14_02
-     gccver=v4_9_2
-     ifver=v1_10_01
-  ;;
-  s12-e6) 
-     basequal=e6
-     squal=s12
-     artver=v1_14_03
-     gccver=v4_9_1
-     ifver=v1_11_00
-  ;;
-  s12-e7) 
-     basequal=e7
-     squal=s12
-     artver=v1_14_03
-     gccver=v4_9_2
-     ifver=v1_11_00
-  ;;
   s13-e6) 
      basequal=e6
      squal=s13
      artver=v1_15_00
-     gccver=v4_9_1
+     basever=v4_9_1
      ifver=v1_12_00
   ;;
   s13-e7) 
      basequal=e7
      squal=s13
      artver=v1_15_00
-     gccver=v4_9_2
+     basever=v4_9_2
      ifver=v1_12_00
   ;;
   s14-e6) 
      basequal=e6
      squal=s14
      artver=v1_15_01
-     gccver=v4_9_1
+     basever=v4_9_1
      ifver=v1_12_01
   ;;
   s14-e7) 
      basequal=e7
      squal=s14
      artver=v1_15_01
-     gccver=v4_9_2
+     basever=v4_9_2
      ifver=v1_12_01
   ;;
   s15-e6) 
      basequal=e6
      squal=s15
      artver=v1_15_02
-     gccver=v4_9_1
+     basever=v4_9_1
      ifver=v1_12_02
   ;;
   s15-e7) 
      basequal=e7
      squal=s15
      artver=v1_15_02
-     gccver=v4_9_2
+     basever=v4_9_2
      ifver=v1_12_05
+  ;;
+  s16-e9) 
+     basequal=e9
+     squal=s16
+     artver=v1_16_00
+     basever=v4_9_3
+     ifver=v1_13_00
+  ;;
+  s16-e7) 
+     basequal=e7
+     squal=s16
+     artver=v1_16_00
+     basever=v4_9_2a
+     ifver=v1_13_00
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -194,9 +154,9 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${gccver} || \
+./pullProducts ${blddir} source build_base-${basever} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-${gccver} source failed
+ERROR: pull of build_base-${basever} source failed
 EOF
         exit 1
       }
@@ -218,8 +178,8 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-v1_14_02 ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-v1_14_02 ${squal}-${basequal} ${build_type} 
+#./pullProducts ${blddir} ${flvr} nubase-v1_14_02 ${basequal} ${build_type} 
+#./pullProducts ${blddir} ${flvr} nu-v1_14_02 ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 echo

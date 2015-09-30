@@ -58,6 +58,7 @@ build_type=${BUILDTYPE}
 case ${qual_set} in
   e6) basever=v4_9_1 ;;
   e7) basever=v4_9_2a ;;
+  e9) basever=v4_9_3 ;;
   *)
     usage
     exit 1
@@ -121,6 +122,12 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
+./pullProducts ${blddir} source build_base-${basever} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-${basever} failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source art_product_stack-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art_product_stack-${version} failed

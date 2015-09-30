@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e6, e7
+  qual_set         Supported qualifier sets: e6, e7, e9
 
   build_type       debug, prof
 
@@ -47,13 +47,18 @@ build_type=${BUILDTYPE}
 case ${qual_set} in
   e6) 
      basequal=e6
-     artver=v1_15_02
-     gccver=v4_9_1
+     artver=v1_16_00
+     basever=v4_9_1
   ;;
   e7) 
      basequal=e7
-     artver=v1_15_02
-     gccver=v4_9_2
+     artver=v1_16_00
+     basever=v4_9_2a
+  ;;
+  e9) 
+     basequal=e9
+     artver=v1_16_00
+     basever=v4_9_3
   ;;
   *)
     usage
@@ -110,9 +115,9 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${gccver} || \
+./pullProducts ${blddir} source build_base-${basever} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-${gccver} source failed
+ERROR: pull of build_base-${basever} source failed
 EOF
         exit 1
       }
@@ -126,10 +131,10 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-v1_14_00 ${basequal} ${build_type} 
+#./pullProducts ${blddir} ${flvr} nubase-v1_14_00 ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 echo
 echo "begin build"

@@ -46,10 +46,9 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  e5) gccver=v4_8_2 ;;
-  e6) gccver=v4_9_1 ;;
-  e7) gccver=v4_9_2 ;;
-  e9) gccver=v4_9_3 ;;
+  e6) basever=v4_9_1 ;;
+  e7) basever=v4_9_2a ;;
+  e9) basever=v4_9_3 ;;
   *)
     usage
     exit 1
@@ -111,9 +110,9 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${gccver} || \
+./pullProducts ${blddir} source build_base-${basever} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-${gccver} failed
+ERROR: pull of build_base-${basever} failed
 EOF
         exit 1
       }
@@ -127,7 +126,7 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
