@@ -1309,8 +1309,14 @@ case ${bqual} in
         exit 1
 esac
 
-# ifdh uses p276, p278, p279
+# ifdh uses p276, p278, p279, p2710
 case ${version_set} in
+    s17)
+        ifdh_version_set=p2710
+        ;;
+    s16)
+        ifdh_version_set=p2710
+        ;;
     s15)
         ifdh_version_set=p279
         ;;
