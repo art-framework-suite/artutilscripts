@@ -23,10 +23,8 @@ Arguments:
   bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
   qual_set         Some possible qualifier sets: 
-		   e6
-		   s6-e6
 		   e7
-		   s7-e7
+		   s17-e9
 
   build-spec       debug or prof.
 
@@ -35,7 +33,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.01"
+  echo "$(basename ${0}) 1.02.02"
 }
 
 function pull_product()
