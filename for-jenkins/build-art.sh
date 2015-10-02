@@ -45,8 +45,11 @@ version=${ARTVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d14_ok=true
+
 case ${qual_set} in
-  e6) basever=v4_9_1 ;;
+  e6) basever=v4_9_1 
+      d14_ok=false;;
   e7) basever=v4_9_2a ;;
   e9) basever=v4_9_3 ;;
   *)
@@ -62,11 +65,11 @@ case ${build_type} in
     exit 1
 esac
 
-# only allow Yosemite (d14) build with e7
+# only allow Yosemite (d14) build with e7 and e9
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${qual_set} != e7 ]]
+  if [[ ${OSnum} > 13 ]] && [[ ${d14_ok} == false ]]
   then
   echo "${qual_set} build not supported on `uname -s`${OSnum}"
   exit 0
