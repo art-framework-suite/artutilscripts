@@ -47,15 +47,19 @@ build_type=${BUILDTYPE}
 case ${qual_set} in
   e5) 
     basequal=e5
-    gccver=v4_8_2
+    basever=v4_8_2
     ;;
   e6) 
     basequal=e6
-    gccver=v4_9_1
+    basever=v4_9_1
     ;;
   e7) 
     basequal=e7
-    gccver=v4_9_2
+    basever=v4_9_2a
+    ;;
+  e9) 
+    basequal=e9
+    basever=v4_9_3
     ;;
   *)
     usage
@@ -130,9 +134,9 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # require gcc, etc.
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} || \
+./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-${gccver} ${basequal} ${build_type} failed
+ERROR: pull of build_base-${basever} ${basequal} ${build_type} failed
 EOF
         exit 1
       }
