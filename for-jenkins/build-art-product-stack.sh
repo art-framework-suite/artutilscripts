@@ -142,6 +142,8 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} art_product_stack-v1_16_00 ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} art_product_stack-v1_16_01 ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art_product_stack-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
