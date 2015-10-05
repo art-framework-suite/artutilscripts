@@ -137,7 +137,7 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 # testing a new buildFW
-cp ${scriptdir}/../buildFW ${blddir}/ || exit 1
+#cp ${scriptdir}/../buildFW ${blddir}/ || exit 1
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
