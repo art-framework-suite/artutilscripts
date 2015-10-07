@@ -33,7 +33,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.02"
+  echo "$(basename ${0}) 1.02.03"
 }
 
 function pull_product()
@@ -429,6 +429,16 @@ fi
 
 echo "looking for ${bundle} ${bundle_dot_version} ${bundle_version} ${install_os} ${qual_set} ${build_type}"
 
+# reset $PRODUCTS if desired
+if [ "${private_product_check}" = "true" ]
+then
+  export PRODUCTS=${product_topdir}
+fi
+echo
+echo "INFO: ups will check these product directories:"
+echo "     ${PRODUCTS}"
+echo
+
 case ${install_os} in
   slf5) manifest_os="Linux64bit+2.6-2.5" ;;
   slf6) manifest_os="Linux64bit+2.6-2.12" ;;    
@@ -480,14 +490,6 @@ install_ups
 # want to use ups exist at this point
 setup_ups 
 
-# reset $PRODUCTS if desired
-if [ "${private_product_check}" = "true" ]
-then
-  export PRODUCTS=${product_topdir}
-fi
-echo
-echo "INFO: ups will check these product directories:"
-echo "     ${PRODUCTS}"
 echo "INFO: products will be installed in ${product_topdir}"
 echo
 
