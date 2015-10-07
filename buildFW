@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.04.02"
+  echo "$(basename ${0}) 1.04.03"
 }
 
 ########################################################################
@@ -1311,7 +1311,7 @@ esac
 
 # ifdh uses p276, p278, p279, p2710
 case ${version_set} in
-    s17)
+    s18)
         ifdh_version_set=p2710
         ;;
     s16)
