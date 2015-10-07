@@ -146,6 +146,22 @@ case ${qual_set} in
      oldver=v1_16_00
      ifver=v1_13_00
   ;;
+  s18-e7) 
+     basequal=e7
+     squal=s18
+     basever=v4_9_2a
+     bartver=v1_16_02
+     oldver=v1_16_00
+     ifver=v1_13_01
+  ;;
+  s18-e9) 
+     basequal=e9
+     squal=s18
+     basever=v4_9_3
+     bartver=v1_16_02
+     oldver=v1_16_00
+     ifver=v1_13_01
+  ;;
   *)
     usage
     exit 1
