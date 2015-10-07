@@ -45,6 +45,8 @@ version=${ARTVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d14_ok=true
+
 case ${qual_set} in
   s10-e6) 
      basequal=e6
@@ -52,6 +54,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_14_01
      ifver=v1_10_00
+      d14_ok=false;;
   ;;
   s10-e7) 
      basequal=e7
@@ -66,6 +69,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_14_02
      ifver=v1_10_01
+      d14_ok=false;;
   ;;
   s11-e7) 
      basequal=e7
@@ -80,6 +84,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_14_03
      ifver=v1_11_00
+      d14_ok=false;;
   ;;
   s12-e7) 
      basequal=e7
@@ -94,6 +99,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_15_00
      ifver=v1_12_00
+      d14_ok=false;;
   ;;
   s13-e7) 
      basequal=e7
@@ -108,6 +114,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_15_01
      ifver=v1_12_01
+      d14_ok=false;;
   ;;
   s14-e7) 
      basequal=e7
@@ -122,6 +129,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_15_02
      ifver=v1_12_02
+      d14_ok=false;;
   ;;
   s15-e7) 
      basequal=e7
@@ -175,6 +183,17 @@ case ${build_type} in
     exit 1
 esac
 
+# only allow Yosemite (d14) build with e7 and e9
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  if [[ ${OSnum} > 13 ]] && [[ ${d14_ok} == false ]]
+  then
+  echo "${qual_set} build not supported on `uname -s`${OSnum}"
+  exit 0
+  fi
+fi
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the mu distribution for ${version} ${dotver} ${qual_set} ${build_type}"
@@ -209,17 +228,6 @@ rm -rf $WORKSPACE/copyBack
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
-
-# only allow Yosemite (d14) build with e7
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
-  then
-  echo "${basequal} build not supported on `uname -s`${OSnum}"
-  exit 0
-  fi
-fi
 
 set -x
 

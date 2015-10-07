@@ -45,10 +45,13 @@ version=${ARTVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d14_ok=true
+
 case ${qual_set} in
   e6) 
      basequal=e6
      basever=v4_9_1
+      d14_ok=false;;
   ;;
   e7) 
      basequal=e7
@@ -70,6 +73,17 @@ case ${build_type} in
     usage
     exit 1
 esac
+
+# only allow Yosemite (d14) build with e7 and e9
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  if [[ ${OSnum} > 13 ]] && [[ ${d14_ok} == false ]]
+  then
+  echo "${qual_set} build not supported on `uname -s`${OSnum}"
+  exit 0
+  fi
+fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
@@ -105,17 +119,6 @@ rm -rf $WORKSPACE/copyBack
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
-
-# only allow Yosemite (d14) build with e7
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
-  then
-  echo "${basequal} build not supported on `uname -s`${OSnum}"
-  exit 0
-  fi
-fi
 
 set -x
 
