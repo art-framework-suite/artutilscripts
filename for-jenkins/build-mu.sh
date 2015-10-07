@@ -54,7 +54,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_14_01
      ifver=v1_10_00
-      d14_ok=false;;
+      d14_ok=false
   ;;
   s10-e7) 
      basequal=e7
@@ -69,7 +69,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_14_02
      ifver=v1_10_01
-      d14_ok=false;;
+      d14_ok=false
   ;;
   s11-e7) 
      basequal=e7
@@ -84,7 +84,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_14_03
      ifver=v1_11_00
-      d14_ok=false;;
+      d14_ok=false
   ;;
   s12-e7) 
      basequal=e7
@@ -99,7 +99,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_15_00
      ifver=v1_12_00
-      d14_ok=false;;
+      d14_ok=false
   ;;
   s13-e7) 
      basequal=e7
@@ -114,7 +114,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_15_01
      ifver=v1_12_01
-      d14_ok=false;;
+      d14_ok=false
   ;;
   s14-e7) 
      basequal=e7
@@ -129,7 +129,7 @@ case ${qual_set} in
      basever=v4_9_1
      bartver=v1_15_02
      ifver=v1_12_02
-      d14_ok=false;;
+      d14_ok=false
   ;;
   s15-e7) 
      basequal=e7

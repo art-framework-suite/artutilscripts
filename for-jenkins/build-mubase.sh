@@ -51,7 +51,7 @@ case ${qual_set} in
   e6) 
      basequal=e6
      basever=v4_9_1
-      d14_ok=false;;
+      d14_ok=false
   ;;
   e7) 
      basequal=e7
