@@ -73,11 +73,22 @@ case ${build_type} in
     exit 1
 esac
 
+# check XCode
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+  exit 0
+  fi
+fi
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the nubase base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
-
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -86,15 +97,14 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # check XCode version
-  xcodebuild -version
-  xcode-select -v
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
 echo "build flavor is ${flvr}"
 echo ""
+
+${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 

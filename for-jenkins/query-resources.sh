@@ -10,6 +10,9 @@ then
   vm_stat
   echo
   hostinfo
+  # check XCode version
+  xcodebuild -version
+  xcode-select -v
 elif [ "${OS}" = "Linux" ]
 then 
   free -m
