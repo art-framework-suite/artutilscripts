@@ -21,6 +21,11 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
+  s18-e9) 
+     basequal=e9
+     squal=s18
+     artver=v1_16_02
+  ;;
   s15-e7) 
      basequal=e7
      squal=s15
@@ -50,6 +55,18 @@ case ${qual_set} in
      basequal=e6
      squal=s11
      artver=v1_14_02
+  ;;
+  s7-e7) 
+     basequal=e7
+     squal=s7
+     artver=v1_13_01
+     basever=v4_9_2a
+  ;;
+  s4-e6) 
+     basequal=e6
+     squal=s4
+     artver=v1_11_02
+     basever=v4_9_1
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -104,6 +121,12 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
+./pullProducts ${blddir} source build_base-${basever} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of build_base-${basever} source failed
+EOF
+        exit 1
+      }
 ./pullProducts ${blddir} source art-${artver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${artver} failed
@@ -120,6 +143,7 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
+./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${version} ${squal}-${basequal} ${build_type} 
 echo
@@ -129,6 +153,8 @@ echo
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+
+set +x
 
 echo
 echo "move files"
