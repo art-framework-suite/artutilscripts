@@ -25,36 +25,43 @@ case ${qual_set} in
      basequal=e9
      squal=s18
      artver=v1_16_02
+     basever=v4_9_3
   ;;
   s15-e7) 
      basequal=e7
      squal=s15
      artver=v1_15_02
+     basever=v4_9_2a
   ;;
   s14-e7) 
      basequal=e7
      squal=s14
      artver=v1_15_01
+     basever=v4_9_2a
   ;;
   s13-e7) 
      basequal=e7
      squal=s13
      artver=v1_15_00
+     basever=v4_9_2a
   ;;
   s12-e7) 
      basequal=e7
      squal=s12
      artver=v1_14_03
-  ;;
+      basever=v4_9_2a
+ ;;
   s11-e7) 
      basequal=e7
      squal=s11
      artver=v1_14_02
+     basever=v4_9_2a
   ;;
   s11-e6) 
      basequal=e6
      squal=s11
      artver=v1_14_02
+     basever=v4_9_2a
   ;;
   s7-e7) 
      basequal=e7
