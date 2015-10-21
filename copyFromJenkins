@@ -19,7 +19,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.02"
+  echo "$(basename ${0}) 1.01.00"
 }
 
 while getopts :t:m:hV OPT; do
@@ -81,12 +81,16 @@ case ${build_os} in
     os_array=(${build_os}) ;;
   SLF6)  
     os_array=(${build_os}) ;;
+  SLF7)  
+    os_array=(${build_os}) ;;
   OS_X)
     os_array=(OSX-10.9 OSX-10.10) ;;
   slf5)  
     os_array=(SLF5) ;;
   slf6)  
     os_array=(SLF6) ;;
+  slf7)  
+    os_array=(SLF7) ;;
   d13)
     os_array=(OSX-10.9) ;;
   d14)
@@ -100,8 +104,8 @@ case ${build_os} in
   OSX-10.10)
     os_array=(${build_os}) ;;
   *)
-    echo "will copy artifacts for SLF5 SLF6 OSX-10.9 OSX-10.10"
-    os_array=(SLF5 SLF6 OSX-10.9 OSX-10.10)
+    echo "will copy artifacts for SLF and OSX"
+    os_array=(SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10)
 esac
 
 echo "copy ${project} ${build_type} ${build_os}"
