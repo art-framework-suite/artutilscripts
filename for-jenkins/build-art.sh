@@ -68,6 +68,7 @@ esac
 # check XCode
 if [[ `uname -s` == Darwin ]] 
 then
+  set -x
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
@@ -76,17 +77,20 @@ then
   echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
   exit 0
   fi
+  set +x
 fi
 
 # only allow Yosemite (d14) build with e7 and e9
 if [[ `uname -s` == Darwin ]] 
 then
+  set -x
   OSnum=`uname -r | cut -f1 -d"."`
   if [[ ${OSnum} > 13 ]] && [[ ${d14_ok} == false ]]
   then
   echo "${qual_set} build not supported on `uname -s`${OSnum}"
   exit 0
   fi
+  set +x
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -164,10 +168,10 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} art_product_stack-${oldver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${oldver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} art_product_stack-v1_16_00 ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} art_product_stack-v1_16_01 ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} art_product_stack-${version} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${version} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo
