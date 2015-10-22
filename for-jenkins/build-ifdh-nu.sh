@@ -23,23 +23,76 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  s6:e6) 
+  s18-e9) 
+     basequal=e9
+     squal=s18
+     artver=v1_16_02
+     basever=v4_9_3
+  ;;
+  s15-e7) 
+     basequal=e7
+     squal=s15
+     artver=v1_15_02
+     basever=v4_9_2a
+  ;;
+  s14-e7) 
+     basequal=e7
+     squal=s14
+     artver=v1_15_01
+     basever=v4_9_2a
+  ;;
+  s13-e7) 
+     basequal=e7
+     squal=s13
+     artver=v1_15_00
+     basever=v4_9_2a
+  ;;
+  s12-e7) 
+     basequal=e7
+     squal=s12
+     artver=v1_14_03
+     basever=v4_9_2a
+  ;;
+  s11-e7) 
+     basequal=e7
+     squal=s11
+     artver=v1_14_02
+     basever=v4_9_2a
+  ;;
+  s7-e7) 
+     basequal=e7
+     squal=s7
+     artver=v1_13_01
+     basever=v4_9_2a
+     nuver=v1_09_01
+  ;;
+  s6-e6) 
      basequal=e6
      squal=s6
      artver=v1_12_05
+     basever=v4_9_1
      nuver=v1_07_01
   ;;
-  s5:e5) 
-     basequal=e5
-     squal=s5
-     artver=v1_12_04
-     nuver=v1_07_00
+  s6-e6) 
+     basequal=e6
+     squal=s6
+     artver=v1_12_05
+     basever=v4_9_1
+     nuver=v1_07_01
   ;;
-  s5:e6) 
+  s5-e6) 
      basequal=e6
      squal=s5
      artver=v1_12_04
+     basever=v4_9_1
      nuver=v1_07_00
+  ;;
+  s4-e6) 
+     basequal=e6
+     squal=s4
+     artver=v1_11_02
+     basever=v4_9_1
+     nuver=v1_05_01
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -67,6 +120,9 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+  # check XCode version
+  xcodebuild -version
+  xcode-select -v
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -74,32 +130,60 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
-qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
+qualdir=${qual_set}
 
+set -x
+
+srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
 rm -rf ${blddir}
+rm -rf ${srcdir}
 rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
+mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
-# we are just pulling this for ups
-./pullProducts ${blddir} ${flvr} build_base-v4_9_1 ${basequal} ${build_type} || \
+# source code tarballs MUST be pulled first
+./pullProducts ${blddir} source build_base-${basever} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-v4_9_1 ${basequal} ${build_type} failed
+ERROR: pull of build_base-${basever} source failed
 EOF
         exit 1
       }
-./pullProducts ${blddir} ${flvr} ifdh-${version} ${squal}-${basequal} ${build_type} || \
+./pullProducts ${blddir} source nu-${nuver} || \
       { cat 1>&2 <<EOF
-ERROR: pull of ifdh-${version} ${squal}-${basequal} ${build_type} failed
+ERROR: pull of nu-${nuver} source  failed
 EOF
         exit 1
       }
+./pullProducts ${blddir} source ifdh-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ifdh-${version} source  failed
+EOF
+        exit 1
+      }
+mv ${blddir}/*source* ${srcdir}/
+
+cd ${blddir} || exit 1
+# pulling binaries is allowed to fail
+./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-${nuver} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} ifdh-${version} ${squal}-${basequal} ${build_type} 
+
+
+echo
+echo "begin build"
+echo
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} ifdh-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+
 
 source /grid/fermiapp/products/larsoft/setup
 source ${blddir}/setup
@@ -126,7 +210,7 @@ rm -f ifdh_art.${version}.tbz2 || exit 1
 set +x
 
 cd ${blddir}/ifdh_art/${version}/build/${flvr} || exit 1
-. ${blddir}/ifdh_art/${version}/src/ups/setup_for_development ${dop} ${qual_set}:nu || exit 1
+. ${blddir}/ifdh_art/${version}/src/ups/setup_for_development ${dop} ${squal}:nu:${basequal} || exit 1
 set -x
 buildtool -c -I ${blddir} -A -R || exit 1
 #make package || exit 1
