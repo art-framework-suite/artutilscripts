@@ -69,6 +69,7 @@ esac
 if [[ `uname -s` == Darwin ]] 
 then
   set -x
+  basequal=${qual_set}
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
