@@ -170,6 +170,14 @@ case ${qual_set} in
      oldver=v1_16_00
      ifver=v1_13_01
   ;;
+  s20-e9) 
+     basequal=e9
+     squal=s20
+     basever=v4_9_3
+     bartver=v1_17_02
+     oldver=v1_16_02
+     ifver=v1_13_03
+  ;;
   *)
     usage
     exit 1
@@ -182,6 +190,20 @@ case ${build_type} in
     usage
     exit 1
 esac
+
+# check XCode
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+  exit 0
+  fi
+fi
+
 
 # only allow Yosemite (d14) build with e7 and e9
 if [[ `uname -s` == Darwin ]] 
