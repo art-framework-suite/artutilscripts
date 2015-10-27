@@ -109,6 +109,7 @@ case ${qual_set} in
      artver=v1_17_02
      basever=v4_9_3
      ifver=v1_13_03
+     oldver=v1_16_00
   ;;
   s20-e7) 
      basequal=e7
@@ -116,6 +117,23 @@ case ${qual_set} in
      artver=v1_17_02
      basever=v4_9_2a
      ifver=v1_13_03
+     oldver=v1_16_00
+  ;;
+  s21-e9) 
+     basequal=e9
+     squal=s21
+     artver=v1_17_03
+     basever=v4_9_3
+     ifver=v1_13_04
+     oldver=v1_16_00
+  ;;
+  s21-e7) 
+     basequal=e7
+     squal=s21
+     artver=v1_17_03
+     basever=v4_9_2a
+     ifver=v1_13_04
+     oldver=v1_16_00
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -208,8 +226,8 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
-#./pullProducts ${blddir} ${flvr} nubase-v1_14_02 ${basequal} ${build_type} 
-#./pullProducts ${blddir} ${flvr} nu-v1_14_02 ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-oldver ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-oldver ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 echo
