@@ -226,8 +226,8 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nubase-oldver ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-oldver ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-${oldver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nu-${oldver} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${version} ${squal}-${basequal} ${build_type} 
 echo
