@@ -69,7 +69,7 @@ then
   basequal=${qual_set}
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]]
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
   echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
   exit 0
@@ -77,7 +77,7 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_17_01
+oldver=v1_17_03
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
