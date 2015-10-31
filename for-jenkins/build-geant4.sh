@@ -74,6 +74,20 @@ case ${build_type} in
     exit 1
 esac
 
+# check XCode
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  basequal=${qual_set}
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+  exit 0
+  fi
+fi
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the geant4 distribution for ${version} ${dotver} ${qual_set} ${build_type}"
@@ -106,17 +120,6 @@ rm -rf $WORKSPACE/copyBack
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
-
-# only allow Yosemite (d14) build with e7
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
-  then
-  echo "${basequal} build not supported on `uname -s`${OSnum}"
-  exit 0
-  fi
-fi
 
 set -x
 
