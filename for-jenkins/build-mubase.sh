@@ -74,13 +74,15 @@ case ${build_type} in
     exit 1
 esac
 
-# only allow Yosemite (d14) build with e7 and e9
+# check XCode
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${d14_ok} == false ]]
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
-  echo "${qual_set} build not supported on `uname -s`${OSnum}"
+  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
   exit 0
   fi
 fi
@@ -96,9 +98,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # check XCode version
-  xcodebuild -version
-  xcode-select -v
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1

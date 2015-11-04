@@ -66,36 +66,21 @@ case ${build_type} in
 esac
 
 # check XCode
+basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
 then
-  set -x
-  basequal=${qual_set}
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]]
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
   echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
   exit 0
   fi
-  set +x
-fi
-
-# only allow Yosemite (d14) build with e7 and e9
-if [[ `uname -s` == Darwin ]] 
-then
-  set -x
-  OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${d14_ok} == false ]]
-  then
-  echo "${qual_set} build not supported on `uname -s`${OSnum}"
-  exit 0
-  fi
-  set +x
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_17_01
+oldver=v1_17_03
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -108,9 +93,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # check XCode version
-  xcodebuild -version
-  xcode-select -v
   # set locale
   echo
   locale

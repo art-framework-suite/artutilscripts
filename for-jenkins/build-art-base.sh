@@ -63,10 +63,10 @@ case ${build_type} in
 esac
 
 # check XCode
+basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
-  basequal=${qual_set}
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
@@ -88,9 +88,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # check XCode version
-  xcodebuild -version
-  xcode-select -v
   # set locale
   echo
   locale
