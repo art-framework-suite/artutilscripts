@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.05.03"
+  echo "$(basename ${0}) 1.06.00"
 }
 
 ########################################################################
@@ -535,20 +535,27 @@ EOF
     else
       flvr=$(ups flavor)
     fi
-    if [ "${flvr}" = "Linux64bit+2.6-2.5" ]; then
-        mytar=${product}-${dotversion}-slf5-x86_64${qualdir}.tar.bz2
-    elif [ "${flvr}" = "Linux64bit+2.6-2.12" ]; then
-        mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
-    elif [ "${flvr}" = "Linux64bit+3.10-2.17" ]; then
-        mytar=${product}-${dotversion}-slf7-x86_64${qualdir}.tar.bz2
-    elif [ "${flvr}" = "Linux64bit+3.13-2.19" ]; then
-        mytar=${product}-${dotversion}-u14-x86_64${qualdir}.tar.bz2
-    elif [ "${flvr}" = "Darwin64bit+13" ]; then
-        mytar=${product}-${dotversion}-d13-x86_64${qualdir}.tar.bz2
-    elif [ "${flvr}" = "Darwin64bit+14" ]; then
-        mytar=${product}-${dotversion}-d14-x86_64${qualdir}.tar.bz2
+    if [ -e "${UPS_DIR}/bin/ups_platform.sh" ]; then
+        myplat=$(ups platform)
+        mytar={product}-${dotversion}-${myplat}${qualdir}.tar.bz2
     else
-        mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
+      if [ "${flvr}" = "Linux64bit+2.6-2.5" ]; then
+          mytar=${product}-${dotversion}-slf5-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Linux64bit+2.6-2.12" ]; then
+          mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Linux64bit+3.10-2.17" ]; then
+          mytar=${product}-${dotversion}-slf7-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Linux64bit+3.0-2.11.3" ]; then
+          mytar=${product}-${dotversion}-su11-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Linux64bit+3.13-2.19" ]; then
+          mytar=${product}-${dotversion}-u14-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Darwin64bit+13" ]; then
+          mytar=${product}-${dotversion}-d13-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Darwin64bit+14" ]; then
+          mytar=${product}-${dotversion}-d14-x86_64${qualdir}.tar.bz2
+      else
+          mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
+      fi
     fi
     mydist=http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
     ##mydist=http://oink.fnal.gov/distro/packages/${product}/${mytar}
