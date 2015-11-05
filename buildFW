@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.05.02"
+  echo "$(basename ${0}) 1.05.03"
 }
 
 ########################################################################
@@ -1176,6 +1176,8 @@ then
   [[ "${current_id}" == ScientificFermi ]] && (( build_slf_extras = 1 ))
   [[ "${current_id}" == ScientificSLF ]] && (( build_slf_extras = 1 ))
   [[ "${current_id}" == ScientificCERNSLC ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == "SUSE LINUX" ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == Scientific ]] && (( build_slf_extras = 1 ))
 fi
 build_git=${build_slf_extras}
 
