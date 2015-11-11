@@ -21,6 +21,18 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
+  s23-e9) 
+     basequal=e9
+     squal=s23
+     artver=v1_18_01
+     basever=v4_9_3
+  ;;
+  s22-e9) 
+     basequal=e9
+     squal=s22
+     artver=v1_18_00
+     basever=v4_9_3
+  ;;
   s21-e9) 
      basequal=e9
      squal=s21
