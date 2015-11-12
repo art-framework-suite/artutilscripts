@@ -60,6 +60,18 @@ case ${qual_set} in
      artver=v1_16_00
      basever=v4_9_3
   ;;
+  e9-r5) 
+     basequal=e9
+     artver=v1_17_03
+     basever=v4_9_3
+     extra="-l r5"
+  ;;
+  e9-r6) 
+     basequal=e9
+     artver=v1_18_01
+     basever=v4_9_3
+     extra="-l r6"
+  ;;
   *)
     usage
     exit 1
@@ -149,7 +161,7 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} nubase-${version} || \
+./buildFW -t -b ${basequal} ${extra} ${blddir} ${build_type} nubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
