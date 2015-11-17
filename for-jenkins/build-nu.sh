@@ -124,16 +124,16 @@ case ${qual_set} in
      squal=s21
      artver=v1_17_03
      basever=v4_9_3
-     ifver=v1_13_04
-     oldver=v1_16_00
+     ifver=v1_14_01
+     oldver=v1_16_01
   ;;
   s21-e7) 
      basequal=e7
      squal=s21
      artver=v1_17_03
      basever=v4_9_2a
-     ifver=v1_13_04
-     oldver=v1_16_00
+     ifver=v1_14_01
+     oldver=v1_16_01
   ;;
   s22-e9) 
      basequal=e9
