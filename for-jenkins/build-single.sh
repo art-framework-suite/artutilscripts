@@ -96,7 +96,12 @@ EOF
       }
 
 tar xf ${tarball} || exit 1
+
+set +x
+
 source ${blddir}/setup || exit 1
+
+set -x
 cd ${product}/${version} || exit 1
 ./build_${product}.sh ${blddir} e7 prof tar >& log.e7.prof || exit 1
 ./build_${product}.sh ${blddir} e9 prof tar >& log.e9.prof || exit 1
