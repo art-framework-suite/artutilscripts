@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.00"
+  echo "$(basename ${0}) 1.02.01"
 }
 
 ########################################################################
@@ -335,6 +335,7 @@ set_wanted_slf6() {
 # you will need redhat-lsb-core
 set_wanted_slf7() {
   wanted=(subversion
+      asciidoc
       bzip2-devel
       fontconfig-devel
       freetype-devel
@@ -344,6 +345,9 @@ set_wanted_slf7() {
       openssl-devel
       openldap-devel
       readline-devel
+      autoconf
+      automake
+      libtool
       swig
       texinfo
       tcl-devel
@@ -363,6 +367,7 @@ set_wanted_slf7() {
       libXmu-devel
       mesa-libGL-devel
       mesa-libGLU-devel
+      perl-ExtUtils-MakeMaker
       gcc
       gcc-c++
       libgcc
