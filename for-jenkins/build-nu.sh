@@ -169,6 +169,22 @@ case ${qual_set} in
      oldver=v1_16_00
      extra=r6
   ;;
+  s24-e9) 
+     basequal=e9
+     squal=s24
+     artver=v1_17_04
+     basever=v4_9_3
+     ifver=v1_14_02
+     oldver=v1_17_00
+  ;;
+  s24-e7) 
+     basequal=e7
+     squal=s24
+     artver=v1_17_04
+     basever=v4_9_2a
+     ifver=v1_14_02
+     oldver=v1_17_00
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
