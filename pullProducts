@@ -12,6 +12,7 @@ Options:
   -h    This help.
   -l    Use a local manifest.  This is for development, not for production.
   -p    Only check for existing products in product_topdir
+  -r    Remove tarballs after downloading and unwinding.
   -V    Print version and exit
 
 Arguments:
@@ -33,7 +34,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.03.00"
+  echo "$(basename ${0}) 1.04.00"
 }
 
 function pull_product()
@@ -68,6 +69,14 @@ EOF
    fi
    cd ${product_topdir}
    tar xf ${working_dir}/${mytar} || exit 1
+   if [ ${remove_tarballs} = "true" ]; then
+     # remove tarball if the product exists
+     verify_product_install="true"
+     check_install ${myprod} ${myver} ${mytar} || { verify_product_install="false"; }
+     if [ "${verify_product_install}" = "true" ]; then
+        rm -f ${working_dir}/${mytar}
+     fi
+   fi
    cd ${working_dir}
    return 0
 }
@@ -363,6 +372,7 @@ current_os=$(uname)
 logdir=$(/bin/pwd)
 private_product_check=false
 local_manifest=false
+remove_tarballs=false
 
 while getopts :fhlpV OPT; do
   case ${OPT} in
@@ -378,6 +388,9 @@ while getopts :fhlpV OPT; do
       ;;
     p)
       private_product_check=true
+      ;;
+    r)
+      remove_tarballs=true
       ;;
     V)
       print_version
