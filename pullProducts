@@ -374,7 +374,7 @@ private_product_check=false
 local_manifest=false
 remove_tarballs=false
 
-while getopts :fhlpV OPT; do
+while getopts :fhlprV OPT; do
   case ${OPT} in
     f)
       (( force = 1 ))
@@ -397,6 +397,7 @@ while getopts :fhlpV OPT; do
       exit 1
       ;;
     *)
+      echo "ERROR: unrecognized option -${OPT}"
       usage
       exit 1
   esac
