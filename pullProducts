@@ -34,7 +34,8 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.04.00"
+  echo
+  echo "$(basename ${0}) 1.04.02"
 }
 
 function pull_product()
@@ -70,12 +71,8 @@ EOF
    cd ${product_topdir}
    tar xf ${working_dir}/${mytar} || exit 1
    if [ ${remove_tarballs} = "true" ]; then
-     # remove tarball if the product exists
-     verify_product_install="true"
-     check_install ${myprod} ${myver} ${mytar} || { verify_product_install="false"; }
-     if [ "${verify_product_install}" = "true" ]; then
-        rm -f ${working_dir}/${mytar}
-     fi
+     # remove tarball 
+     rm -f ${working_dir}/${mytar}
    fi
    cd ${working_dir}
    return 0
@@ -187,15 +184,21 @@ function check_install()
    ##echo ${myarch}
    if [ "${myarch}" = "noarch" ]
    then
-     myqual=""
+     myqual1=""
      for (( i=3; i<${#tarparts[@]}; i++ ));
      do
-       myqual=+$(echo ${tarparts[$i]} | tr "\"" " "):${myqual}
+       myqual1=+$(echo ${tarparts[$i]} | tr "\"" " "):${myqual1}
      done
-     ##echo "noarch qualifier ${myqual}"
+     myqual=`echo ${myqual1} | sed -e s'/:$//'`
+     qualdir=`echo ${myqual} | sed -e s'/:/_/g' | sed -e s'/+//g'`
+     #echo "${myprod} ${myver} noarch qualifier ${myqual} ${qualdir}"
      if [ -z ${myqual} ]
      then
       if ups exist ${myprod} ${myver} >/dev/null 2>&1; then
+         echo "INFO: ups product ${myprod} ${myver} already exists"
+         return 0
+      elif [ -e ${product_topdir}/${myprod}/${myver}.version/NULL_ ]; then
+         # if we are installing source, ups is not availble
          echo "INFO: ups product ${myprod} ${myver} already exists"
          return 0
       else
@@ -206,10 +209,27 @@ function check_install()
       if ups exist ${myprod} ${myver}  -q ${myqual} >/dev/null 2>&1; then
          echo "INFO: ups product ${myprod} ${myver} -q ${myqual} already exists"
          return 0
+      elif [ -e ${product_topdir}/${myprod}/${myver}.version/NULL_${qualdir} ]; then
+         # if we are installing source, ups is not availble
+         echo "INFO: ups product ${myprod} ${myver} -q ${myqual} already exists"
+         return 0
       else
          #echo "did not find ${myprod} ${myver} -q ${myqual}"
          return 1
       fi
+     fi
+   fi
+   if [ "${myarch}" = "source" ]
+   then
+     if [ "${myprod}" = "ups" ] && [ -e ${product_topdir}/${myprod}/${myver}/build_ups.sh ]; then
+       echo "INFO: ${myprod} ${myver} source already exists"
+       return 0
+     elif [ -e ${product_topdir}/${myprod}/${myver}/autobuild.sh ]; then
+       echo "INFO: ${myprod} ${myver} source already exists"
+       return 0
+     else
+       #echo "did not find ${myprod} ${myver} source"
+       return 1
      fi
    fi
    myplat=$(echo ${tarparts[3]} | tr "\"" " ")
@@ -374,6 +394,8 @@ private_product_check=false
 local_manifest=false
 remove_tarballs=false
 
+print_version
+
 while getopts :fhlprV OPT; do
   case ${OPT} in
     f)
@@ -391,6 +413,7 @@ while getopts :fhlprV OPT; do
       ;;
     r)
       remove_tarballs=true
+      echo "INFO: product tarballs will be deleted after being successfully unwound"
       ;;
     V)
       print_version
@@ -404,8 +427,6 @@ while getopts :fhlprV OPT; do
 done
 shift `expr $OPTIND - 1`
 OPTIND=1
-
-print_version
 
 if (( $# != 5 )) && (( $# != 3 )); then
   echo "ERROR: Expected 3 or 5 non-option arguments; received $#." 1>&2
@@ -453,8 +474,8 @@ then
 fi
 echo
 echo "INFO: ups will check these product directories:"
+echo "     ${product_topdir}"
 echo "     ${PRODUCTS}"
-echo
 
 case ${install_os} in
   slf5) manifest_os="Linux64bit+2.6-2.5" ;;
