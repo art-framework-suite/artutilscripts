@@ -23,7 +23,7 @@ cd ${blddir}
 mrb newDev -v v04_31_00 -q e9:prof
 source localProducts_larsoft_v04_31_00_e9_prof/setup
 cd $MRB_SOURCE
-mrb g larsoft_suite
+mrb g -r larsoft_suite
 cd $MRB_BUILDDIR
 
 mrb z
