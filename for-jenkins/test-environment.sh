@@ -44,17 +44,22 @@ uname -r
 echo ""
 
 OS=`uname`
+(( result = 0 ))
 if [ "${OS}" = "Linux" ]
 then
   flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+        (( result = `cat /proc/cpuinfo 2>/dev/null | grep -c -e '^processor'` ))
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+        (( result = `sysctl -n hw.ncpu` ))
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
 echo "build flavor is ${flvr}"
+echo ""
+echo "have ${result} cores"
 echo ""
 
 ./artutilscripts/for-jenkins/query-resources.sh
