@@ -48,18 +48,27 @@ case ${qual_set} in
   e5) 
     basequal=e5
     basever=v4_8_2
+    oldver=${version}
     ;;
   e6) 
     basequal=e6
     basever=v4_9_1
+    oldver=${version}
+    ;;
+  e7:c2205) 
+    basequal=e7
+    basever=v4_9_2a
+    oldver=v4_9_6_p04b
     ;;
   e7) 
     basequal=e7
     basever=v4_9_2a
+    oldver=${version}
     ;;
   e9) 
     basequal=e9
     basever=v4_9_3
+    oldver=${version}
     ;;
   *)
     usage
@@ -133,6 +142,12 @@ ERROR: pull of geant4-${version} failed
 EOF
         exit 1
       }
+./pullProducts ${blddir} source geant4-${oldver} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of geant4-${oldver} failed
+EOF
+        exit 1
+      }
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
@@ -145,10 +160,16 @@ EOF
       }
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} geant4-${version} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} geant4-${oldver} ${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+if [ "${qual_set}" = "e7:c2205" ]
+then
+  ./buildFW -t -b ${basequal} -l c2205 ${blddir} ${build_type} geant4-${version} || \
+else
+  ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+fi
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
