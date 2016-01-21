@@ -55,7 +55,7 @@ case ${qual_set} in
     basever=v4_9_1
     oldver=${version}
     ;;
-  e7:c2205) 
+  e7-c2205) 
     basequal=e7
     basever=v4_9_2a
     oldver=v4_9_6_p04b
@@ -164,7 +164,7 @@ EOF
 echo
 echo "begin build"
 echo
-if [ "${qual_set}" = "e7:c2205" ]
+if [ "${qual_set}" = "e7-c2205" ]
 then
   ./buildFW -t -b ${basequal} -l c2205 ${blddir} ${build_type} geant4-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
