@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.01"
+  echo "$(basename ${0}) 1.02.02"
 }
 
 ########################################################################
@@ -200,9 +200,9 @@ EOF
 # check_apt
 #
 # For sl5-like and sl6-like machines we know what rpms are required.
+check_apt() {
   local missing
   declare -a missing
-check_apt() {
  for pkg in "${wanted[@]}"; do
     apt-cache policy "${pkg}" | grep none  >/dev/null 2>&1 && missing[${#missing[@]}]=${pkg}
   done
