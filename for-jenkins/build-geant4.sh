@@ -58,7 +58,7 @@ case ${qual_set} in
   e7-c2205) 
     basequal=e7
     basever=v4_9_2a
-    oldver=v4_9_6_p04b
+    oldver=v4_9_6_p04a
     ;;
   e7) 
     basequal=e7
