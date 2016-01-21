@@ -167,12 +167,15 @@ echo
 if [ "${qual_set}" = "e7:c2205" ]
 then
   ./buildFW -t -b ${basequal} -l c2205 ${blddir} ${build_type} geant4-${version} || \
-else
-  ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
-fi
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+else
+  ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+fi
 
 echo
 echo "move files"
