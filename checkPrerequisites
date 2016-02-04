@@ -395,19 +395,20 @@ libexpat1-dev
 libtk8.6 libtcl8.6
 gettext
 autoconf
+dpkg-dev
+lsb-core
 libbz2-dev
 libgdbm-dev
+liblzma-dev
 libreadline-dev
-libX11-dev
-libXmu-dev
 libgl1-mesa-dev
 libglu1-mesa-dev
-dpkg-dev
+libX11-dev
+libXmu-dev
 libxpm-dev
 libxft-dev
 libxext-dev
 subversion
-lsb-core
 
       )
 }
