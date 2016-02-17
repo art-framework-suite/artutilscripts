@@ -239,8 +239,8 @@ case ${qual_set} in
      squal=s30
      artver=v1_17_07
      basever=v4_9_3
-     ifver=v1_14_07
-     oldver=v1_20_01
+     ifver=v1_14_08
+     oldver=v1_22_01
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
