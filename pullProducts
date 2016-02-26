@@ -35,7 +35,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.04.02"
+  echo "$(basename ${0}) 1.04.03"
 }
 
 function pull_product()

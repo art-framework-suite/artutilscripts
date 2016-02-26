@@ -20,7 +20,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.00"
+  echo "$(basename ${0}) 1.01.01"
 }
 
 while getopts :t:m:hV OPT; do
