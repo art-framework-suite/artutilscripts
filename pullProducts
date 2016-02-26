@@ -251,6 +251,9 @@ function check_install()
    elif  [ "${myarch}" = "d14" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin64bit+14"
+   elif  [ "${myarch}" = "d15" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Darwin64bit+15"
    fi
    if [ ${#tarparts[@]} -lt 5 ]
    then
@@ -484,6 +487,7 @@ case ${install_os} in
   d12)  manifest_os="Darwin64bit+12";;
   d13)  manifest_os="Darwin64bit+13";;    
   d14)  manifest_os="Darwin64bit+14";;    
+  d15)  manifest_os="Darwin64bit+15";;    
   u14)  manifest_os="Linux64bit+3.13-2.19";;    
   source)
      manifest_os=${install_os}

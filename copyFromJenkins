@@ -9,6 +9,7 @@ usage()
     echo "     -h this help"
     echo "     -t build_type - where build_type is all, debug, prof, or none"
     echo "     -m machine_type - where machine_type is one of the types recognized by Jenkins"
+    echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11"
     echo "     -V    Print version and exit"
     echo ""
     echo "    NOTE: this script pulls the last successful build"
@@ -95,13 +96,19 @@ case ${build_os} in
     os_array=(OSX-10.9) ;;
   d14)
     os_array=(OSX-10.10) ;;
+  d15)
+    os_array=(OSX-10.11) ;;
   mac-10.9)
     os_array=(OSX-10.9) ;;
   mac-10.10)
     os_array=(OSX-10.10) ;;
+  mac-10.11)
+    os_array=(OSX-10.11) ;;
   OSX-10.9)
     os_array=(${build_os}) ;;
   OSX-10.10)
+    os_array=(${build_os}) ;;
+  OSX-10.11)
     os_array=(${build_os}) ;;
   *)
     echo "will copy artifacts for SLF and OSX"
