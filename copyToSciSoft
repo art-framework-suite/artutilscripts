@@ -115,9 +115,9 @@ sub copy_to_scisoft {
     my $cmd3 = "";
     my $cmd4 = "";
     if( $machine ) { 
-        $cmd1 = "ssh -A $machine ls $scidir/ >& /dev/null";
-	$cmd2 = "ssh -A $machine mkdir -p $scidir";
-	$cmd3 = "ssh -A $machine ls $scidir/$copyToSciSoft::filename >& /dev/null";
+        $cmd1 = "ssh -A $machine \"ls $scidir/ >& /dev/null\"";
+	$cmd2 = "ssh -A $machine \"mkdir -p $scidir\"";
+	$cmd3 = "ssh -A $machine \"ls $scidir/$copyToSciSoft::filename >& /dev/null\"";
 	$cmd4 = "scp -p $copyToSciSoft::fullname $machine:$scidir/";
     } else {
         $cmd1 = "ls $scidir/ >& /dev/null";
