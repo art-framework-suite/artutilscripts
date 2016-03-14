@@ -352,6 +352,7 @@ set_wanted_slf7() {
       texinfo
       tcl-devel
       tk-devel
+      xmlto
       zlib-devel
       libcurl-devel
       libjpeg-turbo-devel
