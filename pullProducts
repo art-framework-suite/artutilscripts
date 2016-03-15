@@ -11,6 +11,7 @@ Options:
   -f    Force pull of tarball if it already exists
   -h    This help.
   -l    Use a local manifest.  This is for development, not for production.
+  -M    Download manifest only.
   -p    Only check for existing products in product_topdir
   -r    Remove tarballs after downloading and unwinding.
   -V    Print version and exit
@@ -35,7 +36,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.04.03"
+  echo "$(basename ${0}) 1.05.00"
 }
 
 function pull_product()
@@ -399,7 +400,7 @@ remove_tarballs=false
 
 print_version
 
-while getopts :fhlprV OPT; do
+while getopts :fhlMprV OPT; do
   case ${OPT} in
     f)
       (( force = 1 ))
@@ -410,6 +411,9 @@ while getopts :fhlprV OPT; do
       ;;
     l)
       local_manifest=true
+      ;;
+    M)
+      (( manifest_only = 1 ))
       ;;
     p)
       private_product_check=true
@@ -518,6 +522,11 @@ then
    alternate_manifest_name=${bundle}-${bundle_dot_version}-Linux64bit+3.19-2.19-${qual_set}-${build_type}_MANIFEST.txt  
 fi
 get_manifest ${manifest}
+
+if (( ${manifest_only:-0} )); then
+  echo "INFO: Manifest at ${manifest}"
+  exit 0
+fi
 
 if [ ! -e ${working_dir}/${manifest} ]; then
   if [ -e ${working_dir}/${alternate_manifest_name} ]; then
