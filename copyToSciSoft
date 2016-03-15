@@ -115,9 +115,9 @@ sub copy_to_scisoft {
     my $cmd3 = "";
     my $cmd4 = "";
     if( $machine ) { 
-        $cmd1 = "ssh $machine ls $scidir/ >& /dev/null";
-	$cmd2 = "ssh $machine mkdir -p $scidir";
-	$cmd3 = "ssh $machine ls $scidir/$copyToSciSoft::filename >& /dev/null";
+        $cmd1 = "ssh -A $machine \"ls $scidir/ >& /dev/null\"";
+	$cmd2 = "ssh -A $machine \"mkdir -p $scidir\"";
+	$cmd3 = "ssh -A $machine \"ls $scidir/$copyToSciSoft::filename >& /dev/null\"";
 	$cmd4 = "scp -p $copyToSciSoft::fullname $machine:$scidir/";
     } else {
         $cmd1 = "ls $scidir/ >& /dev/null";
@@ -129,13 +129,18 @@ sub copy_to_scisoft {
     if( $debug ) { print "$cmd1\n"; }
     if( $not_dry_run) { 
        system($cmd1);
-       if ( $? == 0 ) {  
+       my $copy_status=$?;
+       if( $debug ) { print "DEBUG: $cmd1 finished with status $copy_status\n"; }
+       if ( $copy_status == 0 ) {  
 	   if( $debug ) { print "DEBUG: $scidir exists\n"; }
        } else {
 	   if( $debug ) { print "$cmd2\n"; }
-	   if( $not_dry_run) { system($cmd2) == 0 
-	      or die print "copy_to_scisoft: failed to create $scidir\n";
-	      }
+	   if( $not_dry_run) { 
+              system($cmd2);
+              my $mkdir_status=$?;
+              if( $debug ) { print "DEBUG: $cmd2 finished with status $mkdir_status\n"; }
+              if ( $mkdir_status != 0 ) {  die print "copy_to_scisoft: failed to create $scidir\n"; }
+           }
        }
     }
     # now check to see if the file exists
