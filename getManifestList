@@ -14,7 +14,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.00"
+  echo "$(basename ${0}) 1.00.01"
 }
 
 print_available_bundles()
@@ -25,8 +25,8 @@ print_available_bundles()
           | grep id \
           | grep -v hidden \
           | cut -f3 -d" " \
-          | sed -e 's/id=\"//' \
-          | sed -e 's/\"\>//' \
+          | sed -e 's/id="//' \
+          | sed -e 's/">//' \
           | grep -v tools
           `)
   echo "Available bundles"
@@ -44,8 +44,8 @@ print_available_releases()
           | grep id \
           | grep -v hidden \
           | cut -f3 -d" " \
-          | sed -e 's/id=\"//' \
-          | sed -e 's/\"\>//' \
+          | sed -e 's/id="//' \
+          | sed -e 's/">//' \
           `)
   echo "Available releases"
   for (( k=0; k<${#release_list[@]}; k++ ));
