@@ -32,6 +32,7 @@ my @filelist = ();
 my $iter = -1;
 my $machine = "scisoftportal.fnal.gov";
 my $print_format_description=0;
+print_version();
 while ( $iter < $#ARGV ) {
   ++$iter;
   if ( $ARGV[$iter] eq "-h" ) { 
@@ -85,6 +86,7 @@ if( $print_format_description ) {
 exit 0;
 
 sub print_usage {
+    print_version();
     print "Usage: $thisfile [-d|-n] <file list>\n";
     print "Usage: $thisfile -h\n";
     print "  Options:\n";
@@ -95,6 +97,11 @@ sub print_usage {
     print "              for example, --node cluck.fnal.gov\n";
     print "                       or  --node username\@scisoftportal.fnal.gov\n";
     print_format();
+}
+
+sub print_version {
+  print "copyToSciSoft 1.01.00\n";
+  print "\n";
 }
 
 sub print_format {
@@ -162,12 +169,21 @@ sub copy_tarball {
     my $product=$tparts[0];
     my $dotver=$tparts[1];
     # ignore tarballs that were downloaded from the distribution server
-    ##if ( $tparts[0] eq "ups" ) {
-    ##   if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
-    
     if ( ! $tparts[1]  ) {
        if( $debug ) { print "DEBUG: ignoring improperly formatted $copyToSciSoft::filename\n"; }
        $print_format_description=1;
+    } elsif (( $tparts[0] eq "ups" ) && ( $tparts[1] eq "upd" )) {
+       $product="ups";
+       $dotver=$tparts[2];
+       if( $debug ) { print "DEBUG: $product $dotver \n"; }
+       $dotver =~ s/\./_/g;
+       my $version = "v".$dotver;
+       if( index($version, 'vv') == 0 ) {
+         print "$copyToSciSoft::filename has bad version $version\n";
+       } else {
+       my $scisoftdir="/nasroot/SciSoft/packages/".$product."/".$version;
+       copy_to_scisoft( $scisoftdir );
+       }
     } elsif ( $tparts[0] eq "art_suite" ) {
        if( $debug ) { print "DEBUG: ignoring $copyToSciSoft::filename\n"; }
     } elsif ( $tparts[0] eq "larsoft_suite" ) {
