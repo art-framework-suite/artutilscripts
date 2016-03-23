@@ -240,7 +240,7 @@ case ${qual_set} in
      artver=v1_17_07
      basever=v4_9_3
      ifver=v1_14_08
-     oldver=v1_22_01
+     oldver=v1_23_02
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
@@ -255,6 +255,12 @@ case ${build_type} in
     echo "ERROR: build type must be debug or prof"
     usage
     exit 1
+esac
+
+# special cases 
+case ${version} in
+  v1_24_00) oldver=v1_24_00 ;;
+  v1_24_01) oldver=v1_24_00 ;;
 esac
 
 # check XCode
