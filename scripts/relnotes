@@ -140,53 +140,75 @@ sub all_versions_since {
           for_package($pkg, "cd /cvs/projects/$pkg; git tag");
 }
 
+# Sort order:
+#
+# a[-_]NN or alpha[-_]NN (alpha releases);
+# b[-_]NN Nor beta[-_]NN (beta releases);
+# rc[-_]NN or pre[-_]NN (prereleases);
+# <empty>;
+# p[-_]NN or patch[-_]NN (patch releases);
+# Anything else.
+sub parse_version_extra {
+  my $vInfo = shift;
+  # Swallow optional _ or - separator to 4th field.
+  if ($vInfo->{micro}=~ m&^(\d+)[-_]?((.*?)[-_]?(\d*))$&o) {
+    $vInfo->{micro} = ${1};
+    my ($extra, $etext, $enum) = (${2} || "", ${3} || "", ${4} || -1);
+    if (defined $enum) { # <smth>[-_]?NN.
+      $vInfo->{extra_num} = $enum;
+      $vInfo->{extra_text} = $etext;
+      my ($extra_type) = ($etext ? ($etext =~ m&^(a|alpha|b|beta|pre|rc|p|patch)$&o) : ('-'));
+      if (not $extra_type) { # Non-matching extra.
+        $vInfo->{extra_type} = 2;
+      } elsif ($extra_type eq '-') { # Empty.
+        $vInfo->{extra_type} = 0;
+      } elsif ($extra_type eq "p" or $extra_type eq "patch") { # Patch.
+        $vInfo->{extra_type} = 1;
+        $vInfo->{extra_text} = "patch";
+      } elsif ($extra_type eq "rc" or $extra_type eq "pre") { # Pre-release.
+        $vInfo->{extra_type} = -1;
+        $vInfo->{extra_text} = "pre";
+      } elsif ($extra_type eq "b" or $extra_type eq "beta") { # Beta.
+        $vInfo->{extra_type} = -2;
+        $vInfo->{extra_text} = "beta";
+      } elsif ($extra_type eq "a" or $extra_type eq "alpha") { # Alpha.
+        $vInfo->{extra_type} = -3;
+        $vInfo->{extra_text} = "alpha";
+      } else {
+        print STDERR "INTERNAL ERROR: recognized extra text \"$etext\" in \"$extra\", but did not assign a type code.\n";
+        exit(1);
+      }
+    } else {
+      $vInfo->{extra_text} = $extra;
+      $vInfo->{extra_type} = 2; # non-matching extra.
+    }
+  }
+}
+
+sub parse_version_string {
+  my $dv = shift || "";
+  my $result = {};
+  if ($dv) {
+    @{$result}{qw(major minor micro)} = split /\./, $dv, 3;
+    parse_version_extra($result);
+  } else {
+    @{$result}{qw(major minor micro extra_type extra_text extra_num)} =
+      (-1, -1, -1, 0, "", -1);
+  }
+  return $result;
+}
+
 sub by_version {
   # Requires dot versions.
-  my @a = split /\./, ($a || shift), 3;
-  my @b = split /\./, ($b || shift), 3;
-  my ($a_extra, $b_extra);
-  ($a[2], $a_extra) = ($a[2] =~ m&^(\d+)(.*)$&);
-  ($b[2], $b_extra) = ($b[2] =~ m&^(\d+)(.*)$&);
+  my $vInfoA = parse_version_string($a || shift);
+  my $vInfoB = parse_version_string($b || shift);
   return
-    $a[0] <=> $b[0] ||
-      $a[1] <=> $b[1] ||
-        $a[2] <=> $b[2] ||
-          compare_extra($a_extra, $b_extra);
-}
-
-# aNN sorts before bNN sorts before rcNN sorts before the empty string,
-# pNN sorts after, anything else sorts after that in lexical order.
-sub compare_extra {
-  my ($a, $b) = @_;
-  my @a = ($a =~ m&^([abp]|rc)(\d+)$&);
-  @a = (($a ? '^' : '-'), $a) unless (scalar @a);
-  my @b = ($b =~ m&^([abp]|rc)(\d+)$&);
-  @b = (($b ? '^' : '-'), $b) unless (scalar @b);
-  my $enA = extra_num($a[0]);
-  my $enB = extra_num($b[0]);
-  return
-    $enA <=> $enB ||
-      (($enA == 0 || $enA == 2) ? ($a[1] cmp $b[1]) : ($a[1] <=> $b[1]));
-}
-
-sub extra_num {
-  my ($in) = @_;
-  if ($in eq '-') {
-    return 0;
-  } elsif ($in eq "^") {
-    return 2;
-  } elsif ($in eq "p") {
-    return 1;
-  } elsif ($in eq "rc") {
-    return -1;
-  } elsif ($in eq "b") {
-    return -2;
-  } elsif ($in eq "a") {
-    return -3;
-  } else {
-    print STDERR "INTERNAL ERROR: unrecognized extra version letter: $in\n";
-    exit(1);
-  }
+    $vInfoA->{major} <=> $vInfoB->{major} ||
+      $vInfoA->{minor} <=> $vInfoB->{minor} ||
+        $vInfoA->{micro} <=> $vInfoB->{micro} ||
+          $vInfoA->{extra_type} <=> $vInfoB->{extra_type} ||
+            $vInfoA->{extra_text} cmp $vInfoB->{extra_text} ||
+              $vInfoA->{extra_num} <=> $vInfoB->{extra_num};
 }
 
 sub new_first {
