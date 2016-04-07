@@ -18,7 +18,7 @@ use Pod::Usage;
 
 sub previous_version($\@);
 
-my $options = {};
+my $options = { "skip-pre" => 1 };
 
 Getopt::Long::Configure(qw(no_ignore_case bundling require_order));
 
@@ -29,6 +29,7 @@ my %product_name = ( "fhicl-cpp" => "fhiclcpp" );
 GetOptions($options,
            "help|h|?",
            "help-packages",
+           "skip-pre|skip-pre-releases!",
            "since",
            "suite-version|s") or pod2usafe(-exitval => 2);
 
@@ -281,7 +282,10 @@ sub tag_date {
 sub previous_version($\@) {
   my $current = dot_version(shift);
   my $vref = shift;
-  @$vref = map { dot_version($_); } @$vref;
+  @$vref = map { my $v = dot_version($_);
+                 my $vInfo = parse_version_string($v);
+                 ($options->{"skip-pre"} and
+                  $vInfo->{extra_type} < 0) ? () : $v } @$vref;
   my $index = 0;
   foreach my $test_version (@$vref) {
     if ($test_version eq $current) {
@@ -380,7 +384,9 @@ B<relnotes> B<--help-packages>
 
 B<relnotes> [I<options>] -- I<package> I<version>
 
-I<Options>: B<--suite-version|-s> B<--since>
+I<Options>: B<--[no[-]]skip-pre-releases|--[no[-]]skip-pre>
+         B<--suite-version|-s>
+         B<--since>
 
 =head1 DESCRIPTION
 
@@ -423,6 +429,13 @@ contains the desired version of I<package>.
 =head2 OPTIONS
 
 =over
+
+=item B<--[no[-]]skip-pre-releases>
+
+=item B<--[no[-]]skip-pre>
+
+Skip (or not) the consideration of pre-releases when producing links to
+previous ART_SUITE versions. Default is to skip.
 
 =item B<--suite-version>
 
