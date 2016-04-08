@@ -49,7 +49,7 @@ if (lc $package eq "gallery") {
   $suite_name=$package;
 }
 
-my @all_suite_versions = suite_versions(for_package("$suite_name", "cd /cvs/projects/art; git tag"));
+my @all_suite_versions = suite_versions(for_package("$suite_name", "cd /cvs/projects/$suite_name; git tag"));
 
 if (lc $package eq "art") { # Want Art Suite release notes.
   if ($options->{since}) {
@@ -94,7 +94,7 @@ EOF
   my $suite_version = suite_version($vnum);
   my $dot_version = dot_version($vnum);
   my $prod_version = prod_version($vnum);
-  my $version_date = tag_date("art", $suite_version);
+  my $version_date = tag_date("gallery", $suite_version);
   print "h1. Gallery Suite Release Notes $dot_version ($version_date).\n\n";
   print "* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/gallery/${prod_version}/gallery-${prod_version}.html.\n";
   my $prev = previous_version($dot_version, @all_suite_versions);
