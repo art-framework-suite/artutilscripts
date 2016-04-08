@@ -91,7 +91,7 @@ EOF
   my $prod_version = prod_version($vnum);
   my $version_date = tag_date("art", $suite_version);
   print "h1. Gallery Suite Release Notes $dot_version ($version_date).\n\n";
-  print "* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/gallery/${prod_version}/art-${prod_version}.html.\n";
+  print "* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/gallery/${prod_version}/gallery-${prod_version}.html.\n";
   my $prev = previous_version($dot_version, @all_suite_versions);
   if ($prev =~ /^\d/) {
     print "* Previous version's [[Release Notes $prev|release notes]].\n\n";
