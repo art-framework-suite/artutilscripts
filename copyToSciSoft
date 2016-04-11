@@ -100,7 +100,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.01.00\n";
+  print "copyToSciSoft 1.01.01\n";
   print "\n";
 }
 
@@ -159,6 +159,15 @@ sub copy_to_scisoft {
 	print "$cmd4\n";
 	if( $not_dry_run) { 
 	    system($cmd4);
+	    if ( $? == -1 )
+	    {
+	      print "copy failed: $!\n";
+	      exit 1;
+	    }
+	    else
+	    {
+	      if( $debug ) { printf "copy exited with value %d", $? >> 8; }
+	    }
 	}
     }
 }
