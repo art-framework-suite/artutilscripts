@@ -117,20 +117,31 @@ sub print_format {
 
 sub copy_to_scisoft {
     my $scidir = $_[0];
+    my $cmd0 = "";
     my $cmd1 = "";
     my $cmd2 = "";
     my $cmd3 = "";
     my $cmd4 = "";
     if( $machine ) { 
-        $cmd1 = "ssh -A $machine \"ls $scidir/ >& /dev/null\"";
-	$cmd2 = "ssh -A $machine \"mkdir -p $scidir\"";
-	$cmd3 = "ssh -A $machine \"ls $scidir/$copyToSciSoft::filename >& /dev/null\"";
+        $cmd0 = "ssh $machine \"ls /nasroot/SciSoft >& /dev/null\"";
+        $cmd1 = "ssh $machine \"ls $scidir/ >& /dev/null\"";
+	$cmd2 = "ssh $machine \"mkdir -p $scidir\"";
+	$cmd3 = "ssh $machine \"ls $scidir/$copyToSciSoft::filename >& /dev/null\"";
 	$cmd4 = "scp -p $copyToSciSoft::fullname $machine:$scidir/";
     } else {
+        $cmd0 = "ls /nasroot/SciSoft >& /dev/null";
         $cmd1 = "ls $scidir/ >& /dev/null";
 	$cmd2 = "mkdir -p $scidir";
 	$cmd3 = "ls $scidir/$copyToSciSoft::filename >& /dev/null";
 	$cmd4 = "cp -p $copyToSciSoft::fullname $scidir/";
+    }
+    # check to see if we can see /nasroot/SciSoft
+    system($cmd0);
+    my $acc_status=$?;
+    if ( $acc_status == 0 ) {  
+      if( $debug ) { print "DEBUG: can read SciSoft directory\n"; }
+    } else {
+       die print "copy_to_scisoft: cannot access SciSoft directory\n";
     }
     # first check to see if the directory exists
     if( $debug ) { print "$cmd1\n"; }
