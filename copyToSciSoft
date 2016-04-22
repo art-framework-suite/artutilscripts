@@ -32,6 +32,7 @@ my @filelist = ();
 my $iter = -1;
 my $machine = "scisoftportal.fnal.gov";
 my $print_format_description=0;
+my $username;
 print_version();
 while ( $iter < $#ARGV ) {
   ++$iter;
@@ -48,11 +49,15 @@ while ( $iter < $#ARGV ) {
   } elsif ( $ARGV[$iter] eq "--node" ) { 
     ++$iter;
     $machine = $ARGV[$iter];
+  } elsif ( $ARGV[$iter] eq "--user" ) { 
+    ++$iter;
+    $username = $ARGV[$iter];
   } else { 
     if( $debug ) { print "found file $ARGV[$iter]\n"; }
     push (@filelist, ( $ARGV[$iter] ));
   }
 }
+if( $username ) { $machine=$username."@".$machine; }
 if( ! $not_dry_run ) { print "This is a dry run\n"; }
 if( $machine ) { 
   print "copying via $machine\n";
@@ -96,11 +101,13 @@ sub print_usage {
     print "      --node: override the default username and machine\n";
     print "              for example, --node cluck.fnal.gov\n";
     print "                       or  --node username\@scisoftportal.fnal.gov\n";
+    print "      --user: override the default username \n";
+    print "              for example, --user username\n";
     print_format();
 }
 
 sub print_version {
-  print "copyToSciSoft 1.01.02\n";
+  print "copyToSciSoft 1.02.00\n";
   print "\n";
 }
 
