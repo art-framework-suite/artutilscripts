@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.06.05"
+  echo "$(basename ${0}) 1.06.06"
 }
 
 ########################################################################
@@ -1316,6 +1316,10 @@ case ${bqual} in
     e9)
         gccqual=gcc493
         gcc_version=v4_9_3
+        ;;
+    e10)
+        gccqual=gcc493a
+        gcc_version=v4_9_3a
         ;;
     *)
         echo "ERROR: Unrecognized base qualifier ${bqual}." 1>&2
