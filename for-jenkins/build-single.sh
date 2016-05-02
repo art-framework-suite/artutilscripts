@@ -34,7 +34,13 @@ echo "building ${product} ${version} ${dotver}"
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
-  flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  id=`lsb_release -is`
+  if [ "${id}" = "Ubuntu" ]
+  then
+    flvr=u`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  else
+    flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  fi
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
@@ -67,12 +73,6 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # pull the base
-./pullProducts ${blddir} ${flvr} build_base-v4_9_2 e7 prof || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-v4_9_2 failed
-EOF
-        exit 1
-      }
 ./pullProducts ${blddir} ${flvr} build_base-v4_9_3 e9 prof || \
       { cat 1>&2 <<EOF
 ERROR: pull of build_base-v4_9_3 failed
@@ -103,7 +103,6 @@ source ${blddir}/setup || exit 1
 
 set -x
 cd ${product}/${version} || exit 1
-./build_${product}.sh ${blddir} e7 prof tar >& log.e7.prof || exit 1
 ./build_${product}.sh ${blddir} e9 prof tar >& log.e9.prof || exit 1
 
 echo
