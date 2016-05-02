@@ -49,6 +49,7 @@ case ${qual_set} in
   e6) basever=v4_9_1 ;;
   e7) basever=v4_9_2a ;;
   e9) basever=v4_9_3 ;;
+  e10) basever=v4_9_3a ;;
   *)
     usage
     exit 1
@@ -77,7 +78,7 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_17_03
+oldver=v1_18_05
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
