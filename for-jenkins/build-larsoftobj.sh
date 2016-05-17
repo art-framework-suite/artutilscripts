@@ -48,6 +48,7 @@ d14_ok=true
 
 case ${qual_set} in
   e9) basever=v4_9_3 ;;
+  e10) basever=v4_9_3a ;;
   *)
     usage
     exit 1
@@ -66,6 +67,11 @@ case ${version} in
     gver=v1_01_00
     oldver=v1_00_00
     ;;
+  v1_01_00) 
+    cver=v1_03_01
+    gver=v1_02_01
+    oldver=v1_00_00
+    ;;
   *)
     gver=v1_01_00
     oldver=v1_00_00
@@ -80,8 +86,12 @@ then
   xcver=`xcodebuild -version | grep Xcode`
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
-  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-  exit 0
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    exit 0
+  elif [[ ${basequal} == e10 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    exit 0
   fi
 fi
 
@@ -150,7 +160,8 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} gallery_product_stack-${gver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_product_stack-${cver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_base-${cver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery-${gver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} larsoftobj-${oldver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} larsoftobj-${version} ${qual_set} ${build_type} 
