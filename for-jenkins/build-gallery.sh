@@ -48,6 +48,7 @@ d14_ok=true
 
 case ${qual_set} in
   e9) basever=v4_9_3 ;;
+  e10) basever=v4_9_3a ;;
   *)
     usage
     exit 1
@@ -61,6 +62,7 @@ case ${build_type} in
     exit 1
 esac
 
+
 # check XCode
 basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
@@ -70,13 +72,18 @@ then
   xcver=`xcodebuild -version | grep Xcode`
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
-  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-  exit 0
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    exit 0
+  elif [[ ${basequal} == e10 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    exit 0
   fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_00_00
+oldver=v1_01_00
+canver=v1_03_01
 
 echo "building the gallery base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -155,6 +162,7 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery_product_stack-${oldver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery-${oldver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_product_stack-${canver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery_product_stack-${version} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery-${version} ${qual_set} ${build_type} 
 echo

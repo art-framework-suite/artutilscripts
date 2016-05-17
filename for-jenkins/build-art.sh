@@ -81,7 +81,7 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_18_05
+oldver=v1_19_00
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
