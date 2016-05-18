@@ -81,7 +81,8 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_19_00
+oldver=v2_00_01
+canver=v1_03_01
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -141,9 +142,9 @@ ERROR: pull of build_base-${basever} failed
 EOF
         exit 1
       }
-./pullProducts ${blddir} source artbase-${version} || \
+./pullProducts ${blddir} source canvas_base-${canver} || \
       { cat 1>&2 <<EOF
-ERROR: pull of artbase-${version} failed
+ERROR: pull of canvas_base-${canver} failed
 EOF
         exit 1
       }
@@ -158,16 +159,14 @@ mv ${blddir}/*source* ${srcdir}/
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} art_product_stack-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} artbase-${oldver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} art_product_stack-${version} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} artbase-${version} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_product_stack-${canver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
