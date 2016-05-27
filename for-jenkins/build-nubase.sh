@@ -72,6 +72,12 @@ case ${qual_set} in
      basever=v4_9_3
      extra="-l r6"
   ;;
+  e10) 
+     basequal=e10
+     artver=v2_00_02
+     basever=v4_9_3a
+     canver=v1_03_02
+  ;;
   *)
     usage
     exit 1
@@ -161,13 +167,13 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${artver} ${basequal} ${build_type} 
-#./pullProducts ${blddir} ${flvr} nubase-v1_14_00 ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${extra} ${blddir} ${build_type} nubase-${version} || \
+./buildFW -t -b ${basequal}  ${blddir} ${build_type} nubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
