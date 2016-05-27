@@ -255,6 +255,7 @@ case ${qual_set} in
      squal=s33
      artver=v2_00_02
      basever=v4_9_3a
+     canver=v1_03_02
      ifver=v1_8_10
      oldver=v1_25_05
   ;;
@@ -359,7 +360,10 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
+# older releases will have artbase, art 2.x releases will have canvas_base
+./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${oldver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nu-${oldver} ${squal}-${basequal} ${build_type} 
