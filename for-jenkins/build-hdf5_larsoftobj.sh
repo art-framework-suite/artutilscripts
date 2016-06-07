@@ -92,7 +92,7 @@ fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the hd5_larsoftobj distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the hdf5_larsoftobj distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
 ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
@@ -144,9 +144,9 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source hd5_larsoftobj-${version} || \
+./pullProducts ${blddir} source hdf5_larsoftobj-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of hd5_larsoftobj-${version} failed
+ERROR: pull of hdf5_larsoftobj-${version} failed
 EOF
         exit 1
       }
@@ -159,11 +159,11 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} canvas_base-${cver} ${qual_set} ${build_type}
 ./pullProducts ${blddir} ${flvr} gallery-${gver} ${qual_set} ${build_type}
 ./pullProducts ${blddir} ${flvr} larsoftobj-${lsover} ${qual_set} ${build_type}
-./pullProducts ${blddir} ${flvr} hd5_larsoftobj-${version} ${qual_set} ${build_type}
+./pullProducts ${blddir} ${flvr} hdf5_larsoftobj-${version} ${qual_set} ${build_type}
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} hd5_larsoftobj-${version} || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} hdf5_larsoftobj-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
