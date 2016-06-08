@@ -1,0 +1,41 @@
+#!/usr/bin/perl -w
+#########################################################################
+# ups-d2dot
+#
+# Accepts arguments to ups depend (-B is supplied).
+#
+# Output should be passed to tred prior to being processed by dot.
+#
+# 2016/06/07 CHG.
+########################################################################
+use strict;
+
+my @stack = ();
+my $last;
+
+my @cmd = ("ups", "depend", "-B", @ARGV);
+my $cmd_string = join(" ", @cmd);
+print <<EOF;
+digraph G
+{
+  node [shape=box, style=filled, fillcolor=lightblue];
+EOF
+open(DEPEND, "$cmd_string|") or die "Unable to run command \"$cmd_string\" for input";
+while (<DEPEND>) {
+  my $level = index($_, '|__');
+  $level = ($level > -1) ? (($level / 3) + 1) : 0;
+  my ($product, $version, $quals) = m&(?:\|__|^)([^\s|_]+)\s+([\S]+)\s+(?:.*?(-q\s*\S+))?&;
+  $quals = ${quals} ? " ${quals}" : "";
+  my $current = "$product $version$quals";
+  if ($level > scalar @stack) {
+    push @stack, "$last";
+  } elsif ($level < scalar @stack) {
+    splice(@stack, $level - @stack);
+  }
+  if ($#stack > -1) {
+    print "  \"$stack[$#stack]\" -> \"$current\";\n";
+  }
+  $last = $current;
+}
+close(DEPEND);
+print "}\n";
