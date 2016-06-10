@@ -24,7 +24,7 @@ open(DEPEND, "$cmd_string|") or die "Unable to run command \"$cmd_string\" for i
 while (<DEPEND>) {
   my $level = index($_, '|__');
   $level = ($level > -1) ? (($level / 3) + 1) : 0;
-  my ($product, $version, $quals) = m&(?:\|__|^)([^\s|]+)\s+([\S]+)\s+(?:.*?(-q\s*\S+))?&;
+  my ($product, $version, $quals) = m&(?:\|__|^)([^\s|]+)\s+([\S]+)\s+(?:.*?(-q\s*\S+))?&o;
   $quals = ${quals} ? " ${quals}" : "";
   my $current = "$product $version$quals";
   if ($level > scalar @stack) {
