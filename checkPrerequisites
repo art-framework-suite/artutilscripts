@@ -250,6 +250,7 @@ set_wanted_slf5() {
       openssl-devel
       openldap-devel
       pango-devel
+      perl-DBD-SQLite
       qt-devel
       swig
       texinfo
@@ -305,6 +306,7 @@ set_wanted_slf6() {
       openssl-devel
       openldap-devel
       pango-devel
+      perl-DBD-SQLite
       qt-devel
       swig
       texinfo
@@ -368,6 +370,7 @@ set_wanted_slf7() {
       libXmu-devel
       mesa-libGL-devel
       mesa-libGLU-devel
+      perl-DBD-SQLite
       perl-ExtUtils-MakeMaker
       gcc
       gcc-c++
