@@ -3,6 +3,9 @@
 # copy files from SciSoft to /pnfs/scisoft
 # this must be done as user scisoft on woof
 # transfer the directory structure from SciSoft to /pnfs/scisoft
+#
+# This script will accept a single file, but not wildcards.
+
 usage()
 {
   echo "Usage: $(basename ${0}) <scisoft_directory>"
@@ -30,6 +33,8 @@ copy_file()
   # make the directory if it does not exist
   sci_dir=`dirname ${file_to_copy}`
   pnfs_dir=`echo ${sci_dir} | sed -e s%${scisoft_top}%${pnfs_top}%`
+  ##echo "scisoft directory ${sci_dir}"
+  ##echo "checking diretory ${pnfs_dir}"
   if [ ! -d ${pnfs_dir} ]; then
      echo "make ${pnfs_dir}"
      mkdir -p ${pnfs_dir}
@@ -48,6 +53,7 @@ check_file_type()
   if [ -z ${this_file} ];then
      echo "ERROR: check_file_type called without an argument"
   fi
+  ##echo "check_file_type called for ${this_file}"
   if [ -d ${this_file} ]; then
      ##echo "found directory ${this_file}"
      check_directory ${this_file}
@@ -77,15 +83,16 @@ if [ -z ${scisoft_directory} ]; then
   exit 1
 fi
 if [[ ${scisoft_directory} == "/nasroot/SciSoft/packages/"* ]]; then
-  echo "checking files in ${scisoft_directory}"
   pnfs_top="/pnfs/scisoft/packages/"
   scisoft_top="/nasroot/SciSoft/packages/"
 elif [[ ${scisoft_directory} == "/nasroot/SciSoft/bundles/"* ]]; then
-  echo "checking files in ${scisoft_directory}"
   pnfs_top="/pnfs/scisoft/bundles/"
   scisoft_top="/nasroot/SciSoft/bundles/"
+elif [[ ${scisoft_directory} == "/nasroot/SciSoft/reference_tarballs/"* ]]; then
+  pnfs_top="/pnfs/scisoft/reference_tarballs"
+  scisoft_top="/nasroot/SciSoft/reference_tarballs"
 else
-  echo "ERROR: the directory MUST be in /nasroot/SciSoft/packages/ or /nasroot/SciSoft/bundles/"
+  echo "ERROR: the directory MUST be in /nasroot/SciSoft/ packages, bundles, or reference_tarballs"
   usage
   exit 1
 fi
@@ -96,9 +103,15 @@ if [[ ${pnfs_top} == "UNKOWN" ]]; then
   exit 1
 fi
 
+echo "checking files in ${scisoft_directory}"
 file_list=`/bin/ls ${scisoft_directory}`
 for fn in ${file_list}; do
-  check_file_type  ${scisoft_directory}/${fn}
+  ##echo "checking ${fn} in ${scisoft_directory}"
+  if [ -e ${fn} ]; then
+    check_file_type  ${fn}
+  else
+    check_file_type  ${scisoft_directory}/${fn}
+  fi
 done
 
 
