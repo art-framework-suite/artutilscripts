@@ -82,6 +82,11 @@ case ${version} in
     gver=v1_02_02
     oldver=v1_01_01
     ;;
+  v1_02_01) 
+    cver=v1_03_02
+    gver=v1_02_02
+    oldver=v1_02_00
+    ;;
   *)
     cver=v1_03_02
     gver=v1_02_02
