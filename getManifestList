@@ -14,7 +14,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.00.01"
+  echo "$(basename ${0}) 1.01.00"
 }
 
 print_available_bundles()
