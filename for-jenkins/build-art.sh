@@ -81,8 +81,23 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v2_00_02
-canver=v1_04_01
+case ${version} in
+  v1_17_08) 
+   oldver=v1_17_07
+   canver=none
+   ;;
+  v2_00_02) 
+   oldver=v2_00_00
+   canver=v1_03_02
+   ;;
+  v2_01_02) 
+   oldver=v2_00_02
+   canver=v1_04_01
+   ;;
+  *)
+   oldver=v2_00_02
+   canver=v1_04_01
+esac
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -142,12 +157,14 @@ ERROR: pull of build_base-${basever} failed
 EOF
         exit 1
       }
+if [ ${canver} != "none" ]; then
 ./pullProducts ${blddir} source canvas_base-${canver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of canvas_base-${canver} failed
 EOF
         exit 1
       }
+fi
 ./pullProducts ${blddir} source art-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${version} failed
@@ -160,16 +177,27 @@ cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${oldver} ${qual_set} ${build_type} 
+if [ ${canver} = "none" ]; then
+./pullProducts ${blddir} ${flvr} art_product_stack-${version} ${qual_set} ${build_type} 
+else
 ./pullProducts ${blddir} ${flvr} canvas_product_stack-${canver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${qual_set} ${build_type}
+fi 
 ./pullProducts ${blddir} ${flvr} art-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
+if [ ${canver} = "none" ]; then
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+else
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+fi
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
