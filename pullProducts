@@ -307,6 +307,7 @@ get_manifest()
 ERROR: pull of ${mname} failed
        Please check the spelling and try again
 EOF
+        list_available_manifests
         exit 1
       }
   fi
@@ -383,6 +384,68 @@ EOF
         exit 1
       }
   chmod +x buildFW
+}
+
+function list_available_releases()
+{
+  local url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/"
+  local release_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+          | grep bundles \
+          | grep id \
+          | grep -v hidden \
+          | cut -f3 -d" " \
+          | sed -e 's/id="//' \
+          | sed -e 's/">//' \
+          `)
+  if [[ ${#release_list[@]} == 0 ]]; then
+    echo 
+    echo "cannot find bundle ${bundle}"
+  else
+    echo
+    echo "Available releases"
+    for (( k=0; k<${#release_list[@]}; k++ ));
+    do
+      echo " ${bundle} ${release_list[$k]}"
+    done
+  fi
+}
+
+function list_available_manifests()
+{
+  local url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest/"
+  local manifest_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+          | grep MANIFEST \
+          | cut -f4 -d" " \
+          | sed -e 's/<\/a>//' \
+          `)
+  echo
+  echo "found ${#manifest_list[@]} manifests"
+  if [[ ${#manifest_list[@]} == 0 ]]; then
+    list_available_releases
+  else
+    echo
+    echo "Available manifests"
+    for (( k=0; k<${#manifest_list[@]}; k++ ));
+    do
+      local short_name=`echo ${manifest_list[$k]} | sed -e 's/_MANIFEST.txt//' \
+                     | sed "s/${bundle}-${bundle_dot_version}-//" \
+                     | sed -e 's/Darwin64bit+12/d12/' \
+                     | sed -e 's/Darwin64bit+13/d13/' \
+                     | sed -e 's/Darwin64bit+14/d14/' \
+                     | sed -e 's/Darwin64bit+15/d15/' \
+                     | sed -e 's/Linux64bit+2.6-2.5/slf5/' \
+                     | sed -e 's/Linux64bit+2.6-2.12/slf6/' \
+                     | sed -e 's/Linux64bit+3.10-2.17/slf7/' \
+		     | sed -e 's/Linux64bit+3.13-2.19/u14/' \
+		     | sed -e 's/Linux64bit+3.16-2.19/u14/' \
+		     | sed -e 's/Linux64bit+3.19-2.19/u14/'`
+      local platform=`echo ${short_name} | cut -f1 -d "-"`
+      local quals=`echo ${short_name} | sed -e s"/${platform}-//" \
+                        	| sed -e 's/source//' \
+                        	| sed -e 's/-debug/ debug/' | sed -e 's/-prof/ prof/' | sed -e 's/-opt/ opt/'`
+      echo "${platform} ${bundle}-${bundle_version} ${quals}"
+    done
+  fi
 }
 
 ########################################################################
