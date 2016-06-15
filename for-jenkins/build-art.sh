@@ -157,7 +157,14 @@ ERROR: pull of build_base-${basever} failed
 EOF
         exit 1
       }
-if [ ${canver} != "none" ]; then
+if [ ${canver} = "none" ]; then
+./pullProducts ${blddir} source artbase-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of artbase-${version} failed
+EOF
+        exit 1
+      }
+else
 ./pullProducts ${blddir} source canvas_base-${canver} || \
       { cat 1>&2 <<EOF
 ERROR: pull of canvas_base-${canver} failed
