@@ -14,13 +14,13 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.00"
+  echo "$(basename ${0}) 1.01.01"
 }
 
 print_available_bundles()
 {
   url="http://scisoft.fnal.gov/scisoft/bundles/"
-  bundle_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+  bundle_list=(`curl --silent -F "web=/dev/null;type=text/html" ${url} \
           | grep bundles \
           | grep id \
           | grep -v hidden \
@@ -39,7 +39,7 @@ print_available_bundles()
 print_available_releases()
 {
   url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/"
-  release_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+  release_list=(`curl --silent -F "web=/dev/null;type=text/html" ${url} \
           | grep bundles \
           | grep id \
           | grep -v hidden \
@@ -57,7 +57,7 @@ print_available_releases()
 print_available_manifests()
 {
   url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${release}/manifest/"
-  manifest_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+  manifest_list=(`curl --silent -F "web=/dev/null;type=text/html" ${url} \
           | grep MANIFEST \
           | cut -f4 -d" " \
           | sed -e 's/<\/a>//' \

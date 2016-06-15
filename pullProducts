@@ -36,7 +36,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.05.00"
+  echo "$(basename ${0}) 1.06.00"
 }
 
 function pull_product()
@@ -389,7 +389,7 @@ EOF
 function list_available_releases()
 {
   local url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/"
-  local release_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+  local release_list=(`curl --silent -F "web=/dev/null;type=text/html" ${url} \
           | grep bundles \
           | grep id \
           | grep -v hidden \
@@ -413,13 +413,11 @@ function list_available_releases()
 function list_available_manifests()
 {
   local url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest/"
-  local manifest_list=(`curl -F "web=/dev/null;type=text/html" ${url} \
+  local manifest_list=(`curl --silent -F "web=/dev/null;type=text/html" ${url} \
           | grep MANIFEST \
           | cut -f4 -d" " \
           | sed -e 's/<\/a>//' \
           `)
-  echo
-  echo "found ${#manifest_list[@]} manifests"
   if [[ ${#manifest_list[@]} == 0 ]]; then
     list_available_releases
   else
