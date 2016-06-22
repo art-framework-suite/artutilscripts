@@ -82,8 +82,23 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_02_01
-canver=v1_03_02
+case ${version} in
+  v1_02_02) 
+   oldver=v1_02_02
+   canver=v1_03_02
+   ;;
+  v1_02_03) 
+   oldver=v1_02_02
+   canver=v1_03_03
+   ;;
+  v1_03_02) 
+   oldver=v1_02_02
+   canver=v1_04_02
+   ;;
+  *)
+   oldver=v1_02_02
+   canver=v1_04_02
+esac
 
 echo "building the gallery base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
