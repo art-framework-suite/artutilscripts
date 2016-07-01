@@ -242,6 +242,15 @@ case ${qual_set} in
      oldver=v1_17_06
      ifver=v1_14_07
   ;;
+  s36-e10) 
+     basequal=e10
+     squal=s36
+     bartver=v2_00_03
+     basever=v4_9_3a
+     canver=v1_03_03
+     ifver=v1_8_11
+     oldver=v2_00_02
+  ;;
   *)
     usage
     exit 1
@@ -337,11 +346,12 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${bartver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${bartver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${oldver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${oldver} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mu-${oldver} ${squal}-${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} mubase-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} mu-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
