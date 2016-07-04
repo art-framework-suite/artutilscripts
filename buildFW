@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.06.06"
+  echo "$(basename ${0}) 1.06.07"
 }
 
 ########################################################################
@@ -281,10 +281,10 @@ function add_to_manifest() {
   if [[ -n "${maketar}" ]]; then
     dotpver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
     local tarfile=$({ ls -1t "${product_topdir}/${pname}-${dotpver}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
-    if [ "${pname}" = "genie_phyopt" ] || [ "${pname}" = "genie_xsec" ]
-    then
-      local tarfile=$({ ls -1t "${product_topdir}/${pname}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
-    fi
+#    if [ "${pname}" = "genie_phyopt" ] || [ "${pname}" = "genie_xsec" ]
+#    then
+#      local tarfile=$({ ls -1t "${product_topdir}/${pname}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
+#    fi
     if [[ -f "${tarfile}" ]]; then
       tarfile=$(basename "${tarfile}")
     else
