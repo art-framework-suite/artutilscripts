@@ -10,6 +10,8 @@ usage()
     echo "     -t build_type - where build_type is all, debug, prof, or none"
     echo "     -m machine_type - where machine_type is one of the types recognized by Jenkins"
     echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11"
+    echo "     -n node_name - fully qualified name such as buildservice007.fnal.gov"
+    echo "     -q specify qualifiers if they are used in the build matrix (e.g., artdaq)"
     echo "     -V    Print version and exit"
     echo ""
     echo "    NOTE: this script pulls the last successful build"
@@ -20,16 +22,26 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.01.01"
+  echo "$(basename ${0}) 1.02.01"
 }
 
-while getopts :t:m:hV OPT; do
+qual_ii=0
+use_node=false
+while getopts :t:m:n:q:hV OPT; do
   case ${OPT} in
     t)
       build_type=$OPTARG
       ;;
     m)
       build_os=$OPTARG
+      ;;
+    n)
+      build_os=$OPTARG
+      use_node=true
+      ;;
+    q)
+      qual_array[$qual_ii]=$OPTARG; 
+      qual_ii=$((qual_ii+1))
       ;;
     h)
       usage
@@ -60,6 +72,11 @@ then
   exit 1
 fi
 
+if [ ${#qual_array} -eq 0 ]
+then
+    qual_array=(none)
+fi
+
 #build_type="${2}"
 #build_os="${3}"
 
@@ -77,43 +94,48 @@ case ${build_type} in
     build_array=(debug prof)
 esac
 
-case ${build_os} in
-  SLF5)  
-    os_array=(${build_os}) ;;
-  SLF6)  
-    os_array=(${build_os}) ;;
-  SLF7)  
-    os_array=(${build_os}) ;;
-  OS_X)
-    os_array=(OSX-10.9 OSX-10.10) ;;
-  slf5)  
-    os_array=(SLF5) ;;
-  slf6)  
-    os_array=(SLF6) ;;
-  slf7)  
-    os_array=(SLF7) ;;
-  d13)
-    os_array=(OSX-10.9) ;;
-  d14)
-    os_array=(OSX-10.10) ;;
-  d15)
-    os_array=(OSX-10.11) ;;
-  mac-10.9)
-    os_array=(OSX-10.9) ;;
-  mac-10.10)
-    os_array=(OSX-10.10) ;;
-  mac-10.11)
-    os_array=(OSX-10.11) ;;
-  OSX-10.9)
-    os_array=(${build_os}) ;;
-  OSX-10.10)
-    os_array=(${build_os}) ;;
-  OSX-10.11)
-    os_array=(${build_os}) ;;
-  *)
-    echo "will copy artifacts for SLF and OSX"
-    os_array=(SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10)
-esac
+if [[ ${use_node} == false ]]
+then
+  case ${build_os} in
+    SLF5)  
+      os_array=(${build_os}) ;;
+    SLF6)  
+      os_array=(${build_os}) ;;
+    SLF7)  
+      os_array=(${build_os}) ;;
+    OS_X)
+      os_array=(OSX-10.9 OSX-10.10) ;;
+    slf5)  
+      os_array=(SLF5) ;;
+    slf6)  
+      os_array=(SLF6) ;;
+    slf7)  
+      os_array=(SLF7) ;;
+    d13)
+      os_array=(OSX-10.9) ;;
+    d14)
+      os_array=(OSX-10.10) ;;
+    d15)
+      os_array=(OSX-10.11) ;;
+    mac-10.9)
+      os_array=(OSX-10.9) ;;
+    mac-10.10)
+      os_array=(OSX-10.10) ;;
+    mac-10.11)
+      os_array=(OSX-10.11) ;;
+    OSX-10.9)
+      os_array=(${build_os}) ;;
+    OSX-10.10)
+      os_array=(${build_os}) ;;
+    OSX-10.11)
+      os_array=(${build_os}) ;;
+    *)
+      echo "will copy artifacts for SLF and OSX"
+      os_array=(SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10)
+  esac
+else
+  os_array=(${build_os})
+fi
 
 echo "copy ${project} ${build_type} ${build_os}"
 echo "   ${build_array[@]}"
@@ -131,21 +153,30 @@ do
     else
       btype="BUILDTYPE=${build_array[$j]},"
     fi
-
-    url="https://buildmaster.fnal.gov/job/${project}/${btype}label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
-
-    artifacts=(`curl -F "web=/dev/null;type=text/html" ${url} \
-      | sed -e 's/<\/a>/<\/a>\n/g' \
-      | sed -e 's/<a href/\n <a href/g' \
-      | grep view | grep -v \/view \
-      | sed -e 's/<a href=\"//' \
-      | sed -e 's/\">view<\/a>//' \
-      | sed -e 's/\/\*view\*\///'`)
-
-    for (( k=0; k<${#artifacts[@]}; k++ ));
+    for (( l=0; l<${#qual_array[@]}; l++ ));
     do
-      echo "copy ${url}/${artifacts[$k]}"
-      curl -O ${url}/${artifacts[$k]}
+        if [ "${qual_array[$l]}" = "none" ]
+        then
+            qtype=""
+        else
+            qtype="QUAL=${qual_array[$l]},"
+        fi
+
+	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+        echo ${url}
+	artifacts=(`curl -F "web=/dev/null;type=text/html" ${url} \
+	  | sed -e 's/<\/a>/<\/a>\n/g' \
+	  | sed -e 's/<a href/\n <a href/g' \
+	  | grep view | grep -v \/view \
+	  | sed -e 's/<a href=\"//' \
+	  | sed -e 's/\">view<\/a>//' \
+	  | sed -e 's/\/\*view\*\///'`)
+
+	for (( k=0; k<${#artifacts[@]}; k++ ));
+	do
+	  echo "copy ${url}/${artifacts[$k]}"
+	  curl -O ${url}/${artifacts[$k]}
+	done
     done
 
   done
