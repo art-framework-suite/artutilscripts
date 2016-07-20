@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.06.07"
+  echo "$(basename ${0}) 1.07.00"
 }
 
 ########################################################################
@@ -1270,15 +1270,27 @@ bundle_version=`echo ${bundlename} | cut -f2 -d"-"`
 bundle_dot_version=`echo ${bundle_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 bundle=`echo ${bundlename} | cut -f1 -d"-"`-buildcfg-${bundle_dot_version}
 
-if (( ${darwin:-0} )) && \
-   { [[ -x /usr/local/bin/homebrew ]] || \
-     [[ -x /usr/local/bin/brew ]]  || \
-     [[ -x /usr/local/bin/port ]]; }; then
-  cat 1>&2 <<EOF
-ERROR: homebrew or macports installation detected in /usr/local. Build would
+if (( ${darwin:-0} )); then
+  if [[ -x /usr/local/bin/homebrew ]] || [[ -x /usr/local/bin/brew ]]; then
+    echo "found homebrew"
+    if [  -d /usr/local/opt/openssl ]; then
+      echo "using homebrew for openssl"
+      echo "IMPORTANT: If other products are installed, build would not be portable!"
+    else
+      cat 1>&2 <<EOF
+ERROR: homebrew installation detected in /usr/local. Build would
        not be portable! Move /usr/local before restarting.
 EOF
-  exit 1
+      exit 1
+    fi
+  fi
+  if [[ -x /usr/local/bin/port ]]; then
+    cat 1>&2 <<EOF
+ERROR: macports installation detected in /usr/local. Build would
+       not be portable! Move /usr/local before restarting.
+EOF
+    exit 1
+  fi
 fi
 
 [[ -n "$bundle" ]] && \
