@@ -36,7 +36,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.06.00"
+  echo "$(basename ${0}) 1.06.01"
 }
 
 function pull_product()
@@ -182,6 +182,7 @@ function check_install()
    tarparts=($(echo $shortname | tr "-" "\n"))
    ##echo "${mytar} has ${#tarparts[@]} parts"
    myarch=$(echo ${tarparts[2]} | tr "\"" " ")
+   if [ "${myarch}" = "sl7" ]; then myarch=slf7; fi
    ##echo ${myarch}
    if [ "${myarch}" = "noarch" ]
    then
