@@ -245,11 +245,11 @@ case ${qual_set} in
   s36-e10) 
      basequal=e10
      squal=s36
-     bartver=v2_00_03
+     bartver=v2_01_02
      basever=v4_9_3a
-     canver=v1_03_03
+     canver=v1_04_02
      ifver=v1_8_11
-     oldver=v2_00_02
+     oldver=v2_00_03
   ;;
   *)
     usage
