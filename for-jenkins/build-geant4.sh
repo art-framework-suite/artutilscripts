@@ -70,6 +70,11 @@ case ${qual_set} in
     basever=v4_9_3
     oldver=${version}
     ;;
+  e10) 
+    basequal=e10
+    basever=v4_9_3a
+    oldver=${version}
+    ;;
   *)
     usage
     exit 1
