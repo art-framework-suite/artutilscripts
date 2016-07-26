@@ -186,6 +186,10 @@ else
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+  ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 fi
 
 echo
