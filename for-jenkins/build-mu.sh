@@ -363,6 +363,10 @@ echo
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 
 echo
 echo "move files"
