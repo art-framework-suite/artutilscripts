@@ -363,10 +363,13 @@ echo
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+if [ "${flvr}" != "d13" ]
+then
 ./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
+fi
 
 echo
 echo "move files"
