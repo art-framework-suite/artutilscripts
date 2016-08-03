@@ -186,6 +186,7 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} gallery_product_stack-${oldver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery-${oldver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} canvas_product_stack-${canver} ${qual_set} ${build_type} 
+./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery_product_stack-${version} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} gallery-${version} ${qual_set} ${build_type} 
 echo
