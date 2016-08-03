@@ -107,7 +107,6 @@ case ${version} in
    canver=v1_04_04
    ;;
   *)
-  *)
    oldver=v2_00_02
    canver=v1_04_01
 esac
