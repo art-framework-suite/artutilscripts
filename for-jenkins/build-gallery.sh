@@ -103,6 +103,10 @@ case ${version} in
    oldver=v1_03_03
    canver=v1_04_04
    ;;
+  v1_03_05) 
+   oldver=v1_03_04
+   canver=v1_04_05
+   ;;
   *)
    oldver=v1_02_02
    canver=v1_04_02
