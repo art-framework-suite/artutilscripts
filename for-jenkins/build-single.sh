@@ -15,6 +15,8 @@ function find_scriptdir() {
 working_dir=${WORKSPACE}
 product=${PROD}
 version=${PVER}
+qual_set="${QUAL}"
+build_type=${BUILDTYPE}
 
 if [ -z ${working_dir} ]
 then
@@ -25,6 +27,37 @@ if [ -z ${version} ]
 then
   echo "ERROR: the release version is undefined"
   exit 1
+fi
+
+case ${qual_set} in
+  e7) basever=v4_9_2a ;;
+  e9) basever=v4_9_3 ;;
+  e10) basever=v4_9_3a ;;
+  *)
+    echo "ERROR: unrecognized qualifier ${qual_set}"
+    exit 1
+esac
+
+case ${build_type} in
+  debug) qflag="-d" ;;
+  prof) qflag="-p" ;;
+  *)
+    echo "ERROR: unrecognized build type ${build_type}"
+    exit 1
+esac
+
+# check XCode
+basequal=${qual_set}
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+  exit 0
+  fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -44,15 +77,22 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # check XCode version
-  xcodebuild -version
-  xcode-select -v
+  # set locale
+  echo
+  locale
+  echo
+  export LANG=C
+  export LC_ALL=$LANG
+  locale
+  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
 echo "build flavor is ${flvr}"
 echo ""
+
+qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 scriptdir=$(find_scriptdir)
 
@@ -73,9 +113,9 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # pull the base
-./pullProducts ${blddir} ${flvr} build_base-v4_9_3 e9 prof || \
+./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-v4_9_3 failed
+ERROR: pull of build_base-${basever} failed
 EOF
         exit 1
       }
@@ -103,7 +143,7 @@ source ${blddir}/setup || exit 1
 
 set -x
 cd ${product}/${version} || exit 1
-./build_${product}.sh ${blddir} e9 prof tar >& log.e9.prof || exit 1
+./build_${product}.sh ${blddir} ${qual_set} ${build_type} tar >& log.${qual_set}.${build_type} || exit 1
 
 echo
 echo "move files"
