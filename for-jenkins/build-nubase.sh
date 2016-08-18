@@ -74,9 +74,9 @@ case ${qual_set} in
   ;;
   e10) 
      basequal=e10
-     artver=v2_00_02
+     artver=v2_03_00
      basever=v4_9_3a
-     canver=v1_03_02
+     canver=v1_04_06
   ;;
   *)
     usage
@@ -165,10 +165,10 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
+# art v1 builds have artbase, art v2 builds have canvas_base
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 echo
 echo "begin build"
