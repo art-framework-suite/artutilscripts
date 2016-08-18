@@ -77,6 +77,7 @@ case ${qual_set} in
      artver=v2_03_00
      basever=v4_9_3a
      canver=v1_04_06
+     oldver=v2_03_00
   ;;
   *)
     usage
@@ -169,6 +170,7 @@ cd ${blddir} || exit 1
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} artbase-${artver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${basequal} ${build_type} 
+./pullProducts ${blddir} ${flvr} nubase-${oldver} ${basequal} ${build_type} 
 ./pullProducts ${blddir} ${flvr} nubase-${version} ${basequal} ${build_type} 
 echo
 echo "begin build"
