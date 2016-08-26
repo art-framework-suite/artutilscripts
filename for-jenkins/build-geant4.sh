@@ -177,22 +177,29 @@ echo "begin build"
 echo
 if [ "${qual_set}" = "e7-c2205" ]
 then
-  ./buildFW -t -b ${basequal} -l c2205 ${blddir} ${build_type} geant4-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
+   ./buildFW -t -b ${basequal} -l c2205 ${blddir} ${build_type} geant4-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    exit 1 
+  }
 else
-  ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
+   ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    exit 1 
+  }
   if [ "${flvr}" != "d13" ]
   then
-    ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
-   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-     exit 1 
-   }
- fi
+     ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
+    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+      exit 1 
+    }
+  fi
+  if [ "${OS}" != "Darwin" ]
+  then
+     ./buildFW -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
+    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+      exit 1 
+    }
+  fi
 fi
 
 echo
