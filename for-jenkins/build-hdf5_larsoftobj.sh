@@ -67,6 +67,10 @@ case ${version} in
     gver=v1_01_00
     lsover=v1_02_00
     ;;
+  v2_01_00)
+    gver=v1_03_06
+    lsover=v1_05_03
+    ;;
   *)
     echo "Version ${version} not recognized!" 1>&2
     exit 1
