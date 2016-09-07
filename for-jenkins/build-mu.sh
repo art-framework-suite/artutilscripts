@@ -419,6 +419,10 @@ echo
  }
 if [ "${flvr}" != "d13" ]
 then
+./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 ./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
