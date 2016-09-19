@@ -301,7 +301,7 @@ case ${qual_set} in
      squal=s42
      artver=v2_04_00
      basever=v4_9_3a
-     canver=v1_04_06
+     canver=v1_05_00
      ifver=v1_8_11
      oldver=v2_03_00
   ;;
