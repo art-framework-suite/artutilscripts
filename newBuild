@@ -210,9 +210,11 @@ EOF
 ##      "${tarUPS}" "${product_topdir}" >> "${logdir}/build_ups-${ups_version}.log" 2>&1 || \
 ##       { echo "ERROR: Unable to make tarball from UPS with ${tarUPS}" 1>&2; exit 1; }
 ##    fi
-    pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
     maybe_report_time ${start} UPS ${ups_version}
   fi
+  # setup ups and add to manifest
+  setup_ups
+  pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
 }
 
 ########################################################################
@@ -379,7 +381,8 @@ function add_to_manifest() {
 function build_noarch() {
   local pname=${1}
   local pver=${2}
-  prep_build -f NULL ${pname} ${pver}
+  local pqual=${3}
+  prep_build -f NULL ${pname} ${pver} ${pqual}
   add_to_manifest
 }
 
