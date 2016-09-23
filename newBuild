@@ -650,14 +650,19 @@ EOF
   fi
 fi
 
-[[ -n "$bundle" ]] && \
-  [[ -f "${scriptdir}/${bundle}" ]] || \
-  { 
+if [[ -n "$bundle" ]]; then
+  if [[ -f "${scriptdir}/${bundle}" ]] ; then
+     full_bundle_name="${scriptdir}/${bundle}"
+  elif [[ -f "${product_topdir}/${bundle}" ]] ; then
+     full_bundle_name="${product_topdir}/${bundle}"
+  else
     echo "ERROR: Could not find specified bundle \"${scriptdir}/${bundle}\"." 1>&2
+    echo "ERROR: or \"${product_topdir}/${bundle}\"." 1>&2
     echo "Have these cfg files":
     ls *cfg*
     exit 1
-  }
+  fi
+fi 
 
 print_version
 prep_bundle ${bundle}
@@ -666,7 +671,7 @@ set_ncores
 echo "INFO: build will use ${CETPKG_J} cores"
 echo "INFO: Assembling bundle \"$bundle\"."
 
-source ${scriptdir}/${bundle} ${bqual} || exit $?
+source ${full_bundle_name} ${bqual} || exit $?
 
 echo "INFO: Bundle \"$bundle\" complete."
 
