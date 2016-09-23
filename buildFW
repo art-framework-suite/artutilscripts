@@ -609,13 +609,17 @@ function bootstrap_cet() {
 # Actually ensure the presence of a particular support package (wrapped
 # to ensure good pass-fail semantics).
 function build_with_cmake_detail() {
-  while getopts :f: OPT; do
+  while getopts :f:v: OPT; do
     case $OPT in
       f)
        local farg=(-f "$OPTARG")
         ;;
+      v)
+       local cmake_ver="${OPTARG}"
+       ;;
       *)
-        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        echo "Unrecognized option $OPT" 1>&2
+        echo "usage: ${FUNCNAME} [-f ARG] [-v] [--] ARGS..." 1>&2
         exit 2
     esac
   done
@@ -628,8 +632,15 @@ function build_with_cmake_detail() {
   prep_build "${farg[@]}" ${cetprod} ${cetver} || return 0
   local sourcedir="${product_topdir}/${pname}/${pver}/src"
   local builddir="${product_topdir}/${pname}/${pver}/build/"
-  # temporary kludge until cosmosis_ups has some script to use
-  cmake_ver=v3_2_1
+  if [[ -z "${cmake_ver}" ]]; then
+    cmake_ver=v3_2_1
+    cat 1>&2 <<EOF
+WARNING: CMake version not specified to build_with_cmake:
+         default (${cmake_ver}) may not work.
+         Specify with build_with_cmake -v @CMAKE_VERSION@ in your
+         buildcfg file.
+EOF
+  fi
   if ups exist cmake ${cmake_ver} >/dev/null 2>&1; then
     setup cmake ${cmake_ver}
   else
@@ -655,13 +666,16 @@ function build_with_cmake_detail() {
 # build a package with cmake directly
 # e.g., cosmosis_ups
 function build_with_cmake() {
-  while getopts :f: OPT; do
+  while getopts :f:v: OPT; do
     case $OPT in
       f)
        local farg=(-f "$OPTARG")
-        ;;
+       ;;
+      v)
+       local varg=(-v "$OPTARG")
+       ;;
       *)
-        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        echo "usage: ${FUNCNAME} [-f ARG] [-v ARG] [--] ARGS..."
         exit 2
     esac
   done
@@ -671,7 +685,7 @@ function build_with_cmake() {
   local cetver=${2}
   in_manifest ${cetprod} ${cetver} && return
   local start=$(date +%s)
-  build_with_cmake_detail "${farg[@]}" "${@}"; passfail
+  build_with_cmake_detail "${farg[@]}" "${varg[@]}" "${@}"; passfail
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
