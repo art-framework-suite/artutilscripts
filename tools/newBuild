@@ -40,7 +40,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.08.00"
+  echo "$(basename ${0}) 1.08.01"
   echo
 }
 
@@ -212,9 +212,9 @@ EOF
 ##    fi
     maybe_report_time ${start} UPS ${ups_version}
   fi
-  # setup ups and add to manifest
+  # setup ups 
   setup_ups
-  pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
+  #pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
 }
 
 ########################################################################
@@ -516,8 +516,15 @@ function add_to_manifest() {
 }
 
 ########################################################################
-
-
+# check_ups
+# double check ups version
+function check_ups() {
+  local upsver=${1}
+  if [[ ${upsver} != ${ups_version} ]]; then
+    echo "ERROR: requested ups ${upsver} but have ${ups_version}"
+    exit 1
+  fi
+}
 
 ########################################################################
 # prep_bundle
@@ -528,7 +535,7 @@ function prep_bundle() {
   manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
-  #pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
+  pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
 }
 
 ########################################################################
@@ -665,6 +672,8 @@ if [[ -n "$bundle" ]]; then
 fi 
 
 print_version
+ups_version=`grep check_ups nubase-cfg-2.05.00  | cut -f2 -d" "`
+bootstrap_ups ${ups_version}
 prep_bundle ${bundle}
 set_ncores
 
