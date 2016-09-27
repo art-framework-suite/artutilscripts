@@ -4,7 +4,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <options> <product_topdir> <OS> <prod-spec> <qual_set> <build-spec>
+       $(basename ${0}) <options> <product_topdir> <OS> <prod-spec> [<qual_set> [<build-spec>]]
 
 Options:
 
@@ -37,44 +37,57 @@ print_version()
   echo "$(basename ${0}) 1.06.01"
 }
 
+function pull_detail() {
+  local dist="${1}"
+  local tar="${2}"
+  local need_pull=1
+  if [[ -f "${working_dir}/${tar}" ]]; then
+    if (( ${force:-0} )); then
+      echo "INFO: Tarball ${working_dir}/${tar} exists and will be pulled again."
+    else
+      echo "INFO: Tarball ${working_dir}/${tar} exists: use -f to pull again."
+      unset need_pull
+    fi
+  fi
+  (( ${need_pull:-0} == 0 )) || \
+    curl --fail --silent --location --insecure -O "${dist}" || \
+    return 1
+  if [ ! -f "${tar}" ]; then
+    echo "ERROR: could not find ${working_dir}/${tar}"
+    exit 1
+  fi
+  tar -C "${product_topdir}" -xf "${working_dir}/${tar}" || exit 1
+  if [ ${remove_tarballs} = "true" ]; then
+    # remove tarball 
+    rm -f ${working_dir}/${mytar}
+  fi
+}
+
 function pull_product()
 {
-   myprod=${1}
-   myver=${2}
-   mytar=${3}
+   local myprod=${1}
+   local myver=${2}
+   local mytar=${3}
    if [ -z ${mytar} ]; then
       echo "tarball unspecified for ${myprod}"
       exit 1
    fi
-   if [ -e ${working_dir}/${mytar} ]; then
-     if (( ${force:-0} )); then
-       echo "INFO: Tarball ${working_dir}/${mytar} exists and will be pulled again."
-     else
-       echo "INFO: Tarball ${working_dir}/${mytar} exists: use -f to pull again."
-       return 0
-     fi
+   local alttar=${mytar/slf7/sl7}
+   [[ "${alttar}" = "${mytar}" ]] && alttar=${mytar/sl7/slf7}
+   if [[ -f "${working_dir}/${alttar}" ]]; then
+     local ttar="${alttar}"
+     alttar="${mytar}"
+     mytar="${ttar}"
    fi
-   mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
    echo "pull ${mytar}"
    cd ${working_dir}
-   curl --fail --silent --location --insecure -O ${mydist}  || \
-   curl --fail --silent --location --insecure -O ${mydist/slf7/sl7}  || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${mydist} failed
+   pull_detail "http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}" "${mytar}" || \
+   pull_detail "http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${alttar}" "${alttar}" || \
+    { cat 1>&2 <<EOF
+ERROR: pull of ${mytar} failed
 EOF
-        exit 1
+       exit 1
       }
-   if [ ! -e ${working_dir}/${mytar} ]; then
-     echo "ERROR: could not find ${working_dir}/${mytar}"
-     exit 1
-   fi
-   cd ${product_topdir}
-   tar xf ${working_dir}/${mytar} || exit 1
-   if [ ${remove_tarballs} = "true" ]; then
-     # remove tarball 
-     rm -f ${working_dir}/${mytar}
-   fi
-   cd ${working_dir}
    return 0
 }
 
