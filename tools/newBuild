@@ -40,7 +40,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.08.02"
+  echo "$(basename ${0}) 1.08.03"
   echo
 }
 
@@ -138,6 +138,35 @@ function find_ups_setup_script() {
      ups_setup_script=${product_topdir}/setups
   fi
   echo ${ups_setup_script}
+}
+
+########################################################################
+# version_greater
+#
+# Compare two UPS version strings and return success if the first is
+# greater.
+function version_greater() {
+  perl -e 'use strict;
+$ARGV[0] =~ s&^\s*"([^"]+)"\s*$&${1}&;
+$ARGV[1] =~ s&^\s*"([^"]+)"\s*$&${1}&;
+my @v1 = ( $ARGV[0] =~ m&^v(\d+)(?:_(\d+)(?:_(\d+))?)?(.*)& );
+my @v2 = ( $ARGV[1] =~ m&^v(\d+)(?:_(\d+)(?:_(\d+))?)?(.*)& );
+my $result;
+if (defined $v1[0] and defined $v2[0] and $v1[0] == $v2[0]) {
+  if (defined $v1[1] and defined $v2[1] and $v1[1] == $v2[1]) {
+    if (defined $v1[2] and defined $v2[2] and $v1[2] == $v2[2]) {
+      $result = ($v1[3] and (!$v2[3] or $v1[3] gt $v2[3]))?1:0;
+    } else {
+      $result = (defined $v1[2] and (!defined $v2[2] or $v1[2] > $v2[2]))?1:0;
+    }
+  } else {
+    $result = (defined $v1[1] and (!defined $v2[1] or $v1[1] > $v2[1]))?1:0;
+  }
+} else {
+  $result = (defined $v1[0] and (!defined $v2[0] or $v1[0] > $v2[0]))?1:0
+}
+exit(($result == 1)? 0 : 1);
+' "$@"
 }
 
 ########################################################################
@@ -266,6 +295,170 @@ else
   flvr=$(ups flavor)
 fi
 thisplat=$(ups platform)
+}
+
+########################################################################
+# ensure_support_package_detail
+#
+# Actually ensure the presence of a particular support package (wrapped
+# to ensure good pass-fail semantics).
+function ensure_support_package_detail() {
+  while getopts :f: OPT; do
+    case $OPT in
+      f)
+       local farg=(-f "$OPTARG")
+        ;;
+      *)
+        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  local cetprod=${1}
+  local cetver=${2}
+  local compext
+  if [[ "${cetprod}" == "cetpkgsupport" ]] &&
+   ! version_greater ${cetver} v1_04_02; then
+    # History.
+    compext=.gz
+  else
+    compext=.bz2
+  fi
+  bootstrap_cet ${cetprod} ${cetver} || return $?
+  prep_build "${farg[@]}" ${cetprod} ${cetver} || return 0
+  local sourcedir="${product_topdir}/${pname}/${pver}/src"
+  local builddir="${product_topdir}/${pname}/${pver}/build/"
+  mkdir -p "${builddir}" || \
+   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; return 1; }
+  echo "INFO: Installing ${cetprod} ${cetver}."
+  ( cd ${builddir} && \
+    . ${sourcedir}/ups/setup_for_development || exit $?
+    cmake -DCMAKE_INSTALL_PREFIX="${product_topdir}" "${sourcedir}" || exit $?
+    make install || exit $?
+    if [[ -n "${maketar}" ]]; then
+      make package && \
+       mv "${pname}-"*.tar${compext} "${product_topdir}"
+    fi
+  ) > "${logfile}" 2>&1
+}
+
+########################################################################
+# ensure_support_package
+#
+# Ensure the presence of a particular support package.
+function ensure_support_package() {
+  while getopts :f: OPT; do
+    case $OPT in
+      f)
+       local farg=(-f "$OPTARG")
+        ;;
+      *)
+        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  local cetprod=${1}
+  local cetver=${2}
+  in_manifest ${cetprod} ${cetver} && return
+  local start=$(date +%s)
+  local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  local cettar=${cetprod}-${cdotver}-noarch.tar.bz2
+  pull_product ${cetprod} ${cetver} ${cettar}
+  if ups exist ${cetprod} ${cetver} "${@}" >/dev/null 2>&1; then
+    if (( ${force:-0} )); then
+      echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
+    else
+      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      return 1
+    fi
+  fi
+  ensure_support_package_detail "${farg[@]}" "${@}"; passfail
+  maybe_report_time ${start} ${cetprod} ${cetver}
+}
+
+########################################################################
+# ensure_cetpkgsupport
+#
+# Make sure we have the latest cetpkgsupport
+function ensure_cetpkgsupport() {
+  local cetpkgver=${1}
+  if [ -z ${1} ]; then cetpkgver=v1_07_01; fi
+  local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
+  ensure_support_package -f NULL cetpkgsupport ${cetpkgver}
+  if version_greater "${current_cetpkgsupport}" ${cetpkgver}; then
+    # Current cetpkgsupport is later than the one we want to declare current.
+    echo "WARNING: not declaring old cetpkgsupport ${cetpkgver} current.x"
+    echo "         Execute ups declare -c cetpkgsupport ${cetpkgver} manually."
+    return
+  elif ! version_greater ${cetpkgver} "${current_cetpkgsupport}"; then
+    # Current cetpkgsupport *is* the one we want to declare current: NOP.
+    :
+  else
+    # Should declare this version current.
+    printf "INFO: Declaring cetpkgsupport ${cetpkgver} current."
+    ups declare -c cetpkgsupport ${cetpkgver} 2>&1
+  fi
+}
+
+########################################################################
+# ensure_cetbuildtools
+#
+# Make sure we have the specified version(s) of cetbuildtools available.
+function ensure_cetbuildtools() {
+  local version
+  while [[ -n "${1}" ]]; do
+    ensure_support_package -f NULL cetbuildtools "${1}"
+    shift
+  done
+  # set CETPKG_J for use by buildtool
+  set_ncores
+}
+
+########################################################################
+# in_manifest
+#
+# Check whether the given product is in the manifest.
+function in_manifest() {
+  local prod=${1}
+  local ver=${2}
+  local quals=${3}
+  perl -wane '$F[0] eq "'"${prod}"'" and
+                $F[1] eq "'"${ver}"'" and
+                  ( ! "'"${quals}"'" or $F[6] eq "'"${quals##*[ 	]}"'" ) and
+                   do { $result = 1; last; }; END { exit($result?0:1); }' "${manifest}"
+}
+
+########################################################################
+# bootstrap_cet
+#
+# Get the source for a cet package and unwind it.
+function bootstrap_cet() {
+  local cetprod=$1
+  [[ cetprod == art ]] && set -x
+  local cetver=$2
+  local project=${3:-${cetprod}}
+  (( $(ls -1A "${product_topdir}/${cetprod}/${cetver}/src" 2>/dev/null | wc -l) == 0 )) || return 0;
+  echo "INFO: Bootstrapping ${cetprod} ${cetver} from project ${project}."
+  mkdir -p "${product_topdir}/${cetprod}/${cetver}" || \
+   { echo "ERROR: Could not create product directory for ${cetprod} ${cetver}" 1>&2; exit 1; }
+  cd "${product_topdir}/${cetprod}/${cetver}" || \
+   { echo "ERROR: Could not change to product directory for ${cetprod} ${cetver}" 1>&2; exit 1; }
+  mkdir -p src tar || \
+   { echo "ERROR: Could create necessary directories in ${cetprod}/${cetver}" 1>&2; exit 1; }
+  cd tar
+  curl --fail --silent --location --insecure \
+   "http://cdcvs.fnal.gov/cgi-bin/git_archive.cgi/cvs/projects/${project}.${cetver}.tbz2" \
+   > "${cetprod}.${cetver}.tbz2" || \
+   { echo "ERROR: Unable to obtain source from Redmine for ${cetprod} ${cetver}" 1>&2; exit 1; }
+  cd ../src
+  tar xf "../tar/${cetprod}.${cetver}.tbz2" || \
+   { echo "ERROR: Unable to unpack source archive ${product_topdir}/${cetprod}/${cetver}/tar/${cetprod}.${cetver}.tbz2" 1>&2
+     ( cd .. && rm -rf src )
+     exit 1;
+   }
 }
 
 ########################################################################
