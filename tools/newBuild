@@ -40,7 +40,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.08.04"
+  echo "$(basename ${0}) 1.08.05"
   echo
 }
 
@@ -537,6 +537,7 @@ function build_cet() {
       echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      pname=${cetprod}; pver=${cetver}; pquals=${pquals}; add_to_manifest
       return 1
     fi
   fi
