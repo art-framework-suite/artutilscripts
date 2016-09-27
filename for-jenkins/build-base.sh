@@ -109,9 +109,11 @@ echo
 echo "begin build"
 echo
 # No need to rebuild GCC if we already have it.
-${pullPackage} ${blddir} ${flvr} gcc-${version}
-# Build.
+${pullPackage} ${blddir} ${flvr} gcc-${version} e12
 for build_type in prof debug; do
+  # Attempt to pull first.
+  ${pullProducts} ${blddir} ${flvr} build_base-${version} ${build_type}
+  # Now build.
   ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
     { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
 done
