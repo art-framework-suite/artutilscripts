@@ -62,6 +62,9 @@ scriptdir=$(find_scriptdir)
 
 set -x
 
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 
@@ -89,10 +92,8 @@ esac
 
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${version} || \
+${pullProducts} ${blddir} source build_base-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of build_base-${version} failed
 EOF
@@ -107,14 +108,13 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${bqual} ${blddir} prof build_base-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
-./buildFW -t -b ${bqual} ${blddir} debug build_base-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
+# No need to rebuild if we already have it.
+${pullPackage} ${blddir} gcc-${version}
+# Build.
+for build_type in prof debug; do
+  ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
+    { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
+fi
 
 echo
 echo "move files"
