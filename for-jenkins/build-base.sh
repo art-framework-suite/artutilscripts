@@ -114,7 +114,7 @@ ${pullPackage} ${blddir} gcc-${version}
 for build_type in prof debug; do
   ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
     { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
-fi
+done
 
 echo
 echo "move files"
