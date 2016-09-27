@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e6, e7, e9
+  qual_set         Supported qualifier sets: e10, e12.
 
   build_type       debug, prof
 
@@ -47,8 +47,8 @@ build_type=${BUILDTYPE}
 d14_ok=true
 
 case ${qual_set} in
-  e9) basever=v4_9_3 ;;
   e10) basever=v4_9_3a ;;
+  e12) basever=v6_2_0 ;;
   *)
     usage
     exit 1
@@ -69,11 +69,7 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    exit 0
-  elif [[ ${basequal} == e10 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+if [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
     exit 0
@@ -81,7 +77,7 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_04_06
+oldver=v1_05_00
 
 echo "building the canvas_base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -119,6 +115,9 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 
@@ -132,10 +131,9 @@ mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
+
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source canvas_product_stack-${version} || \
+"${pullProducts}" ${blddir} source canvas_product_stack-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of canvas_product_stack-${version} failed
 EOF
@@ -145,11 +143,11 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_product_stack-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_product_stack-${version} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${version} ${qual_set} ${build_type} 
+"${pullProducts}" ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
+"${pullProducts}" ${blddir} ${flvr} canvas_product_stack-${oldver} ${qual_set} ${build_type} 
+"${pullProducts}" ${blddir} ${flvr} canvas_base-${oldver} ${qual_set} ${build_type} 
+"${pullProducts}" ${blddir} ${flvr} canvas_product_stack-${version} ${qual_set} ${build_type} 
+"${pullProducts}" ${blddir} ${flvr} canvas_base-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
