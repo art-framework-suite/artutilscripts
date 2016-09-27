@@ -4,7 +4,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <options> <product_topdir> <OS> <prod-spec> <qual_set> <build-spec>
+       $(basename ${0}) <options> <product_topdir> <OS> <prod-spec> [<qual_set> [<build-spec>]]
 
 Options:
 
