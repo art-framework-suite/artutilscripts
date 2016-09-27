@@ -40,7 +40,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.08.01"
+  echo "$(basename ${0}) 1.08.02"
   echo
 }
 
@@ -95,6 +95,36 @@ function find_scriptdir() {
     sdir="${BASH_SOURCE}"
   fi
   ( cd "$(dirname "${sdir}")" && /bin/pwd )
+}
+
+########################################################################
+# build_bundle
+#
+# download and build the specified bundle
+# this function is called from the main bundle
+
+function build_bundle() {
+  local this_bundle=${1}
+  cd ${bundle_dir}
+  # first, get the bundle manifest
+  this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
+  this_bundle_dot_version=`echo ${this_bundle} | cut -f2 -d"-"`
+  if [ "${this_bundle_dot_version}" = "cfg" ]
+  then
+    this_bundle_dot_version=`echo ${this_bundle} | cut -f3 -d"-"`
+  fi
+  this_bundle_version=v`echo ${this_bundle_dot_version} | sed -e 's/\./_/g'`
+  echo "pull and build ${this_bundle}"
+  curl --fail --silent --location --insecure \
+       -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_name}-cfg-${this_bundle_dot_version}  || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ${this_bundle_name}-cfg-${this_bundle_dot_version} failed
+EOF
+        exit 1
+      }
+   chmod +x ${this_bundle_name}-cfg-${this_bundle_dot_version}
+   # now build these products
+   ( source ${bundle_dir}/${this_bundle_name}-cfg-${this_bundle_dot_version} ${bqual} || exit $? )
 }
 
 #########################################################################
@@ -527,6 +557,29 @@ function check_ups() {
 }
 
 ########################################################################
+# set_extra_qualifiers
+function set_extra_qualifiers() {
+  case ${bqual} in
+      "-") 
+          bqual=""
+          gccqual=""
+          gcc_version=""
+          ;;
+      e9)
+          gccqual=gcc493
+          gcc_version=v4_9_3
+          ;;
+      e10)
+          gccqual=gcc493a
+          gcc_version=v4_9_3a
+          ;;
+      *)
+          echo "ERROR: Unsupported base qualifier ${bqual}." 1>&2
+          exit 1
+  esac
+}
+
+########################################################################
 # prep_bundle
 #
 # Make sure we know our bundle version and manifest filename.
@@ -660,8 +713,10 @@ fi
 if [[ -n "$bundle" ]]; then
   if [[ -f "${scriptdir}/${bundle}" ]] ; then
      full_bundle_name="${scriptdir}/${bundle}"
+     bundle_dir="${scriptdir}"
   elif [[ -f "${product_topdir}/${bundle}" ]] ; then
      full_bundle_name="${product_topdir}/${bundle}"
+     bundle_dir="${product_topdir}"
   else
     echo "ERROR: Could not find specified bundle \"${scriptdir}/${bundle}\"." 1>&2
     echo "ERROR: or \"${product_topdir}/${bundle}\"." 1>&2
@@ -669,10 +724,11 @@ if [[ -n "$bundle" ]]; then
     ls *cfg*
     exit 1
   fi
-fi 
+fi
 
 print_version
-ups_version=`grep check_ups nubase-cfg-2.05.00  | cut -f2 -d" "`
+set_extra_qualifiers
+ups_version=`grep check_ups ${full_bundle_name}  | cut -f2 -d" "`
 bootstrap_ups ${ups_version}
 prep_bundle ${bundle}
 set_ncores
