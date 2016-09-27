@@ -46,6 +46,7 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 d14_ok=true
+build_us=true
 
 case ${qual_set} in
   s10-e6) 
@@ -290,7 +291,7 @@ case ${qual_set} in
   s41-e10) 
      basequal=e10
      squal=s41
-     artver=v2_03_00
+     bartver=v2_03_00
      basever=v4_9_3a
      canver=v1_04_06
      ifver=v1_8_11
@@ -299,7 +300,7 @@ case ${qual_set} in
   s42-e10) 
      basequal=e10
      squal=s42
-     artver=v2_04_00
+     bartver=v2_04_00
      basever=v4_9_3a
      canver=v1_05_00
      ifver=v1_8_11
@@ -307,12 +308,13 @@ case ${qual_set} in
   ;;
   e10) 
      basequal=e10
-     squal=s39
-     artver=v2_02_02a
+     squal=s42
+     bartver=v2_04_00a
      basever=v4_9_3a
-     canver=v1_04_05a
+     canver=v1_05_00a
      ifver=v1_8_11
-     oldver=v2_02_02
+     oldver=v2_04_00
+     build_us=false
   ;;
   *)
     usage
@@ -426,16 +428,18 @@ echo
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-if [ "${flvr}" != "d13" ]
-then
-./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
-./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
+if [[ "${build_us}" == "true" ]]; then
+  if [ "${flvr}" != "d13" ]
+  then
+  ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     exit 1 
+   }
+  ./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     exit 1 
+   }
+  fi
 fi
 
 echo
