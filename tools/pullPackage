@@ -69,6 +69,7 @@ EOF
      exit 1
    fi
    cd ${product_topdir}
+   [[ -f "${mytar}" ]] || mytar=${mytar/slf7/sl7}
    tar xf ${working_dir}/${mytar} || exit 1
    if [ ${remove_tarballs} = "true" ]; then
      # remove tarball 
