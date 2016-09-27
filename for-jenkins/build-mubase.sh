@@ -61,6 +61,10 @@ case ${qual_set} in
      basequal=e9
      basever=v4_9_3
   ;;
+  e10) 
+     basequal=e10
+     basever=v4_9_3a
+  ;;
   *)
     usage
     exit 1
@@ -130,30 +134,21 @@ set -x
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${basever} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${basever} failed
-EOF
-        exit 1
-      }
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/mubase/${version}/buildcfg/mubase-cfg-${dotver} || exit 1
+chmod +x mubase-cfg-${dotver}
 ./pullProducts ${blddir} source mubase-${version} || \
       { cat 1>&2 <<EOF
-ERROR: pull of art-${version} failed
+ERROR: pull of mubase-${version} source failed
 EOF
         exit 1
       }
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} artbase-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
