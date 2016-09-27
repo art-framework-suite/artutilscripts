@@ -108,8 +108,8 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-# No need to rebuild if we already have it.
-${pullPackage} ${blddir} gcc-${version}
+# No need to rebuild GCC if we already have it.
+${pullPackage} ${blddir} ${flvr} gcc-${version}
 # Build.
 for build_type in prof debug; do
   ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
