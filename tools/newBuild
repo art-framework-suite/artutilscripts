@@ -40,7 +40,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.08.03"
+  echo "$(basename ${0}) 1.08.04"
   echo
 }
 
@@ -415,6 +415,135 @@ function ensure_cetbuildtools() {
   done
   # set CETPKG_J for use by buildtool
   set_ncores
+}
+
+########################################################################
+# build_cet_detail
+#
+# Actually build a CET package (wrapped to ensure good pass-fail
+# semantics).
+function build_cet_detail() {
+  while getopts :p:n OPT; do
+    case $OPT in
+      n)
+        (( notest=1 ))
+        ;;
+      p)
+        local project="$OPTARG"
+        ;;
+      *)
+        echo "usage: ${0##*/} [-p <project>] [--] product version basequal"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  
+  local cetprod=$1
+  local cetver=$2
+  local basequal=$3
+  bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
+
+  ##ensure_cetpkgsupport || return $?
+  local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
+                            ${product_topdir}/${cetprod}/${cetver}/src/ups/product_deps 2>/dev/null)
+  [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
+  prep_build ${cetprod} ${cetver} ${basequal}:${build_type} || return 0
+
+  local sourcedir="${product_topdir}/${pname}/${pver}/src"
+  local builddir="${product_topdir}/${pname}/${pver}/build-${flvr}${tarquals:+-${tarquals}}"
+  mkdir -p "${builddir}" || \
+   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; exit 1; }
+  local bti
+  local testarg
+  if [[ -n "${maketar}" ]]; then
+    if (( ${notest:-0} == 0 )); then
+      bti=-A
+      testarg=-R
+    else
+      bti=-ip
+      unset testarg
+    fi
+  else
+    bti=-i
+    if (( ${notest:-0} == 0 )); then
+      testarg=-R
+    else
+      unset testarg
+    fi
+  fi
+  ( cd "${builddir}"
+    source "${sourcedir}/ups/setup_for_development" ${basequal} ${btopt} || exit $?
+    buildtool -c -I ${product_topdir} ${bti} ${testarg} || exit $?
+    if [[ -n "${maketar}" ]]; then
+       mv "${pname}-"*.tar.bz2 "${product_topdir}"
+    else
+      :
+    fi
+  ) > ${logfile} 2>&1
+}
+
+########################################################################
+# build_cet
+#
+# Build a package known to use the CET CMake build system.
+function build_cet() {
+  unset curr_flvr
+  while getopts :p:n OPT; do
+    case $OPT in
+      f)
+        curr_flvr="$OPTARG"
+        ;;
+      n)
+        (( notest=1 ))
+        ;;
+      p)
+        local project="$OPTARG"
+        ;;
+      *)
+        echo "INTERNAL ERROR: usage: build_cet called with args $@" 1>&2
+        echo "usage: ${0##*/} [-p <project>] [-n] [-f NULL] [--] product version basequal"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+
+  local cetprod=$1
+  local cetver=$2
+  local quals
+  if [[ -n "${3}" ]]; then
+    #local noplusquals=$(sort_quals ${1//+/})
+    local noplusquals=${3//+/}:${build_type}
+    shift
+    tarquals=$(tar_qualstring "${noplusquals}")
+    quals=" -q +${tarquals//-/:+}"
+    pquals=" -q ${tarquals//-/:}"
+  else
+    quals=""
+    pquals=""
+    tarquals=""
+  fi
+  local start=$(date +%s)
+  local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  if [[ "${curr_flvr}" == "NULL" ]]; then
+    pkgtar=${cetprod}-${cdotver}-noarch${tarquals:+-${tarquals}}.tar.bz2
+  else
+    pkgtar=${cetprod}-${cdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
+  fi
+  pull_product ${cetprod} ${cetver} ${pkgtar}
+  if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
+    if (( ${force:-0} )); then
+      echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
+    else
+      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      return 1
+    fi
+  fi
+  echo "calling build_cet_detail ${notest:+-n} ${project:+-p ${project}} ${cetprod} $@"
+  build_cet_detail ${notest:+-n} ${project:+-p ${project}} ${cetprod} "$@"; passfail
+  unset notest
+  maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
 ########################################################################
