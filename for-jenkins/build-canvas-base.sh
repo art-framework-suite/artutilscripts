@@ -81,7 +81,6 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-oldver=v1_04_06
 
 echo "building the canvas_base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -135,18 +134,6 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${basever} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${basever} failed
-EOF
-        exit 1
-      }
-./pullProducts ${blddir} source canvas_product_stack-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of canvas_product_stack-${version} failed
-EOF
-        exit 1
-      }
 ./pullProducts ${blddir} source canvas_base-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of canvas_base-${version} failed
@@ -156,20 +143,14 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_product_stack-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_product_stack-${version} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
