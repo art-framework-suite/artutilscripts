@@ -133,6 +133,10 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/canvas_product_stack/${version}/buildcfg/canvas_product_stack-cfg-${dotver} || exit 1
+chmod +x canvas_product_stack-cfg-${dotver}
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/canvas_base/${version}/buildcfg/canvas_base-cfg-${dotver} || exit 1
+chmod +x canvas_base-cfg-${dotver}
 # source code tarballs MUST be pulled first
 ./pullProducts ${blddir} source canvas_base-${version} || \
       { cat 1>&2 <<EOF
