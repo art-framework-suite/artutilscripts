@@ -107,7 +107,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.02.00\n";
+  print "copyToSciSoft 1.02.01\n";
   print "\n";
 }
 
@@ -225,6 +225,8 @@ sub copy_tarball {
        if( $debug ) { print "DEBUG: $product $dotver \n"; }
        $dotver =~ s/\./_/g;
        my $version = "v".$dotver;
+       # ifdhc beta is b2_0_xx ...
+       if( index($version, 'vb') == 0 ) { $version = $dotver; }
        if( index($version, 'vv') == 0 ) {
          print "$copyToSciSoft::filename has bad version $version\n";
        } else {
