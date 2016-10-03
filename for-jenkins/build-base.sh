@@ -109,7 +109,7 @@ echo
 echo "begin build"
 echo
 # No need to rebuild GCC if we already have it.
-${pullPackage} ${blddir} ${flvr} gcc-${version} e12
+${pullPackage} ${blddir} ${flvr} gcc-${version} ${bqual}
 for build_type in prof debug; do
   # Attempt to pull first.
   ${pullProducts} ${blddir} ${flvr} build_base-${version} ${build_type}
