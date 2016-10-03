@@ -78,6 +78,7 @@ foreach my $i ( 0 .. $#filelist ) {
     elsif ( $ext eq "html" ) { copy_html(); }
     elsif ( $ext eq "txt" ) { copy_manifest(); }
     elsif ( index($copyToSciSoft::filename, "buildcfg") != -1 ) { copy_buildcfg(); }
+    elsif ( index($copyToSciSoft::filename, "-cfg") != -1 ) { copy_buildcfg(); }
     elsif ( $ext eq "none" ) { copy_script(); }
     else { print "$thisfile: ignoring $copyToSciSoft::filename\n"; }
 }
@@ -107,7 +108,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.02.01\n";
+  print "copyToSciSoft 1.02.02\n";
   print "\n";
 }
 
