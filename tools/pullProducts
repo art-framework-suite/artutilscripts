@@ -36,7 +36,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.06.01"
+  echo "$(basename ${0}) 1.06.02"
 }
 
 function pull_product()
@@ -343,6 +343,7 @@ pull_buildcfg()
   local newbldlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg
   local oldbldlocation=http://scisoft.fnal.gov/scisoft/projects/${bundle}/${bundle_version}
   local mybuildcfg=${bundle}-buildcfg-${bundle_dot_version}
+  local mycfg=${bundle}-cfg-${bundle_dot_version}
   local mybuildscript=""
   case ${bundle} in
     "art" ) mybuildscript=buildFW-${bundle_version} ;;
@@ -363,6 +364,9 @@ EOF
   fi
   if [ -e ${mybuildcfg} ]; then chmod +x ${mybuildcfg}; fi
   if [ -e ${mybuildscript} ]; then chmod +x ${mybuildscript}; fi
+  # also pull new format -cfg- file if it exists
+  curl --fail --silent --location --insecure -O ${newbldlocation}/${mycfg}
+  if [ -e ${mycfg} ]; then chmod +x ${mycfg}; fi
 }
 
 install_source()
