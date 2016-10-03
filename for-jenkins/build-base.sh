@@ -112,7 +112,7 @@ echo
 ${pullPackage} ${blddir} ${flvr} gcc-${version} ${bqual}
 for build_type in prof debug; do
   # Attempt to pull first.
-  ${pullProducts} ${blddir} ${flvr} build_base-${version} ${build_type}
+  ${pullProducts} ${blddir} ${flvr} build_base-${version} ${bqual} ${build_type}
   # Now build.
   ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
     { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
