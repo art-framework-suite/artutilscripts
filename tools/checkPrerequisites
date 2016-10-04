@@ -432,6 +432,7 @@ texinfo
 libncurses5-dev
 libssl-dev
 libcurl4-openssl-dev
+libkrb5-dev
 libexpat1-dev
 libtk8.6 libtcl8.6
 gettext
