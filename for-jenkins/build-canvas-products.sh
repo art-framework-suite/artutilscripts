@@ -142,16 +142,10 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-"${pullProducts}" ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-"${pullProducts}" ${blddir} ${flvr} canvas_product_stack-${oldver} ${qual_set} ${build_type} 
-"${pullProducts}" ${blddir} ${flvr} canvas_base-${oldver} ${qual_set} ${build_type} 
-"${pullProducts}" ${blddir} ${flvr} canvas_product_stack-${version} ${qual_set} ${build_type} 
-"${pullProducts}" ${blddir} ${flvr} canvas_base-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
