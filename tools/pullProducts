@@ -20,7 +20,8 @@ Arguments:
 
   product_topdir   Top directory for relocatable-UPS products area.
   
-  OS               Supported os distributions: slf5, slf6, slf7, d13, d14, u14
+  OS               Supported os distributions: 
+                   slf5, slf6, slf7, d13, d14, d15, u14, u16
  
   bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
@@ -559,6 +560,7 @@ case ${install_os} in
   d14)  manifest_os="Darwin64bit+14";;    
   d15)  manifest_os="Darwin64bit+15";;    
   u14)  manifest_os="Linux64bit+3.13-2.19";;    
+  u16)  manifest_os="Linux64bit+4.4";;    
   source)
      manifest_os=${install_os}
      install_source
