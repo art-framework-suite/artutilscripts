@@ -442,7 +442,8 @@ function list_available_manifests()
                      | sed -e 's/Linux64bit+3.10-2.17/slf7/' \
 		     | sed -e 's/Linux64bit+3.13-2.19/u14/' \
 		     | sed -e 's/Linux64bit+3.16-2.19/u14/' \
-		     | sed -e 's/Linux64bit+3.19-2.19/u14/'`
+		     | sed -e 's/Linux64bit+3.19-2.19/u14/'` \
+		     | sed -e 's/Linux64bit+4.4-2.23/u16/'`
       local platform=`echo ${short_name} | cut -f1 -d "-"`
       local quals=`echo ${short_name} | sed -e s"/${platform}-//" \
                         	| sed -e 's/source//' \
@@ -560,7 +561,7 @@ case ${install_os} in
   d14)  manifest_os="Darwin64bit+14";;    
   d15)  manifest_os="Darwin64bit+15";;    
   u14)  manifest_os="Linux64bit+3.13-2.19";;    
-  u16)  manifest_os="Linux64bit+4.4";;    
+  u16)  manifest_os="Linux64bit+4.4-2.23";;
   source)
      manifest_os=${install_os}
      install_source
