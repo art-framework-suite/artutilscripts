@@ -827,6 +827,12 @@ function do_build() {
   local product=${1}; shift
   local version=${1};
   local autobuild=${product_topdir}/${product}/${version}/autobuild.sh
+  if [[ ! -e "${autobuild}" ]]; then
+     # try to pull the source code
+     local srcdotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+     local srctar=${product}-${srcdotver}-source.tar.bz2
+    pull_product ${product} ${version} ${srctar}
+  fi
   if [[ -r "${autobuild}" ]]; then
     source "${autobuild}" || \
       { cat 1>&2 <<EOF
