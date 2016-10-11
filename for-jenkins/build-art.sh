@@ -116,15 +116,15 @@ case ${version} in
    ;;
   v2_04_00) 
    oldver=v2_03_00
-   canver=v1_04_06
+   canver=v1_05_00
    ;;
   v2_04_01) 
    oldver=v2_04_00
-   canver=v1_04_06
+   canver=v1_05_00
    ;;
   *)
-   oldver=v2_00_02
-   canver=v1_04_01
+   oldver=v2_04_00
+   canver=v1_05_00
 esac
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
