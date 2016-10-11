@@ -118,6 +118,10 @@ case ${version} in
    oldver=v2_03_00
    canver=v1_04_06
    ;;
+  v2_04_01) 
+   oldver=v2_04_00
+   canver=v1_04_06
+   ;;
   *)
    oldver=v2_00_02
    canver=v1_04_01
@@ -206,15 +210,12 @@ mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 # pulling binaries is allowed to fail
+if [ ${canver} = "none" ]; then
 ./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
 ./pullProducts ${blddir} ${flvr} art-${oldver} ${qual_set} ${build_type} 
-if [ ${canver} = "none" ]; then
 ./pullProducts ${blddir} ${flvr} art_product_stack-${version} ${qual_set} ${build_type} 
-else
-./pullProducts ${blddir} ${flvr} canvas_product_stack-${canver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${qual_set} ${build_type}
-fi 
-./pullProducts ${blddir} ${flvr} art-${version} ${qual_set} ${build_type} 
+fi
+
 echo
 echo "begin build"
 echo
@@ -224,12 +225,12 @@ if [ ${canver} = "none" ]; then
    exit 1 
  }
 else
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 fi
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
