@@ -316,6 +316,11 @@ case ${qual_set} in
      oldver=v2_04_00
      build_us=false
   ;;
+  s44-e10) 
+     basequal=e10
+     squal=s44
+     basever=v4_9_3a
+  ;;
   *)
     usage
     exit 1
@@ -407,35 +412,25 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} artbase-${bartver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} art-${bartver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} ifdh-${ifver} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${oldver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mu-${oldver} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mubase-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} mu-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 if [[ "${build_us}" == "true" ]]; then
   if [ "${flvr}" != "d13" ]
   then
-  ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
+  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
    }
-  ./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
+  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
    }
