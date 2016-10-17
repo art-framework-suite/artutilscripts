@@ -37,7 +37,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.07.00"
+  echo "$(basename ${0}) 1.07.01"
 }
 
 function pull_product()
@@ -301,7 +301,7 @@ get_manifest()
      if [ "${install_os}" = "u14" ]
      then
         alternate_manifest=${newlocation}/${alternate_manifest_name}
-        echo "Ubunutu alternate: ${alternate_manifest}"
+        echo "Ubuntu alternate: ${alternate_manifest}"
      fi
   curl --fail --silent --location --insecure -O ${newlocation}/${mname} || \
   curl --fail --silent --location --insecure -O ${alternate_manifest} || \
