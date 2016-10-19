@@ -44,6 +44,7 @@ working_dir=${WORKSPACE}
 version=${ARTVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
+canver=${CANVER}
 
 d14_ok=true
 
@@ -88,43 +89,33 @@ case ${version} in
    ;;
   v2_00_02) 
    oldver=v2_00_00
-   canver=v1_03_02
    ;;
   v2_00_03) 
    oldver=v2_00_02
-   canver=v1_03_03
    ;;
   v2_01_02) 
    oldver=v2_00_02
-   canver=v1_04_01
    ;;
   v2_02_00) 
    oldver=v2_01_02
-   canver=v1_04_03
    ;;
   v2_02_01) 
    oldver=v2_02_00
-   canver=v1_04_04
    ;;
   v2_02_02) 
    oldver=v2_02_01
-   canver=v1_04_05
    ;;
   v2_03_00) 
    oldver=v2_02_02
-   canver=v1_04_06
    ;;
   v2_04_00) 
    oldver=v2_03_00
-   canver=v1_05_00
    ;;
   v2_04_01) 
    oldver=v2_04_00
-   canver=v1_05_00
    ;;
   *)
    oldver=v2_04_00
-   canver=v1_05_00
 esac
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
