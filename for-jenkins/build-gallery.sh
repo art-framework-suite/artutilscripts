@@ -43,12 +43,14 @@ working_dir=${WORKSPACE}
 version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
+canver=${CANVER}
 
 d14_ok=true
 
 case ${qual_set} in
   e9) basever=v4_9_3 ;;
   e10) basever=v4_9_3a ;;
+  e12) basever=v6_2_0 ;;
   *)
     usage
     exit 1
@@ -82,43 +84,6 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-case ${version} in
-  v1_02_02) 
-   oldver=v1_02_02
-   canver=v1_03_02
-   ;;
-  v1_02_03) 
-   oldver=v1_02_02
-   canver=v1_03_03
-   ;;
-  v1_03_02) 
-   oldver=v1_02_02
-   canver=v1_04_02
-   ;;
-  v1_03_03) 
-   oldver=v1_03_02
-   canver=v1_04_03
-   ;;
-  v1_03_04) 
-   oldver=v1_03_03
-   canver=v1_04_04
-   ;;
-  v1_03_05) 
-   oldver=v1_03_04
-   canver=v1_04_05
-   ;;
-  v1_03_06) 
-   oldver=v1_03_05
-   canver=v1_04_06
-   ;;
-  v1_03_07) 
-   oldver=v1_03_06
-   canver=v1_05_00
-   ;;
-  *)
-   oldver=v1_02_02
-   canver=v1_04_02
-esac
 
 echo "building the gallery base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -193,22 +158,14 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} gallery_product_stack-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} gallery-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_product_stack-${canver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${canver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} gallery_product_stack-${version} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} gallery-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} gallery_product_stack-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} gallery_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} gallery-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} gallery-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
