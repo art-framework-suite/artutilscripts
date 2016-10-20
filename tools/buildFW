@@ -1358,6 +1358,12 @@ esac
 
 # ifdh uses p276, p278, p279, p2710
 case ${version_set} in
+    s44)
+        ifdh_version_set=p2711
+        ;;
+    s43)
+        ifdh_version_set=p2711
+        ;;
     s42)
         ifdh_version_set=p2711
         ;;
