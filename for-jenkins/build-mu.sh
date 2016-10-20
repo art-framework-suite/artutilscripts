@@ -316,6 +316,11 @@ case ${qual_set} in
      oldver=v2_04_00
      build_us=false
   ;;
+  s43-e10) 
+     basequal=e10
+     squal=s43
+     basever=v4_9_3a
+  ;;
   s44-e10) 
      basequal=e10
      squal=s44
