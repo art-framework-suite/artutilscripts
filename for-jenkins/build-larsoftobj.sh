@@ -44,8 +44,6 @@ version=${LVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
-d14_ok=true
-
 case ${qual_set} in
   e9) basever=v4_9_3 ;;
   e10) basever=v4_9_3a ;;
@@ -199,17 +197,10 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_product_stack-${cver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} canvas_base-${cver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} gallery-${gver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} larsoftobj-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} larsoftobj-${version} ${qual_set} ${build_type} 
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} larsoftobj-${version} || \
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} larsoftobj-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
