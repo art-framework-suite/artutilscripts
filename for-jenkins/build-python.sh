@@ -70,13 +70,14 @@ done
 for version in v2_7_10 v2_7_11 v2_7_12
 do
   dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  cd ${blddir} || exit 1
+  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${product}-${dotver}-source.tar.bz2 || exit 1
+  tar xf ${product}-${dotver}-source.tar.bz2 || exit 1
   # now build
   echo
   echo "begin build"
   echo
   set -x
-  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${product}-${dotver}-source.tar.bz2 || exit 1
-  tar xf ${product}-${dotver}-source.tar.bz2 || exit 1
   cd ${blddir}/${product}/${version} || exit 1
   ./build_${product}.sh ${blddir} tar >& log.build  || exit 1
   mv ${blddir}/${product}-${dotver}*.tar.bz2 ${copydir}/
