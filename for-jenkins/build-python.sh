@@ -3,23 +3,15 @@
 # build a single product with no dependencies and the native compiler
 
 working_dir=${WORKSPACE}
-product=${PRODUCT}
-version=${VERS}
 
 if [ -z ${working_dir} ]
 then
   echo "ERROR: the working directory is undefined"
   exit 1
 fi
-if [ -z ${version} ]
-then
-  echo "ERROR: the release version is undefined"
-  exit 1
-fi
 
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-
-echo "building ${product} ${version} ${dotver}"
+product=python
+echo "building ${product} v2_7_10 v2_7_11 v2_7_12"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -55,25 +47,38 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # pull ups
-./pullProducts ${blddir} ${flvr} build_base-v4_9_2 e7 prof || \
+./pullProducts ${blddir} ${flvr} build_base-v4_9_3a e10 prof || \
       { cat 1>&2 <<EOF
-ERROR: pull of ${flvr} build_base-v4_9_2 failed
+ERROR: pull of ${flvr} build_base-v4_9_3a failed
 EOF
         exit 1
       }
-# pull ${product} source
-rm -rf ${blddir}/${product}
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${product}-${dotver}-source.tar.bz2 || exit 1
-tar xf ${product}-${dotver}-source.tar.bz2 || exit 1
-# now build
+
+cd ${blddir} || exit 1
 source ${blddir}/setup
-echo
-echo "begin build"
-echo
-set -x
-cd ${blddir}/${product}/${version}
-./build_${product}.sh ${blddir} tar >& log.build  || exit 1
-mv ${blddir}/${product}-${dotver}*.tar.bz2 ${copydir}/
-set +x
+rm -rf ${blddir}/${product}
+
+# pull sqlite
+for sqver in v3_08_10_02 v3_12_02_00 v3_14_02_00
+do
+  ${working_dir}/artutilscripts/tools/pullPackage -f ${blddir} sl7 sqlite-${sqver} 
+done
+
+
+# pull ${product} source
+for version in v2_7_10 v2_7_11 v2_7_12
+do
+  ${working_dir}/artutilscripts/tools/pullPackage -f ${blddir} source  ${product}-${version}
+  dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  # now build
+  echo
+  echo "begin build"
+  echo
+  set -x
+  cd ${blddir}/${product}/${version}
+  ./build_${product}.sh ${blddir} tar >& log.build  || exit 1
+  mv ${blddir}/${product}-${dotver}*.tar.bz2 ${copydir}/
+  set +x
+done
 
 exit 0
