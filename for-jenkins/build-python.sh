@@ -61,15 +61,16 @@ rm -rf ${blddir}/${product}
 # pull sqlite
 for sqver in v3_08_10_02 v3_12_02_00 v3_14_02_00
 do
-  ${working_dir}/artutilscripts/tools/pullPackage -f ${blddir} sl7 sqlite-${sqver} 
+  ${working_dir}/artutilscripts/tools/pullPackage -f ${blddir} sl7 sqlite-${sqver} || exit 1
 done
 
 
 # pull ${product} source
 for version in v2_7_10 v2_7_11 v2_7_12
 do
-  ${working_dir}/artutilscripts/tools/pullPackage -f ${blddir} source  ${product}-${version}
   dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${product}-${dotver}-source.tar.bz2 || exit 1
+  tar xf ${product}-${dotver}-source.tar.bz2 || exit 1
   # now build
   echo
   echo "begin build"
