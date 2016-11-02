@@ -44,16 +44,6 @@ mkdir -p ${blddir} || exit 1
 mkdir -p ${copydir} || exit 1
 
 cd ${blddir} || exit 1
-# pull the source and build of the base
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# pull ups
-./pullProducts ${blddir} ${flvr} build_base-v4_9_2 e7 prof || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${flvr} build_base-v4_9_2 failed
-EOF
-        exit 1
-      }
 # pull cmake source
 rm -rf ${blddir}/cmake
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/cmake/${version}/cmake-${dotver}-source.tar.bz2 || exit 1
