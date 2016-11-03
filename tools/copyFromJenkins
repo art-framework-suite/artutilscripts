@@ -8,6 +8,7 @@ usage()
     echo " options:"
     echo "     -h this help"
     echo "     -b build_num - e.g. 35 (default lastSuccessfulBuild)"
+    echo "     -f filter_regex - filter results by (bash) regex."
     echo "     -t build_type - where build_type is all, debug, prof, or none"
     echo "     -m machine_type - where machine_type is one of the types recognized by Jenkins"
     echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11"
@@ -29,10 +30,13 @@ print_version()
 build_num=lastSuccessfulBuild
 qual_ii=0
 use_node=false
-while getopts :b:t:m:n:q:hV OPT; do
+while getopts :b:f:t:m:n:q:hV OPT; do
   case ${OPT} in
     b)
       build_num=$OPTARG
+      ;;
+    f)
+      filter_regex="$OPTARG"
       ;;
     t)
       build_type=$OPTARG
@@ -172,12 +176,12 @@ for (( i=0; i<${#os_array[@]}; i++ )); do
 	        | sed -e 's/\">view<\/a>//' \
 	        | sed -e 's/\/\*view\*\///'`)
 
-	      for (( k=0; k<${#artifacts[@]}; k++ )); do
-	        echo "copy ${url}/${artifacts[$k]}"
-	        curl -O ${url}/${artifacts[$k]}
+        for artifact in "${artifacts[@]}"; do
+          [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
+	        echo "copy ${url}/${artifact}"
+	        curl -O "${url}/${artifact}"
 	      done
     done
-
   done
 
 done
