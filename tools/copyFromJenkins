@@ -146,42 +146,36 @@ echo "copy ${project} ${build_type} ${build_os}"
 echo "   ${build_array[@]}"
 echo "   ${os_array[@]}"
 
-for (( i=0; i<${#os_array[@]}; i++ ));
-do
+for (( i=0; i<${#os_array[@]}; i++ )); do
   OS=${os_array[$i]}
 
-  for (( j=0; j<${#build_array[@]}; j++ ));
-  do
-    if [ "${build_array[$j]}" = "none" ]
-    then
+  for (( j=0; j<${#build_array[@]}; j++ )); do
+    if [ "${build_array[$j]}" = "none" ]; then
       btype=""
     else
       btype="BUILDTYPE=${build_array[$j]},"
     fi
-    for (( l=0; l<${#qual_array[@]}; l++ ));
-    do
-        if [ "${qual_array[$l]}" = "none" ]
-        then
-            qtype=""
-        else
-            qtype="QUAL=${qual_array[$l]},"
-        fi
+    for (( l=0; l<${#qual_array[@]}; l++ )); do
+      if [ "${qual_array[$l]}" = "none" ]; then
+        qtype=""
+      else
+        qtype="QUAL=${qual_array[$l]},"
+      fi
 
-	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${build_num}/artifact/copyBack/"
-        echo ${url}
-	artifacts=(`curl -F "web=/dev/null;type=text/html" ${url} \
-	  | sed -e 's/<\/a>/<\/a>\n/g' \
-	  | sed -e 's/<a href/\n <a href/g' \
-	  | grep view | grep -v \/view \
-	  | sed -e 's/<a href=\"//' \
-	  | sed -e 's/\">view<\/a>//' \
-	  | sed -e 's/\/\*view\*\///'`)
+	      url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${build_num}/artifact/copyBack/"
+      echo ${url}
+	      artifacts=(`curl -F "web=/dev/null;type=text/html" ${url} \
+	        | sed -e 's/<\/a>/<\/a>\n/g' \
+	        | sed -e 's/<a href/\n <a href/g' \
+	        | grep view | grep -v \/view \
+	        | sed -e 's/<a href=\"//' \
+	        | sed -e 's/\">view<\/a>//' \
+	        | sed -e 's/\/\*view\*\///'`)
 
-	for (( k=0; k<${#artifacts[@]}; k++ ));
-	do
-	  echo "copy ${url}/${artifacts[$k]}"
-	  curl -O ${url}/${artifacts[$k]}
-	done
+	      for (( k=0; k<${#artifacts[@]}; k++ )); do
+	        echo "copy ${url}/${artifacts[$k]}"
+	        curl -O ${url}/${artifacts[$k]}
+	      done
     done
 
   done
