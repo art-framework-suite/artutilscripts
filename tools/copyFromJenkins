@@ -7,6 +7,7 @@ usage()
     echo "$(basename ${0}) [options] <project> "
     echo " options:"
     echo "     -h this help"
+    echo "     -b build_num - e.g. 35 (default lastSuccessfulBuild)"
     echo "     -t build_type - where build_type is all, debug, prof, or none"
     echo "     -m machine_type - where machine_type is one of the types recognized by Jenkins"
     echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11"
@@ -25,10 +26,14 @@ print_version()
   echo "$(basename ${0}) 1.02.01"
 }
 
+build_num=lastSuccessfulBuild
 qual_ii=0
 use_node=false
-while getopts :t:m:n:q:hV OPT; do
+while getopts :b:t:m:n:q:hV OPT; do
   case ${OPT} in
+    b)
+      build_num=$OPTARG
+      ;;
     t)
       build_type=$OPTARG
       ;;
@@ -162,7 +167,7 @@ do
             qtype="QUAL=${qual_array[$l]},"
         fi
 
-	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${build_num}/artifact/copyBack/"
         echo ${url}
 	artifacts=(`curl -F "web=/dev/null;type=text/html" ${url} \
 	  | sed -e 's/<\/a>/<\/a>\n/g' \
