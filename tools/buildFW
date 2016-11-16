@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.07.05"
+  echo "$(basename ${0}) 1.08.00"
 }
 
 ########################################################################
@@ -555,6 +555,8 @@ EOF
           mytar=${product}-${dotversion}-d14-x86_64${qualdir}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+15" ]; then
           mytar=${product}-${dotversion}-d15-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Darwin64bit+16" ]; then
+          mytar=${product}-${dotversion}-d16-x86_64${qualdir}.tar.bz2
       else
           mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
       fi
