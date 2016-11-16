@@ -22,7 +22,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.01"
+  echo "$(basename ${0}) 1.03.00"
 }
 
 qual_ii=0
@@ -117,6 +117,8 @@ then
       os_array=(OSX-10.10) ;;
     d15)
       os_array=(OSX-10.11) ;;
+    d16)
+      os_array=(OSX-10.12) ;;
     mac-10.9)
       os_array=(OSX-10.9) ;;
     mac-10.10)
@@ -131,7 +133,7 @@ then
       os_array=(${build_os}) ;;
     *)
       echo "will copy artifacts for SLF and OSX"
-      os_array=(SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10)
+      os_array=(SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 macbuild06.fnal.gov)
   esac
 else
   os_array=(${build_os})
@@ -163,8 +165,9 @@ do
         fi
 
 	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+        echo
         echo ${url}
-	artifacts=(`curl -F "web=/dev/null;type=text/html" ${url} \
+	artifacts=(`curl -F "web=/dev/null;type=text/html" "${url}" \
 	  | sed -e 's/<\/a>/<\/a>\n/g' \
 	  | sed -e 's/<a href/\n <a href/g' \
 	  | grep view | grep -v \/view \
