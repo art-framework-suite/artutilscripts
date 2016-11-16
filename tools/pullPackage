@@ -34,7 +34,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.06.01"
+  echo "$(basename ${0}) 1.07.00"
 }
 
 function pull_detail() {
@@ -195,6 +195,9 @@ function check_install()
    elif  [ "${myarch}" = "d15" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin64bit+15"
+   elif  [ "${myarch}" = "d16" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Darwin64bit+16"
    fi
    if [ ${#tarparts[@]} -lt 5 ]
    then
