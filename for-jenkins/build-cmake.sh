@@ -4,6 +4,8 @@
 
 working_dir=${WORKSPACE}
 version=${VERS}
+pullPackage=`type pullPackage 2>/dev/null`
+[[ -n "${pullPackage}" ]] || pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 
 if [ -z ${working_dir} ]
 then
@@ -44,16 +46,13 @@ mkdir -p ${blddir} || exit 1
 mkdir -p ${copydir} || exit 1
 
 cd ${blddir} || exit 1
-# pull the source and build of the base
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# pull ups
-./pullProducts ${blddir} ${flvr} build_base-v4_9_2 e7 prof || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${flvr} build_base-v4_9_2 failed
-EOF
-        exit 1
-      }
+
+# Pull and build UPS (best way to get the right binary).
+rm -rf ups upd .upsfiles .updfiles
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/ups/v5_2_0/ups-5.2.0-source.tar.bz2 || exit 1
+tar xf ups-5.2.0-source.tar.bz2 || exit $?
+( cd ups/v5_2_0 && ./build_ups.sh "${blddir}" tar >& "${blddir}/build_ups-v5_2_0.log" ) || exit $?
+
 # pull cmake source
 rm -rf ${blddir}/cmake
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/cmake/${version}/cmake-${dotver}-source.tar.bz2 || exit 1
@@ -65,7 +64,7 @@ echo "begin build"
 echo
 set -x
 cd ${blddir}/cmake/${version}
-./build_cmake.sh ${blddir} tar >& log.build  || exit 1
+./build_cmake.sh ${blddir} tar >& "${blddir}/build_cmake-${version}.log"  || exit 1
 mv ${blddir}/cmake-${dotver}*.tar.bz2 ${copydir}/
 set +x
 

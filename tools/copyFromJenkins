@@ -7,6 +7,8 @@ usage()
     echo "$(basename ${0}) [options] <project> "
     echo " options:"
     echo "     -h this help"
+    echo "     -b build_num - e.g. 35 (default lastSuccessfulBuild)"
+    echo "     -f filter_regex - filter results by (bash) regex."
     echo "     -t build_type - where build_type is all, debug, prof, or none"
     echo "     -m machine_type - where machine_type is one of the types recognized by Jenkins"
     echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11"
@@ -25,10 +27,17 @@ print_version()
   echo "$(basename ${0}) 1.03.00"
 }
 
+build_num=lastSuccessfulBuild
 qual_ii=0
 use_node=false
-while getopts :t:m:n:q:hV OPT; do
+while getopts :b:f:t:m:n:q:hV OPT; do
   case ${OPT} in
+    b)
+      build_num=$OPTARG
+      ;;
+    f)
+      filter_regex="$OPTARG"
+      ;;
     t)
       build_type=$OPTARG
       ;;
@@ -143,14 +152,11 @@ echo "copy ${project} ${build_type} ${build_os}"
 echo "   ${build_array[@]}"
 echo "   ${os_array[@]}"
 
-for (( i=0; i<${#os_array[@]}; i++ ));
-do
+for (( i=0; i<${#os_array[@]}; i++ )); do
   OS=${os_array[$i]}
 
-  for (( j=0; j<${#build_array[@]}; j++ ));
-  do
-    if [ "${build_array[$j]}" = "none" ]
-    then
+  for (( j=0; j<${#build_array[@]}; j++ )); do
+    if [ "${build_array[$j]}" = "none" ]; then
       btype=""
     else
       btype="BUILDTYPE=${build_array[$j]},"
@@ -177,11 +183,11 @@ do
 
 	for (( k=0; k<${#artifacts[@]}; k++ ));
 	do
+          [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
 	  echo "copy ${url}/${artifacts[$k]}"
 	  curl -O ${url}/${artifacts[$k]}
 	done
     done
-
   done
 
 done
