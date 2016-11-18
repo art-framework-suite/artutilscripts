@@ -14,7 +14,9 @@ function find_scriptdir() {
 }
 
 working_dir=${WORKSPACE}
-version=${BVER}
+version=${SVER}
+qual_set=${QUAL}
+
 
 if [ -z ${working_dir} ]
 then
