@@ -66,7 +66,7 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 # get infrastructure so we can build cmake
 # source code tarballs MUST be pulled first
 cd ${blddir} || exit 1
-${pullProducts} ${blddir} source cmake_base-v3_6_2a || \
+${WORKSPACE}/artutilscripts/tools/pullProducts ${blddir} source cmake_base-v3_6_2a || \
       { cat 1>&2 <<EOF
 ERROR: pull of cmake_base-v3_6_2a failed
 EOF
