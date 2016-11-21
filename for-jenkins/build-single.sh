@@ -122,7 +122,7 @@ EOF
       }
 # get cmake
 tarball=cmake-3.7.0-source.tar.bz2
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${tarball} || \
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/cmake/v3_7_0/${tarball} || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${tarball} failed
 EOF
