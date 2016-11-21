@@ -120,6 +120,16 @@ ERROR: pull of build_base-${basever} failed
 EOF
         exit 1
       }
+# get cmake
+tarball=cmake-3.7.0-source.tar.bz2
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${tarball} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ${tarball} failed
+EOF
+        exit 1
+      }
+
+tar xf ${tarball} || exit 1
 
 # testing a new buildFW
 #cp ${scriptdir}/../buildFW ${blddir}/ || exit 1
@@ -143,7 +153,9 @@ set +x
 source ${blddir}/setup || exit 1
 
 set -x
-cd ${product}/${version} || exit 1
+cd ${blddir}/cmake/v3_7_0 || exit 1
+./build_cmake.sh ${blddir} tar >& log.build  || exit 1
+cd ${blddir}/${product}/${version} || exit 1
 ./build_${product}.sh ${blddir} ${qual_set} ${build_type} tar >& log.${qual_set}.${build_type} || exit 1
 
 echo
