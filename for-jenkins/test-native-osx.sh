@@ -5,6 +5,8 @@
 working_dir=${WORKSPACE}
 product=${PROD}
 version=${PVER}
+qual_set="${QUAL}"
+build_type=${BUILDTYPE}
 
 
 if [ -z ${working_dir} ]
@@ -24,9 +26,28 @@ then
   exit 0
 fi
 
+case ${qual_set} in
+  e7) basever=v4_9_2a ;;
+  e9) basever=v4_9_3 ;;
+  e10) basever=v4_9_3a ;;
+  e12) basever=v6_2_0 ;;
+  *)
+    echo "ERROR: unrecognized qualifier ${qual_set}"
+    exit 1
+esac
+
+case ${build_type} in
+  debug) qflag="-d" ;;
+  prof) qflag="-p" ;;
+  *)
+    echo "ERROR: unrecognized build type ${build_type}"
+    exit 1
+esac
+
 
 xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
 xcver=`xcodebuild -version | grep Xcode`
+flvr=d`uname -r | cut -f1 -d"."`
 
 echo 
 echo "building ${product} ${version} with Xcode ${xcver} [${xver}]"
