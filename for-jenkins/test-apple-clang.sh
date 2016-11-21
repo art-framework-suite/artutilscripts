@@ -64,33 +64,21 @@ mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 # get infrastructure so we can build cmake
+# source code tarballs MUST be pulled first
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# pull the base
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} || \
+${pullProducts} ${blddir} source cmake_base-v3_6_2a || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-${basever} failed
+ERROR: pull of cmake_base-v3_6_2a failed
 EOF
         exit 1
       }
-# get cmake
-tarball=cmake-3.7.0-source.tar.bz2
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/cmake/v3_7_0/${tarball} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${tarball} failed
-EOF
-        exit 1
-      }
-
-tar xf ${tarball} || exit 1
+# Now build.
+${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} cmake_base-v3_6_2a || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
+mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 
 source ${blddir}/setup || exit 1
-
-set -x
-cd ${blddir}/cmake/v3_7_0 || exit 1
-./build_cmake.sh ${blddir} >& log.build  || exit 1
-set +x
 
 cd ${blddir} || exit 1
 echo
