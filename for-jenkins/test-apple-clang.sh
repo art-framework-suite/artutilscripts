@@ -48,6 +48,7 @@ esac
 xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
 xcver=`xcodebuild -version | grep Xcode`
 flvr=d`uname -r | cut -f1 -d"."`
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo 
 echo "building ${product} ${version} with Xcode ${xcver} [${xver}]"
@@ -86,7 +87,7 @@ echo "begin build"
 echo
 mkdir -p ${blddir}/${product}/${version} || exit 1
 cd ${blddir}/${product}/${version} || exit 1
-tarball=http://proj-clhep.web.cern.ch/proj-clhep/DISTRIBUTION/tarFiles/clhep-2.3.4.0.tgz
+tarball=http://proj-clhep.web.cern.ch/proj-clhep/DISTRIBUTION/tarFiles/clhep-${dotver}.tgz
 curl --fail --silent --location --insecure -O ${tarball} || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${tarball} failed
@@ -98,10 +99,10 @@ setup cmake v3_7_0
 set -x
 mkdir src bld install || exit 1
 cd ${blddir}/${product}/${version}/src || exit 1
-tar xf ../clhep-2.3.4.0.tgz
+tar xf ../clhep-${dotver}.tgz
 cd ${blddir}/${product}/${version}/bld || exit 1
 which cmake
-cmake -DCMAKE_INSTALL_PREFIX=${blddir}/${product}/${version}/install ${blddir}/${product}/${version}/src/2.3.4.0/CLHEP || exit 1
+cmake -DCMAKE_INSTALL_PREFIX=${blddir}/${product}/${version}/install ${blddir}/${product}/${version}/src/${dotver}/CLHEP || exit 1
 make install || exit 1
 make test || exit 1
 set +x
