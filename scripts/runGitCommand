@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+# run simple git commands on each repository in this directory
+
+# Usage function
+function usage() {
+    echo "Usage: $(basename $0) <command>"
+    echo "       Run a git command in each git repository in this directory"
+}
+
+# Determine command options (just -h for help)
+while getopts ":h" OPTION
+do
+    case $OPTION in
+        h   ) usage ; exit 0 ;;
+        *   ) echo "ERROR: Unknown option" ; usage ; exit 1 ;;
+    esac
+done
+
+# Capture the command
+gitcmd=${1}
+if [ -z "${gitcmd}" ]
+then
+    echo 'ERROR: no options specified'
+    usage
+    exit 1
+fi
+
+thisdir=$PWD
+
+# find the directories
+# ignore any directory that does not contain .git
+list=`ls -1`
+for mydir in $list
+do
+   if [ -d $mydir ]
+   then
+     if [ -d $mydir/.git ]
+     then
+       pkglist="$mydir $pkglist"
+     fi
+   fi
+done
+
+for REP in $pkglist
+do
+   echo 
+   echo "${REP}: git ${gitcmd}"
+   cd ${thisdir}/${REP} || exit 1
+   git ${gitcmd} 
+   okflow=$?
+   if [ ! ${okflow} ]
+   then
+      echo "${REP} git ${gitcmd} failure: ${okflow}"
+      exit 1
+   fi
+done
+
+exit 0
