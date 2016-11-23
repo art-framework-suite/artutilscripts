@@ -101,20 +101,13 @@ EOF
       }
 mv ${blddir}/*source* ${srcdir}/
 
-# testing a new buildFW
-#cp ${scriptdir}/../buildFW ${blddir}/ || exit 1
-
 cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-# No need to rebuild GCC if we already have it.
-${pullPackage} ${blddir} ${flvr} gcc-${version} ${bqual}
 for build_type in prof debug; do
-  # Attempt to pull first.
-  ${pullProducts} ${blddir} ${flvr} build_base-${version} ${bqual} ${build_type}
-  # Now build.
-  ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
+  #  Use the new build.script to deal with cmake loop
+  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
     { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
 done
 
