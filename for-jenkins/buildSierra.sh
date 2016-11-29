@@ -1,17 +1,6 @@
 #!/bin/bash
 
 # Test build for MacOS Sierra only 
-# cannot use xcodebuild -version until and unless Xcode is installed
-
-function find_scriptdir() {
-  local sdir
-  if [[ -L "${BASH_SOURCE}" ]]; then
-    sdir=$(readlink "${BASH_SOURCE}")
-  else
-    sdir="${BASH_SOURCE}"
-  fi
-  ( cd "$(dirname "${sdir}")" && /bin/pwd )
-}
 
 working_dir=${WORKSPACE}
 version=${SVER}
@@ -31,7 +20,8 @@ fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the base distribution for ${version} ${dotver}"
+echo ""
+echo "building for ${version} ${dotver}"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -53,12 +43,9 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
-scriptdir=$(find_scriptdir)
-
 
 set -x
 
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
 
 srcdir=${working_dir}/source
@@ -73,25 +60,26 @@ mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
-case ${version} in
-  v4_9_1) bqual=e6 ;;
-  v4_9_2) bqual=e7 ;;
-  v4_9_2a) bqual=e7 ;;
-  v4_9_3) bqual=e9 ;;
-  v4_9_3a) bqual=e10 ;;
-  v5_2_0) bqual=e8 ;;
-  v6_2_0) bqual=e12 ;;
+case ${qual_set} in
+  e10) basever=v4_9_3a ;;
+  e12) basever=v6_2_0 ;;
   *)
-    echo "ERROR: unrecognized base build version ${version}"
+    echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
 esac
 
 
 cd ${blddir} || exit 1
 # source code tarballs MUST be pulled first
-${pullProducts} ${blddir} source build_base-${version} || \
+${pullProducts} ${blddir} source build_base-${basever} || \
       { cat 1>&2 <<EOF
 ERROR: pull of build_base-${version} failed
+EOF
+        exit 1
+      }
+"${pullProducts}" ${blddir} source canvas_product_stack-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of canvas_product_stack-${version} failed
 EOF
         exit 1
       }
@@ -102,7 +90,7 @@ echo
 echo "begin build"
 echo
 for build_type in prof debug; do
-  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
+  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
     { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
 done
 
