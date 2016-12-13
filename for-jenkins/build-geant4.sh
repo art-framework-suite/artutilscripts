@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e5, e6, e7
+  qual_set         Supported qualifier sets: e10, e12
 
   build_type       debug, prof
 
@@ -45,35 +45,13 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  e5) 
-    basequal=e5
-    basever=v4_8_2
-    oldver=${version}
-    ;;
-  e6) 
-    basequal=e6
-    basever=v4_9_1
-    oldver=${version}
-    ;;
-  e7-c2205) 
-    basequal=e7
-    basever=v4_9_2a
-    oldver=v4_9_6_p04a
-    ;;
-  e7) 
-    basequal=e7
-    basever=v4_9_2a
-    oldver=${version}
-    ;;
-  e9) 
-    basequal=e9
-    basever=v4_9_3
-    oldver=${version}
-    ;;
   e10) 
     basequal=e10
     basever=v4_9_3a
-    oldver=${version}
+    ;;
+  e12) 
+    basequal=e12
+    basever=v6_2_0
     ;;
   *)
     usage
@@ -153,53 +131,30 @@ ERROR: pull of geant4-${version} failed
 EOF
         exit 1
       }
-./pullProducts ${blddir} source geant4-${oldver} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of geant4-${oldver} failed
-EOF
-        exit 1
-      }
 mv ${blddir}/*source* ${srcdir}/
 
+# now start the build
 cd ${blddir} || exit 1
-# require gcc, etc.
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${basever} ${basequal} ${build_type} failed
-EOF
-        exit 1
-      }
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} geant4-${version} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} geant4-${oldver} ${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
-if [ "${qual_set}" = "e7-c2205" ]
+ ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+{ mv ${blddir}/*.log  $WORKSPACE/copyBack/
+  exit 1 
+}
+if [ "${flvr}" != "d13" ]
 then
-   ./buildFW -t -b ${basequal} -l c2205 ${blddir} ${build_type} geant4-${version} || \
+   ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     exit 1 
   }
-else
-   ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+fi
+if [ "${OS}" != "Darwin" ]
+then
+   ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     exit 1 
   }
-  if [ "${flvr}" != "d13" ]
-  then
-     ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
-    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-      exit 1 
-    }
-  fi
-  if [ "${OS}" != "Darwin" ]
-  then
-     ./buildFW -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
-    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-      exit 1 
-    }
-  fi
 fi
 
 echo
