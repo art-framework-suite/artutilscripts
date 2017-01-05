@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e10, e12
+  qual_set         Supported qualifier sets: e10, e12, e14
 
   build_type       debug, prof
 
@@ -52,6 +52,10 @@ case ${qual_set} in
   e12) 
     basequal=e12
     basever=v6_2_0
+    ;;
+  e14)
+    basequal=e14
+    basever=v6_3_0
     ;;
   *)
     usage

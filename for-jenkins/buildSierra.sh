@@ -63,6 +63,7 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 case ${qual_set} in
   e10) basever=v4_9_3a ;;
   e12) basever=v6_2_0 ;;
+  e14) basever=v6_3_0 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
