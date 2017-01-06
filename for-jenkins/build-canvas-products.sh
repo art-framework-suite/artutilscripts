@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e10, e12.
+  qual_set         Supported qualifier sets: e10, e12, e14.
 
   build_type       debug, prof
 
@@ -49,6 +49,7 @@ d14_ok=true
 case ${qual_set} in
   e10) basever=v4_9_3a ;;
   e12) basever=v6_2_0 ;;
+  e14) basever=v6_3_0 ;;
   *)
     usage
     exit 1
