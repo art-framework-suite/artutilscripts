@@ -733,7 +733,7 @@ function pull_product()
      if (( ${force:-0} )); then
        echo "INFO: Tarball ${product_topdir}/${mytar} exists and will be pulled again."
      else
-       echo "INFO: Tarball ${product_topdir}/${mytar} exists: use -f to pull again."
+       ##echo "INFO: Tarball ${product_topdir}/${mytar} exists: use -f to pull again."
        return 0
      fi
    fi

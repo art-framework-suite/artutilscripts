@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 1.08.00"
+  echo "$(basename ${0}) 2.00.00"
 }
 
 ########################################################################
@@ -152,6 +152,16 @@ case `uname -s` in
 esac
 (( half=${result}/2 ))
 export CETPKG_J=${half}
+}
+
+########################################################################
+# build_noarch replaces prep_build product version; add_to_manifest
+function build_noarch() {
+  local pname=${1}
+  local pver=${2}
+  local pqual=${3}
+  prep_build -f NULL ${pname} ${pver} ${pqual}
+  add_to_manifest
 }
 
 ########################################################################
@@ -191,7 +201,14 @@ function prep_build() {
     tarquals=""
   fi
   [[ -n "${2}" ]] && shift
+  pdotver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
   logfile=${logdir}/build_${pname}-${pver}-${flvr}${tarquals:+-${tarquals}}.log
+  if [[ "${curr_flvr}" == "NULL" ]]; then
+    pkgtar=${pname}-${pdotver}-noarch${tarquals:+-${tarquals}}.tar.bz2
+  else
+    pkgtar=${pname}-${pdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
+  fi
+  pull_product ${pname} ${pver} ${pkgtar}
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
     if (( ${force:-0} )); then
       echo "INFO: Product ${pname} ${pver}${pquals} exists and will be rebuilt."
@@ -390,6 +407,12 @@ function do_build() {
   local product=${1}; shift
   local version=${1};
   local autobuild=${product_topdir}/${product}/${version}/autobuild.sh
+  if [[ ! -e "${autobuild}" ]]; then
+     # try to pull the source code
+     local srcdotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+     local srctar=${product}-${srcdotver}-source.tar.bz2
+    pull_product ${product} ${version} ${srctar}
+  fi
   if [[ -r "${autobuild}" ]]; then
     source "${autobuild}" || \
       { cat 1>&2 <<EOF
@@ -459,6 +482,43 @@ function prep_pull() {
   echo "INFO: Pulling ${pname} ${pver}${pquals}."
   backup_by_mtime "${logfile}"
   return 0
+}
+
+########################################################################
+function pull_product()
+{
+   myprod=${1}
+   myver=${2}
+   mytar=${3}
+   if [ -z ${mytar} ]; then
+      echo "tarball unspecified for ${myprod}"
+      exit 1
+   fi
+   if [ -e ${product_topdir}/${mytar} ]; then
+     if (( ${force:-0} )); then
+       echo "INFO: Tarball ${product_topdir}/${mytar} exists and will be pulled again."
+     else
+       ##echo "INFO: Tarball ${product_topdir}/${mytar} exists: use -f to pull again."
+       return 0
+     fi
+   fi
+   mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
+   echo "pull ${mytar}"
+   cd ${product_topdir}
+   curl --fail --silent --location --insecure -O ${mydist}  || \
+   curl --fail --silent --location --insecure -O ${mydist/slf7/sl7}  || \
+      { cat 1>&2 <<EOF
+INFO: pull of ${mydist} failed
+EOF
+        return 0
+      }
+   if [ ! -e ${product_topdir}/${mytar} ]; then
+     echo "INFO: could not find ${product_topdir}/${mytar}"
+     return 0
+   fi
+   cd ${product_topdir}
+   tar xf ${product_topdir}/${mytar} || return 0
+   return 0
 }
 
 ########################################################################
@@ -758,6 +818,17 @@ function ensure_support_package() {
   local cetver=${2}
   in_manifest ${cetprod} ${cetver} && return
   local start=$(date +%s)
+  local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  local cettar=${cetprod}-${cdotver}-noarch.tar.bz2
+  pull_product ${cetprod} ${cetver} ${cettar}
+  if ups exist ${cetprod} ${cetver} "${@}" >/dev/null 2>&1; then
+    if (( ${force:-0} )); then
+      echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
+    else
+      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      return 1
+    fi
+  fi
   ensure_support_package_detail "${farg[@]}" "${@}"; passfail
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
@@ -871,8 +942,12 @@ function build_cet_detail() {
 #
 # Build a package known to use the CET CMake build system.
 function build_cet() {
+  unset curr_flvr
   while getopts :p:n OPT; do
     case $OPT in
+      f)
+        curr_flvr="$OPTARG"
+        ;;
       n)
         (( notest=1 ))
         ;;
@@ -880,7 +955,8 @@ function build_cet() {
         local project="$OPTARG"
         ;;
       *)
-        echo "usage: ${0##*/} [-p <project>] [--] product version basequal"
+        echo "INTERNAL ERROR: usage: build_cet called with args $@" 1>&2
+        echo "usage: ${0##*/} [-p <project>] [-n] [-f NULL] [--] product version basequal"
         exit 2
     esac
   done
@@ -889,8 +965,38 @@ function build_cet() {
 
   local cetprod=$1
   local cetver=$2
+  local quals
+  if [[ -n "${3}" ]]; then
+    #local noplusquals=$(sort_quals ${1//+/})
+    local noplusquals=${3//+/}:${build_type}
+    shift
+    tarquals=$(tar_qualstring "${noplusquals}")
+    quals=" -q +${tarquals//-/:+}"
+    pquals=" -q ${tarquals//-/:}"
+  else
+    quals=""
+    pquals=""
+    tarquals=""
+  fi
   local start=$(date +%s)
-  build_cet_detail ${notest:+-n} ${project:+-p ${project}} "$@"; passfail
+  local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  if [[ "${curr_flvr}" == "NULL" ]]; then
+    pkgtar=${cetprod}-${cdotver}-noarch${tarquals:+-${tarquals}}.tar.bz2
+  else
+    pkgtar=${cetprod}-${cdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
+  fi
+  pull_product ${cetprod} ${cetver} ${pkgtar}
+  if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
+    if (( ${force:-0} )); then
+      echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
+    else
+      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      pname=${cetprod}; pver=${cetver}; pquals=${pquals}; add_to_manifest
+      return 1
+    fi
+  fi
+  echo "calling build_cet_detail ${notest:+-n} ${project:+-p ${project}} ${cetprod} $@"
+  build_cet_detail ${notest:+-n} ${project:+-p ${project}} ${cetprod} "$@"; passfail
   unset notest
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
@@ -1030,6 +1136,8 @@ exit(($result == 1)? 0 : 1);
 #
 # Make sure we have a functioning UPS for the rest of the process.
 function bootstrap_ups() {
+  local ups_version=${1}
+  local ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
   if [[ -n "$SETUP_UPS" ]]; then
     cat 1>&2 <<EOF
 ERROR: Dirty environment -- UPS is set up from ${UPS_DIR}.
@@ -1125,201 +1233,46 @@ EOF
 ##    fi
     maybe_report_time ${start} UPS ${ups_version}
   fi
+  # setup ups 
+  setup_ups
 }
 
 ########################################################################
-# find_scriptdir
-#
-# Return the real location of this script. Since this could be "." we
-# need to do this immediately the script starts executing, before we
-# change directories.
-
-function find_scriptdir() {
-  local sdir
-  if [[ -L "${BASH_SOURCE}" ]]; then
-    sdir=$(readlink "${BASH_SOURCE}")
-  else
-    sdir="${BASH_SOURCE}"
-  fi
-  ( cd "$(dirname "${sdir}")" && /bin/pwd )
-}
-
-########################################################################
-# build_bundle
-#
-# download and build the specified bundle
-# this function is called from the main bundle
-
-function build_bundle() {
-  local this_bundle=${1}
-  cd ${scriptdir}
-  # first, get the bundle manifest
-  this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
-  this_bundle_dot_version=`echo ${this_bundle} | cut -f2 -d"-"`
-  if [ "${this_bundle_dot_version}" = "buildcfg" ]
-  then
-    this_bundle_dot_version=`echo ${this_bundle} | cut -f3 -d"-"`
-  fi
-  this_bundle_version=v`echo ${this_bundle_dot_version} | sed -e 's/\./_/g'`
-  echo "pull and build ${this_bundle}"
-  curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_name}-buildcfg-${this_bundle_dot_version}  || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${this_bundle_name}-buildcfg-${this_bundle_dot_version} failed
+function setup_ups
+{
+# Set up UPS for use here.
+source "$(find_ups_setup_script)" >/dev/null 2>&1
+type -t ups >/dev/null 2>&1 || \
+ { cat 1>&2 <<EOF
+ERROR: Unable to find a usable UPS after bootstrap! Check screen 
+output and contents of build_ups-${ups_version}.log if present.
 EOF
-        exit 1
-      }
-   chmod +x ${this_bundle_name}-buildcfg-${this_bundle_dot_version}
-   # now build these products
-   ( source ${scriptdir}/${this_bundle_name}-buildcfg-${this_bundle_dot_version} ${bqual} || exit $? )
-}
-
-
-########################################################################
-# prep_bundle
-#
-# Make sure we know our bundle version and manifest filename.
-function prep_bundle() {
-  echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
-  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt
-  backup_by_mtime "${manifest}"
-  # Add UPS to the manifest.
-  pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
-}
-
-########################################################################
-# Main body.
-
-# Global variables.
-current_os=$(uname)
-[[ "${current_os}" == Darwin ]] && (( darwin = 1 ))
-# Build certain products on Scientific Linux, not on Darwin or Ubuntu
-build_slf_extras=0
-if [ -e /usr/bin/lsb_release ]
-then
-  current_id=`lsb_release -is`
-  [[ "${current_id}" == ScientificFermi ]] && (( build_slf_extras = 1 ))
-  [[ "${current_id}" == ScientificSLF ]] && (( build_slf_extras = 1 ))
-  [[ "${current_id}" == ScientificCERNSLC ]] && (( build_slf_extras = 1 ))
-  [[ "${current_id}" == "SUSE LINUX" ]] && (( build_slf_extras = 1 ))
-  [[ "${current_id}" == Scientific ]] && (( build_slf_extras = 1 ))
-fi
-build_git=${build_slf_extras}
-
-
-
-logdir=$(/bin/pwd)
-scriptdir=$(find_scriptdir)
-
-while getopts :b:l:fhs:tU OPT; do
-  case ${OPT} in
-    b)
-      bqual=$OPTARG
-      ;;
-    l)
-      build_label=$OPTARG
-      ;;
-    f)
-      (( force = 1 ))
-      ;;
-    h)
-      usage
-      exit 1
-      ;;
-    s)
-      version_set=$OPTARG
-      ;;
-    t)
-      maketar=tar
-      ;;
-    U)
-      (( force_ups = 1 ))
-      ;;
-    *)
-      usage
-      exit 1
-  esac
-done
-shift `expr $OPTIND - 1`
-OPTIND=1
-
-if (( $# != 3 )); then
-  echo "ERROR: Expected 3 non-option arguments; received $#." 1>&2
-  usage
-  exit 1
-fi
-
-if [ -z ${bqual} ]; then
-    echo "ERROR: please specify the qualifier with -b" 1>&2
-    exit 1
-fi
-
-declare readonly product_topdir="${1}"
-
-[[ -n "$product_topdir" ]] && \
-  [[ -d "${product_topdir}" ]] && \
-  [[ -w "${product_topdir}" ]] || \
-  { echo "ERROR: Could not write to specified product directory \"${product_topdir}\"." 1>&2; exit 1; }
-
-build_type="${2}"
-case ${build_type} in
-  "-")
-     build_type=""
-     ;;
-  debug)
-    btopt=-d
-    ;;
-  opt)
-    btopt=-o
-    ;;
-  prof)
-    btopt=-p
-    ;;
-  *)
-    echo "ERROR: Unrecognized build type \"${build_type}\"." 1>&2
-    exit 1
-esac
-
-bundlename="${3}"
-bundle_name=`echo ${bundlename} | cut -f1 -d"-"`
-bundle_version=`echo ${bundlename} | cut -f2 -d"-"`
-bundle_dot_version=`echo ${bundle_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-bundle=`echo ${bundlename} | cut -f1 -d"-"`-buildcfg-${bundle_dot_version}
-
+   exit 1
+ }
+export -f setup unsetup # So "setup" is usable in invoked scripts.
 if (( ${darwin:-0} )); then
-  if [[ -x /usr/local/bin/homebrew ]] || [[ -x /usr/local/bin/brew ]]; then
-    echo "found homebrew"
-    if [  -d /usr/local/opt/openssl ]; then
-      echo "using homebrew for openssl"
-      echo "IMPORTANT: If other products are installed, build would not be portable!"
-    else
-      cat 1>&2 <<EOF
-ERROR: homebrew installation detected in /usr/local. Build would
-       not be portable! Move /usr/local before restarting.
-EOF
-      exit 1
-    fi
-  fi
-  if [[ -x /usr/local/bin/port ]]; then
-    cat 1>&2 <<EOF
-ERROR: macports installation detected in /usr/local. Build would
-       not be portable! Move /usr/local before restarting.
-EOF
-    exit 1
-  fi
+  flvr=$(ups flavor -2)
+else
+  flvr=$(ups flavor)
 fi
+thisplat=$(ups platform)
+}
 
-[[ -n "$bundle" ]] && \
-  [[ -f "${bundle}" ]] || \
-  { 
-    echo "ERROR: Could not find specified bundle \"${bundle}\"." 1>&2
-    echo "Have these buildcfg files":
-    ls *buildcfg*
+########################################################################
+# check_ups
+# double check ups version
+function check_ups() {
+  local upsver=${1}
+  if [[ ${upsver} != ${ups_version} ]]; then
+    echo "ERROR: requested ups ${upsver} but have ${ups_version}"
     exit 1
-  }
+  fi
+}
 
-
-case ${bqual} in
+########################################################################
+# set_extra_qualifiers
+function set_extra_qualifiers() {
+  case ${bqual} in
     "-") 
         bqual=""
         gccqual=""
@@ -1360,10 +1313,13 @@ case ${bqual} in
     *)
         echo "ERROR: Unrecognized base qualifier ${bqual}." 1>&2
         exit 1
-esac
-
+  esac
+}
+########################################################################
+# define ifdh_version_set
 # ifdh uses p276, p278, p279, p2710
-case ${version_set} in
+function define_ifdh_version_set() {
+  case ${version_set} in
     s44)
         ifdh_version_set=p2711
         ;;
@@ -1453,29 +1409,240 @@ case ${version_set} in
         ;;
     *)
         ifdh_version_set=""
-esac
+  esac
+}
+
+########################################################################
+# find_scriptdir
+#
+# Return the real location of this script. Since this could be "." we
+# need to do this immediately the script starts executing, before we
+# change directories.
+
+function find_scriptdir() {
+  local sdir
+  if [[ -L "${BASH_SOURCE}" ]]; then
+    sdir=$(readlink "${BASH_SOURCE}")
+  else
+    sdir="${BASH_SOURCE}"
+  fi
+  ( cd "$(dirname "${sdir}")" && /bin/pwd )
+}
+
+########################################################################
+# build_bundle
+#
+# download and build the specified bundle
+# this function is called from the main bundle
+
+function build_bundle() {
+  local this_bundle=${1}
+  cd ${bundle_dir}
+  # first, get the bundle manifest
+  this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
+  this_bundle_dot_version=`echo ${this_bundle} | cut -f2 -d"-"`
+  if [ "${this_bundle_dot_version}" = "buildcfg" ]; then
+    this_bundle_dot_version=`echo ${this_bundle} | cut -f3 -d"-"`
+  elif [ "${this_bundle_dot_version}" = "cfg" ]; then
+    this_bundle_dot_version=`echo ${this_bundle} | cut -f3 -d"-"`
+  fi
+  this_bundle_version=v`echo ${this_bundle_dot_version} | sed -e 's/\./_/g'`
+  if [ "${use_classic}" = "true" ]; then
+    this_bundle_config=${this_bundle_name}-buildcfg-${this_bundle_dot_version}
+  else
+    this_bundle_config=${this_bundle_name}-cfg-${this_bundle_dot_version}
+  fi
+  echo "pull and build ${this_bundle}"
+  curl --fail --silent --location --insecure \
+       -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_config}  || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ${this_bundle_config} failed
+EOF
+        exit 1
+      }
+   chmod +x ${this_bundle_config}
+   # now build these products
+   ( source ${bundle_dir}/${this_bundle_config} ${bqual} || exit $? )
+}
+
+
+########################################################################
+# prep_bundle
+#
+# Make sure we know our bundle version and manifest filename.
+function prep_bundle() {
+  echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
+  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt
+  backup_by_mtime "${manifest}"
+  # Add UPS to the manifest.
+  pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
+}
+
+########################################################################
+# Main body.
+
+# Global variables.
+current_os=$(uname)
+[[ "${current_os}" == Darwin ]] && (( darwin = 1 ))
+# Build certain products on Scientific Linux, not on Darwin or Ubuntu
+build_slf_extras=0
+if [ -e /usr/bin/lsb_release ]
+then
+  current_id=`lsb_release -is`
+  [[ "${current_id}" == ScientificFermi ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == ScientificSLF ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == ScientificCERNSLC ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == "SUSE LINUX" ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == Scientific ]] && (( build_slf_extras = 1 ))
+fi
+build_git=${build_slf_extras}
 
 print_version
 
-ups_version=v5_2_0
-ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-bootstrap_ups
+logdir=$(/bin/pwd)
+scriptdir=$(find_scriptdir)
 
-# Set up UPS for use here.
-source "$(find_ups_setup_script)" >/dev/null 2>&1
-type -t ups >/dev/null 2>&1 || \
- { cat 1>&2 <<EOF
-ERROR: Unable to find a usable UPS after bootstrap! Check screen 
-output and contents of build_ups-${ups_version}.log if present.
-EOF
-   exit 1
- }
-export -f setup unsetup # So "setup" is usable in invoked scripts.
-if (( ${darwin:-0} )); then
-  flvr=$(ups flavor -2)
-else
-  flvr=$(ups flavor)
+while getopts :b:l:fhs:tU OPT; do
+  case ${OPT} in
+    b)
+      bqual=$OPTARG
+      ;;
+    l)
+      build_label=$OPTARG
+      ;;
+    f)
+      (( force = 1 ))
+      ;;
+    h)
+      usage
+      exit 1
+      ;;
+    s)
+      version_set=$OPTARG
+      ;;
+    t)
+      maketar=tar
+      ;;
+    U)
+      (( force_ups = 1 ))
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
+if (( $# != 3 )); then
+  echo "ERROR: Expected 3 non-option arguments; received $#." 1>&2
+  usage
+  exit 1
 fi
+
+if [ -z ${bqual} ]; then
+    echo "ERROR: please specify the qualifier with -b" 1>&2
+    exit 1
+fi
+
+declare readonly product_topdir="${1}"
+
+[[ -n "$product_topdir" ]] && \
+  [[ -d "${product_topdir}" ]] && \
+  [[ -w "${product_topdir}" ]] || \
+  { echo "ERROR: Could not write to specified product directory \"${product_topdir}\"." 1>&2; exit 1; }
+
+if (( ${darwin:-0} )); then
+  if [[ -x /usr/local/bin/homebrew ]] || [[ -x /usr/local/bin/brew ]]; then
+    echo "found homebrew"
+    if [  -d /usr/local/opt/openssl ]; then
+      echo "using homebrew for openssl"
+      echo "IMPORTANT: If other products are installed, build will not be portable!"
+    else
+      cat 1>&2 <<EOF
+ERROR: homebrew installation detected in /usr/local. Build would
+       not be portable! Move /usr/local before restarting.
+EOF
+      exit 1
+    fi
+  fi
+  if [[ -x /usr/local/bin/port ]]; then
+    cat 1>&2 <<EOF
+ERROR: macports installation detected in /usr/local. Build would
+       not be portable! Move /usr/local before restarting.
+EOF
+    exit 1
+  fi
+fi
+
+build_type="${2}"
+case ${build_type} in
+  "-")
+     build_type=""
+     ;;
+  debug)
+    btopt=-d
+    ;;
+  opt)
+    btopt=-o
+    ;;
+  prof)
+    btopt=-p
+    ;;
+  *)
+    echo "ERROR: Unrecognized build type \"${build_type}\"." 1>&2
+    exit 1
+esac
+
+bundlename="${3}"
+bundle_name=`echo ${bundlename} | cut -f1 -d"-"`
+bundle_version=`echo ${bundlename} | cut -f2 -d"-"`
+bundle_dot_version=`echo ${bundle_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+bundle=`echo ${bundlename} | cut -f1 -d"-"`-cfg-${bundle_dot_version}
+classic_bundle=`echo ${bundlename} | cut -f1 -d"-"`-buildcfg-${bundle_dot_version}
+use_classic=false
+
+if [[ -n "$bundle" ]]; then
+  if [[ -f "${scriptdir}/${bundle}" ]]; then
+     full_bundle_name="${scriptdir}/${bundle}"
+     bundle_dir="${scriptdir}"
+  elif [[ -f "${product_topdir}/${bundle}" ]]; then
+     full_bundle_name="${product_topdir}/${bundle}"
+     bundle_dir="${product_topdir}"
+  elif [[ -f "${scriptdir}/${classic_bundle}" ]]; then
+     full_bundle_name="${scriptdir}/${classic_bundle}"
+     bundle_dir="${scriptdir}"
+     use_classic=true
+  elif [[ -f "${product_topdir}/${classic_bundle}" ]]; then
+     full_bundle_name="${product_topdir}/${classic_bundle}"
+     bundle_dir="${product_topdir}"
+     use_classic=true
+  else
+    echo "ERROR: Could not find specified bundle \"${scriptdir}/${bundle}\"." 1>&2
+    echo "ERROR: or \"${product_topdir}/${bundle}\"." 1>&2
+    echo "Have these cfg files:"
+    ls ${scriptdir}/*cfg* ${product_topdir}/*cfg*
+    exit 1
+  fi
+else 
+  echo "ERROR: ${bundlename} bundle is undefined." 1>&2
+  exit 1
+fi
+
+echo "looking for ${full_bundle_name}"
+
+set_extra_qualifiers
+define_ifdh_version_set
+
+ups_version=`grep check_ups ${full_bundle_name}  | cut -f2 -d" "`
+if [[ ${ups_version} ]]; then
+  echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
+else
+  ups_version=v5_2_0
+  echo "INFO: ${full_bundle_name} specifies no ups version, using ${ups_version}"
+fi
+ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+bootstrap_ups ${ups_version}
 
 prep_bundle ${bundle}
 
@@ -1484,7 +1651,7 @@ echo "INFO: build will use ${CETPKG_J} cores"
 
 echo "INFO: Assembling bundle \"$bundle\"."
 
-source ${scriptdir}/${bundle} ${bqual} || exit $?
+source ${full_bundle_name} ${bqual} || exit $?
 
 echo "INFO: Bundle \"$bundle\" complete."
 
