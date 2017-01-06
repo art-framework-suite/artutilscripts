@@ -168,7 +168,7 @@ echo
  }
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} gallery-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 

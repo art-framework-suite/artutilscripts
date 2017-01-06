@@ -422,10 +422,12 @@ echo "begin build"
 echo
 ./buildFW -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 ./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 if [[ "${build_us}" == "true" ]]; then
@@ -433,10 +435,12 @@ if [[ "${build_us}" == "true" ]]; then
   then
   ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
      exit 1 
    }
   ./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
      exit 1 
    }
   fi

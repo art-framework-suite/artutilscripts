@@ -166,7 +166,7 @@ echo "begin build"
 echo
 ./buildFW -t -b ${basequal} ${blddir} ${build_type} nubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 

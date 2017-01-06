@@ -150,6 +150,7 @@ echo "begin build"
 echo
 ./buildFW -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 
