@@ -420,22 +420,22 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
+./buildFW -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
+./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 if [[ "${build_us}" == "true" ]]; then
   if [ "${flvr}" != "d13" ]
   then
-  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
+  ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
    }
-  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
+  ./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
    }

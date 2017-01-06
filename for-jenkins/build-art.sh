@@ -216,12 +216,12 @@ if [ ${canver} = "none" ]; then
    exit 1 
  }
 else
-${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 fi
-${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 

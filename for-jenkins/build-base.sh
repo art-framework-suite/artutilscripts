@@ -108,7 +108,7 @@ echo "begin build"
 echo
 for build_type in prof debug; do
   #  Use the new build.script to deal with cmake loop
-  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
+  ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
     { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
 done
 

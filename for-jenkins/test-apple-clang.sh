@@ -74,7 +74,7 @@ EOF
         exit 1
       }
 # Now build.
-${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} cmake_base-v3_6_2a || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} cmake_base-v3_6_2a || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/

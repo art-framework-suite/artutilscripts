@@ -142,20 +142,20 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
- ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+ ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
 { mv ${blddir}/*.log  $WORKSPACE/copyBack/
   exit 1 
 }
 if [ "${flvr}" != "d13" ]
 then
-   ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
+   ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     exit 1 
   }
 fi
 if [ "${OS}" != "Darwin" ]
 then
-   ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
+   ./buildFW -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     exit 1 
   }

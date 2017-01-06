@@ -91,7 +91,7 @@ echo
 echo "begin build"
 echo
 for build_type in prof debug; do
-  ${WORKSPACE}/artutilscripts/tools/newBuild -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
+  ./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
     { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
 done
 
