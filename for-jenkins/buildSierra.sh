@@ -86,6 +86,11 @@ EOF
       }
 mv ${blddir}/*source* ${srcdir}/
 
+# check for unistd
+echo
+find /System -name unistd.h
+echo
+
 cd ${blddir} || exit 1
 echo
 echo "begin build"
