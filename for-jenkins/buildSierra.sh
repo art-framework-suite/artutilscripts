@@ -89,6 +89,7 @@ mv ${blddir}/*source* ${srcdir}/
 # check for unistd
 echo
 find /System -name unistd.h
+find /usr -name unistd.h
 echo
 
 cd ${blddir} || exit 1
