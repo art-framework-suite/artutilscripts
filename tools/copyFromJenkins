@@ -170,7 +170,7 @@ for (( i=0; i<${#os_array[@]}; i++ )); do
             qtype="QUAL=${qual_array[$l]},"
         fi
 
-	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/lastSuccessfulBuild/artifact/copyBack/"
+	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${build_num}/artifact/copyBack/"
         echo
         echo ${url}
 	artifacts=(`curl -F "web=/dev/null;type=text/html" "${url}" \
