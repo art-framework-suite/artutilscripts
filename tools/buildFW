@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.00.01"
+  echo "$(basename ${0}) 2.01.00"
 }
 
 ########################################################################
@@ -1622,11 +1622,26 @@ if [[ -n "$bundle" ]]; then
      bundle_dir="${product_topdir}"
      use_classic=true
   else
-    echo "ERROR: Could not find specified bundle \"${scriptdir}/${bundle}\"." 1>&2
-    echo "ERROR: or \"${product_topdir}/${bundle}\"." 1>&2
-    echo "Have these cfg files:"
-    ls ${scriptdir}/*cfg* ${product_topdir}/*cfg*
-    exit 1
+    # see if we can download the build config
+    mybundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${bundle}
+    echo "pull ${bundle}"
+    cd ${product_topdir}
+    curl --fail --silent --location --insecure -O ${mybundle}  || \
+      { cat 1>&2 <<EOF
+INFO: pull of ${mybundle} failed
+EOF
+      }
+    if [ ! -e ${product_topdir}/${bundle} ]; then
+      echo "INFO: failed to download ${bundle}" 
+      echo "ERROR: Could not find specified bundle \"${scriptdir}/${bundle}\"." 1>&2
+      echo "ERROR: or \"${product_topdir}/${bundle}\"." 1>&2
+      echo "Have these cfg files:"
+      ls ${scriptdir}/*cfg* ${product_topdir}/*cfg*
+      exit 1
+    else
+      full_bundle_name="${product_topdir}/${bundle}"
+      bundle_dir="${product_topdir}"
+    fi
   fi
 else 
   echo "ERROR: ${bundlename} bundle is undefined." 1>&2
