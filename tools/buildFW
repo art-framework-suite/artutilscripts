@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.01.00"
+  echo "$(basename ${0}) 2.02.00"
 }
 
 ########################################################################
@@ -208,7 +208,20 @@ function prep_build() {
   else
     pkgtar=${pname}-${pdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
   fi
-  pull_product ${pname} ${pver} ${pkgtar}
+  # check and pull
+  if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
+    if [[ -n "${maketar}" ]]; then
+      pull_product ${pname} ${pver} ${pkgtar}
+    elif (( ${force:-0} )); then
+      pull_product ${pname} ${pver} ${pkgtar}
+    else
+      echo "INFO: Product ${pname} ${pver}${pquals} exists: use -f to force rebuild."
+      return 1
+    fi
+  else
+    pull_product ${pname} ${pver} ${pkgtar}
+  fi
+  # check again
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
     if (( ${force:-0} )); then
       echo "INFO: Product ${pname} ${pver}${pquals} exists and will be rebuilt."
@@ -411,7 +424,7 @@ function do_build() {
      # try to pull the source code
      local srcdotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
      local srctar=${product}-${srcdotver}-source.tar.bz2
-    pull_product ${product} ${version} ${srctar}
+     pull_product ${product} ${version} ${srctar}
   fi
   if [[ -r "${autobuild}" ]]; then
     source "${autobuild}" || \
@@ -498,7 +511,7 @@ function pull_product()
      if (( ${force:-0} )); then
        echo "INFO: Tarball ${product_topdir}/${mytar} exists and will be pulled again."
      else
-       ##echo "INFO: Tarball ${product_topdir}/${mytar} exists: use -f to pull again."
+       echo "INFO: Tarball ${product_topdir}/${mytar} exists: use -f to pull again."
        return 0
      fi
    fi
@@ -820,7 +833,20 @@ function ensure_support_package() {
   local start=$(date +%s)
   local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
   local cettar=${cetprod}-${cdotver}-noarch.tar.bz2
-  pull_product ${cetprod} ${cetver} ${cettar}
+  # check and pull
+  if ups exist ${cetprod} ${cetver} "${@}" >/dev/null 2>&1; then
+    if [[ -n "${maketar}" ]]; then
+      pull_product ${cetprod} ${cetver} ${cettar}
+    elif (( ${force:-0} )); then
+      pull_product ${cetprod} ${cetver} ${cettar}
+    else
+      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      return 1
+    fi
+  else
+    pull_product ${cetprod} ${cetver} ${cettar}
+  fi
+  # check again
   if ups exist ${cetprod} ${cetver} "${@}" >/dev/null 2>&1; then
     if (( ${force:-0} )); then
       echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
@@ -985,7 +1011,21 @@ function build_cet() {
   else
     pkgtar=${cetprod}-${cdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
   fi
-  pull_product ${cetprod} ${cetver} ${pkgtar}
+  # check and pull
+  if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
+    if [[ -n "${maketar}" ]]; then
+      pull_product ${cetprod} ${cetver} ${pkgtar}
+    elif (( ${force:-0} )); then
+      pull_product ${cetprod} ${cetver} ${pkgtar}
+    else
+      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      pname=${cetprod}; pver=${cetver}; pquals=${pquals}; add_to_manifest
+      return 1
+    fi
+  else
+    pull_product ${cetprod} ${cetver} ${pkgtar}
+  fi
+  # check again
   if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
     if (( ${force:-0} )); then
       echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
