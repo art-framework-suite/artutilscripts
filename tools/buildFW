@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.02.00"
+  echo "$(basename ${0}) 2.02.01"
 }
 
 ########################################################################
@@ -1496,6 +1496,7 @@ function build_bundle() {
   else
     this_bundle_config=${this_bundle_name}-cfg-${this_bundle_dot_version}
   fi
+  classic_bundle_config=${this_bundle_name}-buildcfg-${this_bundle_dot_version}
   echo "pull and build ${this_bundle}"
   curl --fail --silent --location --insecure \
        -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_config}  || \
@@ -1664,6 +1665,7 @@ if [[ -n "$bundle" ]]; then
   else
     # see if we can download the build config
     mybundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${bundle}
+    my_classic_bundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${classic_bundle}
     echo "pull ${bundle}"
     cd ${product_topdir}
     curl --fail --silent --location --insecure -O ${mybundle}  || \
@@ -1671,16 +1673,25 @@ if [[ -n "$bundle" ]]; then
 INFO: pull of ${mybundle} failed
 EOF
       }
-    if [ ! -e ${product_topdir}/${bundle} ]; then
-      echo "INFO: failed to download ${bundle}" 
+    curl --fail --silent --location --insecure -O ${my_classic_bundle}  || \
+      { cat 1>&2 <<EOF
+INFO: pull of ${my_classic_bundle} failed
+EOF
+      }
+    if [ -e ${product_topdir}/${bundle} ]; then
+      full_bundle_name="${product_topdir}/${bundle}"
+      bundle_dir="${product_topdir}"
+    elif [ -e ${product_topdir}/${classic_bundle} ]; then
+      full_bundle_name="${product_topdir}/${classic_bundle}"
+      bundle_dir="${product_topdir}"
+      use_classic=true
+    else
+      echo "INFO: failed to download ${bundle} or ${classic_bundle}" 
       echo "ERROR: Could not find specified bundle \"${scriptdir}/${bundle}\"." 1>&2
       echo "ERROR: or \"${product_topdir}/${bundle}\"." 1>&2
       echo "Have these cfg files:"
       ls ${scriptdir}/*cfg* ${product_topdir}/*cfg*
       exit 1
-    else
-      full_bundle_name="${product_topdir}/${bundle}"
-      bundle_dir="${product_topdir}"
     fi
   fi
 else 
