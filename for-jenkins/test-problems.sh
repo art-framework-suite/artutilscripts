@@ -17,12 +17,16 @@ echo
 working_dir=${WORKSPACE}
 build_type=${BUILDTYPE}
 
-version=v4_2_5
-artver=v1_12_05
+source /grid/fermiapp/products/uboone/setup_uboone.sh || exit 1
+source /grid/fermiapp/products/dune/setup_dune.sh || exit 1
+echo $PRODUCTS
 
-echo 
-printenv
 echo
+ups list -aK+ larbatch v01_26_02
+ups verify -a larbatch v01_26_02
+echo
+ups list -aK+ larbatch v01_26_03
+ups verify -a larbatch v01_26_03
 
 
 exit 0
