@@ -19,8 +19,12 @@ build_type=${BUILDTYPE}
 
 source /grid/fermiapp/products/uboone/setup_uboone.sh || exit 1
 source /grid/fermiapp/products/dune/setup_dune.sh || exit 1
-echo $PRODUCTS
 
+export PRODUCTS=/Users/macdev/workspace/lar_ci_test/label_exp/OSX-10.10/label_exp2/swarm/localProducts_larsoft_lar_ci_e10_prof:/grid/fermiapp/products/dune:/grid/fermiapp/products/larsoft:/grid/fermiapp/products/common/db:/grid/fermiapp/products/lariat:/grid/fermiapp/products/argoneut:/grid/fermiapp/products/uboone:/cvmfs/uboone.opensciencegrid.org/products
+
+
+echo
+echo $PRODUCTS
 echo
 ups list -aK+ larbatch v01_26_02
 ups verify -a larbatch v01_26_02
