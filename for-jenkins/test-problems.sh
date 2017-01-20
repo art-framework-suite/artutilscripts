@@ -33,6 +33,8 @@ echo
 ups list -aK+ larbatch v01_26_03
 ups verify -a larbatch v01_26_03
 ups depend larbatch v01_26_03
+echo
+setup -B larbatch v01_26_03
 
 
 exit 0
