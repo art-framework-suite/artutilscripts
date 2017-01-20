@@ -28,9 +28,11 @@ echo $PRODUCTS
 echo
 ups list -aK+ larbatch v01_26_02
 ups verify -a larbatch v01_26_02
+ups depend larbatch v01_26_02
 echo
 ups list -aK+ larbatch v01_26_03
 ups verify -a larbatch v01_26_03
+ups depend larbatch v01_26_03
 
 
 exit 0
