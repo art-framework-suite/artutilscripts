@@ -45,10 +45,15 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 d14_ok=true
+d16_ok=true
 
 case ${qual_set} in
-  e10) basever=v4_9_3a ;;
-  e12) basever=v6_2_0 ;;
+  e10) basever=v4_9_3a
+       d16_ok=false
+       ;;
+  e12) basever=v6_2_0
+       d16_ok=false
+       ;;
   e14) basever=v6_3_0 ;;
   *)
     usage
@@ -70,9 +75,14 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-if [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  if [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    exit 0
+  fi
+  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
     exit 0
   fi
 fi
