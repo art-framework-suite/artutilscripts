@@ -9,19 +9,6 @@ usage()
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
        $(basename ${0}) <version> <qual_set> <build_type>
-
-Options:
-
-  -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e10, e12, e14
-
-  build_type       debug, prof
-
 EOF
 }
 
@@ -44,14 +31,18 @@ version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d16_ok=true
+
 case ${qual_set} in
   e10) 
     basequal=e10
     basever=v4_9_3a
+    d16_ok=false
     ;;
   e12) 
     basequal=e12
     basever=v6_2_0
+    d16_ok=false
     ;;
   e14)
     basequal=e14
@@ -79,8 +70,13 @@ then
   xcver=`xcodebuild -version | grep Xcode`
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
-  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-  exit 0
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    exit 0
+  fi
+  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    exit 0
   fi
 fi
 
@@ -102,8 +98,8 @@ elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
   # check XCode version
-  xcodebuild -version
-  xcode-select -v
+  #xcodebuild -version
+  #xcode-select -v
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -126,16 +122,18 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 set -x
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
+##curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+##chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source geant4-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of geant4-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
+##./pullProducts ${blddir} source geant4-${version} || \
+##      { cat 1>&2 <<EOF
+##ERROR: pull of geant4-${version} failed
+##EOF
+##        exit 1
+##      }
+##mv ${blddir}/*source* ${srcdir}/
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
 
 # now start the build
 cd ${blddir} || exit 1
