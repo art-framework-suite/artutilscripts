@@ -144,6 +144,7 @@ echo "begin build"
 echo
  ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
 { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+  mv ${blddir}/*source* ${srcdir}/
   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
   exit 1 
 }
@@ -151,6 +152,7 @@ if [ "${flvr}" != "d13" ]
 then
    ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
     exit 1 
   }
@@ -159,6 +161,7 @@ if [ "${OS}" != "Darwin" ]
 then
    ./buildFW -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
     exit 1 
   }
@@ -167,6 +170,7 @@ fi
 echo
 echo "move files"
 echo
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
