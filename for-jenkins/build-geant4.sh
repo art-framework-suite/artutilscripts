@@ -145,6 +145,7 @@ echo
  ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
 { mv ${blddir}/*.log  $WORKSPACE/copyBack/
   mv ${blddir}/*source* ${srcdir}/
+  mv ${blddir}/*noarch* ${srcdir}/
   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
   exit 1 
 }
@@ -153,6 +154,7 @@ then
    ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
     exit 1 
   }
@@ -162,6 +164,7 @@ then
    ./buildFW -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
     exit 1 
   }
@@ -171,6 +174,7 @@ echo
 echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
+mv ${blddir}/*noarch* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
