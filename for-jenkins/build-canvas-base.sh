@@ -9,19 +9,6 @@ usage()
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
        $(basename ${0}) <version> <qual_set> <build_type>
-
-Options:
-
-  -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e6, e7, e9
-
-  build_type       debug, prof
-
 EOF
 }
 
@@ -80,16 +67,8 @@ case ${build_type} in
     exit 1
 esac
 
-# create directories so artifact copy does not fail on early exit
-srcdir=${working_dir}/source
-blddir=${working_dir}/build
-# start with clean directories
-rm -rf ${blddir}
-rm -rf ${srcdir}
+# create copyBack so artifact copy does not fail on early exit
 rm -rf $WORKSPACE/copyBack 
-# now make the dfirectories
-mkdir -p ${srcdir} || exit 1
-mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 # check XCode
@@ -155,6 +134,15 @@ echo ""
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
+
+srcdir=${working_dir}/source
+blddir=${working_dir}/build
+# start with clean directories
+rm -rf ${blddir}
+rm -rf ${srcdir}
+# now make the dfirectories
+mkdir -p ${srcdir} || exit 1
+mkdir -p ${blddir} || exit 1
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1

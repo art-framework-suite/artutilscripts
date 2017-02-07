@@ -9,19 +9,6 @@ usage()
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
        $(basename ${0}) <version> <qual_set> <build_type>
-
-Options:
-
-  -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e6, e7, e9
-
-  build_type       debug, prof
-
 EOF
 }
 
@@ -39,7 +26,6 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-#working_dir=/data/build/artdev-${dotver}/${qualdir}/${build_type}
 working_dir=${WORKSPACE}
 version=${ARTVER}
 qual_set="${QUAL}"
@@ -47,14 +33,34 @@ build_type=${BUILDTYPE}
 canver=${CANVER}
 
 d14_ok=true
+d16_ok=true
+basequal=${qual_set}
 
 case ${qual_set} in
-  e6) basever=v4_9_1 
-      d14_ok=false;;
-  e7) basever=v4_9_2a ;;
-  e9) basever=v4_9_3 ;;
-  e10) basever=v4_9_3a ;;
-  e14) basever=v6_3_0 ;;
+  e6)
+    basever=v4_9_1 
+    d14_ok=false
+    d16_ok=false
+    ;;
+  e7)
+    basever=v4_9_2a
+    d16_ok=false
+    ;;
+  e9)
+    basever=v4_9_3
+    d16_ok=false
+    ;;
+  e10) 
+    basever=v4_9_3a
+    d16_ok=false
+    ;;
+  e12) 
+    basever=v6_2_0
+    d16_ok=false
+    ;;
+  e14)
+    basever=v6_3_0
+    ;;
   *)
     usage
     exit 1
@@ -68,8 +74,11 @@ case ${build_type} in
     exit 1
 esac
 
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 # check XCode
-basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
@@ -77,55 +86,26 @@ then
   xcver=`xcodebuild -version | grep Xcode`
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
-  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-  exit 0
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-case ${version} in
-  v1_17_08) 
-   oldver=v1_17_07
-   canver=none
-   ;;
-  v2_00_02) 
-   oldver=v2_00_00
-   ;;
-  v2_00_03) 
-   oldver=v2_00_02
-   ;;
-  v2_01_02) 
-   oldver=v2_00_02
-   ;;
-  v2_02_00) 
-   oldver=v2_01_02
-   ;;
-  v2_02_01) 
-   oldver=v2_02_00
-   ;;
-  v2_02_02) 
-   oldver=v2_02_01
-   ;;
-  v2_03_00) 
-   oldver=v2_02_02
-   ;;
-  v2_04_00) 
-   oldver=v2_03_00
-   ;;
-  v2_04_01) 
-   oldver=v2_04_00
-   ;;
-  v2_05_00)
-   oldver=v2_04_01
-   ;;
-  v2_06_00)
-   oldver=v2_05_00
-   ;;
-  *)
-   oldver=v2_06_00
-esac
 
-echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the art distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
 ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
@@ -163,41 +143,17 @@ set -x
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
-
 # start with clean directories
 rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${basever} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${basever} failed
-EOF
-        exit 1
-      }
-if [ ${canver} = "none" ]; then
-./pullProducts ${blddir} source artbase-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of artbase-${version} failed
-EOF
-        exit 1
-      }
-else
-./pullProducts ${blddir} source canvas_base-${canver} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of canvas_base-${canver} failed
-EOF
-        exit 1
-      }
-fi
 ./pullProducts ${blddir} source art-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${version} failed
@@ -207,13 +163,6 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-if [ ${canver} = "none" ]; then
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} art-${oldver} ${qual_set} ${build_type} 
-./pullProducts ${blddir} ${flvr} art_product_stack-${version} ${qual_set} ${build_type} 
-fi
-
 echo
 echo "begin build"
 echo
@@ -225,11 +174,14 @@ if [ ${canver} = "none" ]; then
 else
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*noarch* ${srcdir}/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 fi
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
@@ -238,6 +190,7 @@ fi
 echo
 echo "move files"
 echo
+mv ${blddir}/*noarch* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
@@ -245,7 +198,5 @@ echo "cleanup"
 echo
 rm -rf ${blddir}
 rm -rf ${srcdir}
-
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 exit 0
