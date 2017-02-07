@@ -45,11 +45,28 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 d14_ok=true
+d16_ok=true
 
 case ${qual_set} in
-  e9) basever=v4_9_3 ;;
-  e10) basever=v4_9_3a ;;
-  e14) basever=v6_3_0 ;;
+  e9)
+    basequal=e9
+    basever=v4_9_3
+    d16_ok=false
+    ;;
+  e10) 
+    basequal=e10
+    basever=v4_9_3a
+    d16_ok=false
+    ;;
+  e12) 
+    basequal=e12
+    basever=v6_2_0
+    d16_ok=false
+    ;;
+  e14)
+    basequal=e14
+    basever=v6_3_0
+    ;;
   *)
     usage
     exit 1
@@ -63,6 +80,18 @@ case ${build_type} in
     exit 1
 esac
 
+# create directories so artifact copy does not fail on early exit
+srcdir=${working_dir}/source
+blddir=${working_dir}/build
+# start with clean directories
+rm -rf ${blddir}
+rm -rf ${srcdir}
+rm -rf $WORKSPACE/copyBack 
+# now make the dfirectories
+mkdir -p ${srcdir} || exit 1
+mkdir -p ${blddir} || exit 1
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 # check XCode
 basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
@@ -73,10 +102,18 @@ then
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
     exit 0
-  elif [[ ${basequal} == e10 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
 fi
@@ -119,25 +156,9 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
-srcdir=${working_dir}/source
-blddir=${working_dir}/build
-
-# start with clean directories
-rm -rf ${blddir}
-rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
-# now make the dfirectories
-mkdir -p ${srcdir} || exit 1
-mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
-
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/canvas_product_stack/${version}/buildcfg/canvas_product_stack-cfg-${dotver} || exit 1
-chmod +x canvas_product_stack-cfg-${dotver}
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/canvas_base/${version}/buildcfg/canvas_base-cfg-${dotver} || exit 1
-chmod +x canvas_base-cfg-${dotver}
 # source code tarballs MUST be pulled first
 ./pullProducts ${blddir} source canvas_base-${version} || \
       { cat 1>&2 <<EOF
@@ -157,6 +178,7 @@ echo
  }
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
@@ -164,6 +186,7 @@ echo
 echo
 echo "move files"
 echo
+mv ${blddir}/*noarch* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
