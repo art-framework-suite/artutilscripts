@@ -54,6 +54,7 @@ case ${qual_set} in
   e7) basever=v4_9_2a ;;
   e9) basever=v4_9_3 ;;
   e10) basever=v4_9_3a ;;
+  e14) basever=v6_3_0 ;;
   *)
     usage
     exit 1
@@ -114,8 +115,14 @@ case ${version} in
   v2_04_01) 
    oldver=v2_04_00
    ;;
+  v2_05_00)
+   oldver=v2_04_01
+   ;;
+  v2_06_00)
+   oldver=v2_05_00
+   ;;
   *)
-   oldver=v2_04_00
+   oldver=v2_06_00
 esac
 
 echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
