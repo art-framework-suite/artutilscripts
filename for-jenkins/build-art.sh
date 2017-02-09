@@ -139,8 +139,6 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-set -x
-
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
@@ -149,6 +147,8 @@ rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+
+set -x
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
