@@ -44,41 +44,19 @@ version=${NUVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d14_ok=true
+d16_ok=true
+basequal=${qual_set}
+
 case ${qual_set} in
-  e6) 
-     basequal=e6
-     artver=v1_16_00
-     basever=v4_9_1
-  ;;
-  e7) 
-     basequal=e7
-     artver=v1_16_00
-     basever=v4_9_2a
-  ;;
-  e9) 
-     basequal=e9
-     artver=v1_16_00
-     basever=v4_9_3
-  ;;
-  e9-r5) 
-     basequal=e9
-     artver=v1_17_03
-     basever=v4_9_3
-     extra="-l r5"
-  ;;
-  e9-r6) 
-     basequal=e9
-     artver=v1_18_01
-     basever=v4_9_3
-     extra="-l r6"
-  ;;
-  e10) 
-     basequal=e10
-     artver=v2_03_00
-     basever=v4_9_3a
-     canver=v1_04_06
-     oldver=v2_03_00
-  ;;
+  e6)
+     d14_ok=false
+     d16_ok=false
+     ;;
+  e7) d16_ok=false ;;
+  e9) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e14) ;;
   *)
     usage
     exit 1
@@ -92,16 +70,32 @@ case ${build_type} in
     exit 1
 esac
 
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 # check XCode
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]] 
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
-  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-  exit 0
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
 fi
 
@@ -122,6 +116,14 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+  # set locale
+  echo
+  locale
+  echo
+  export LANG=C
+  export LC_ALL=$LANG
+  locale
+  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -140,17 +142,13 @@ srcdir=${working_dir}/source
 # start with clean directories
 rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/nubase/${version}/buildcfg/nubase-cfg-${dotver} || exit 1
-chmod +x nubase-cfg-${dotver}
 # source code tarballs MUST be pulled first
 ./pullProducts ${blddir} source nubase-${version} || \
       { cat 1>&2 <<EOF
@@ -166,7 +164,6 @@ echo "begin build"
 echo
 ./buildFW -t -b ${basequal} ${blddir} ${build_type} nubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 
@@ -180,7 +177,5 @@ echo "cleanup"
 echo
 rm -rf ${blddir}
 rm -rf ${srcdir}
-
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 exit 0
