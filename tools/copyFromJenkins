@@ -24,12 +24,13 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.04.01"
+  echo "$(basename ${0}) 1.04.02"
 }
 
 build_num=lastSuccessfulBuild
 qual_ii=0
 use_node=false
+have_swarm=true
 while getopts :b:f:t:m:n:q:hV OPT; do
   case ${OPT} in
     b)
@@ -146,6 +147,12 @@ then
   esac
 else
   os_array=(${build_os})
+  # if this is not a fnal.gov machine, turn off swarm
+  if [ ${build_os} ~= "fnal.gov" ]; then
+    have_swarm=true
+  else
+    have_swarm=false
+  fi
 fi
 
 echo "copy ${project} ${build_type} ${build_os}"
@@ -170,7 +177,11 @@ for (( i=0; i<${#os_array[@]}; i++ )); do
             qtype="QUAL=${qual_array[$l]},"
         fi
 
+        if [[ ${have_swarm} == true ]]; then
 	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${build_num}/artifact/copyBack/"
+        else
+	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=${OS}/${build_num}/artifact/copyBack/"
+        fi
         echo
         echo ${url}
 	artifacts=(`curl -F "web=/dev/null;type=text/html" "${url}" \
