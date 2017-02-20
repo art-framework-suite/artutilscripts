@@ -59,6 +59,18 @@ mkdir -p ${blddir} || exit 1
 mkdir -p ${copydir} || exit 1
 
 cd ${blddir} || exit 1
+# pull the basics 
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullPackage || exit 1
+chmod +x pullPackage
+# pull ups
+./pullPackage ${blddir} ${flvr} ups-v5_2_0 || \
+      { cat 1>&2 <<EOF
+ERROR: pull of ${flvr} ups-v5_2_0 failed
+EOF
+        exit 1
+      }
+
+cd ${blddir} || exit 1
 # pull source
 rm -rf ${blddir}/sqlite
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/sqlite/${sqver}/sqlite-${sqdotver}-source.tar.bz2 || exit 1
