@@ -60,12 +60,12 @@ mkdir -p ${copydir} || exit 1
 
 cd ${blddir} || exit 1
 # pull the basics 
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullPackage || exit 1
-chmod +x pullPackage
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
+chmod +x pullProducts
 # pull ups
-./pullPackage ${blddir} ${flvr} ups-v5_2_0 || \
+./pullProducts ${blddir} ${flvr} build_base-v6_3_0 e14 prof || \
       { cat 1>&2 <<EOF
-ERROR: pull of ${flvr} ups-v5_2_0 failed
+ERROR: pull of ${flvr} build_base-v6_3_0 failed
 EOF
         exit 1
       }
