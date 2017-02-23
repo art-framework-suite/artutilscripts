@@ -32,156 +32,204 @@ version=${NUVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
-d16_ok=false
+d14_ok=true
+d16_ok=true
 
 case ${qual_set} in
   s13-e6) 
      basequal=e6
      squal=s13
+     d14_ok=false
+     d16_ok=false
   ;;
   s13-e7) 
      basequal=e7
      squal=s13
+     d16_ok=false
   ;;
   s14-e6) 
      basequal=e6
      squal=s14
+     d16_ok=false
   ;;
   s14-e7) 
      basequal=e7
      squal=s14
+     d16_ok=false
   ;;
   s15-e6) 
      basequal=e6
      squal=s15
+     d16_ok=false
   ;;
   s15-e7) 
      basequal=e7
      squal=s15
+     d16_ok=false
   ;;
   s16-e9) 
      basequal=e9
      squal=s16
+     d16_ok=false
   ;;
   s16-e7) 
      basequal=e7
      squal=s16
+     d16_ok=false
   ;;
   s18-e9) 
      basequal=e9
      squal=s18
+     d16_ok=false
   ;;
   s18-e7) 
      basequal=e7
      squal=s18
+     d16_ok=false
   ;;
   s20-e9) 
      basequal=e9
      squal=s20
+     d16_ok=false
   ;;
   s20-e7) 
      basequal=e7
      squal=s20
+     d16_ok=false
   ;;
   s21-e9) 
      basequal=e9
      squal=s21
+     d16_ok=false
   ;;
   s21-e7) 
      basequal=e7
      squal=s21
+     d16_ok=false
   ;;
   s22-e9) 
      basequal=e9
      squal=s22
+     d16_ok=false
   ;;
   s23-e9) 
      basequal=e9
      squal=s23
+     d16_ok=false
   ;;
   s21-e9-r5) 
      basequal=e9
      squal=s21
+     d16_ok=false
   ;;
   s23-e9-r6) 
      basequal=e9
      squal=s23
+     d16_ok=false
   ;;
   s24-e9) 
      basequal=e9
      squal=s24
+     d16_ok=false
   ;;
   s24-e7) 
      basequal=e7
      squal=s24
+     d16_ok=false
   ;;
   s25-e9) 
      basequal=e9
      squal=s25
+     d16_ok=false
   ;;
   s25-e9-r6) 
      basequal=e9
      squal=s25
+     d16_ok=false
   ;;
   s26-e9) 
      basequal=e9
      squal=s26
+     d16_ok=false
   ;;
   s26-e7) 
      basequal=e7
      squal=s26
+     d16_ok=false
   ;;
   s28-e7) 
      basequal=e7
      squal=s28
+     d16_ok=false
   ;;
   s28-e9) 
      basequal=e9
      squal=s28
+     d16_ok=false
   ;;
   s30-e9) 
      basequal=e9
      squal=s30
+     d16_ok=false
   ;;
   s31-e9) 
      basequal=e9
      squal=s31
+     d16_ok=false
   ;;
   s33-e10) 
      basequal=e10
      squal=s33
+     d16_ok=false
   ;;
   s36-e10) 
      basequal=e10
      squal=s36
+     d16_ok=false
   ;;
   s35-e10) 
      basequal=e10
      squal=s35
+     d16_ok=false
   ;;
   s38-e10) 
      basequal=e10
      squal=s38
+     d16_ok=false
   ;;
   s39-e10) 
      basequal=e10
      squal=s39
+     d16_ok=false
   ;;
   s41-e10) 
      basequal=e10
      squal=s41
+     d16_ok=false
   ;;
   s42-e10) 
      basequal=e10
      squal=s42
+     d16_ok=false
   ;;
   s43-e10) 
      basequal=e10
      squal=s43
+     d16_ok=false
   ;;
   s44-e10) 
      basequal=e10
      squal=s44
+     d16_ok=false
+  ;;
+  s46-e10)
+     basequal=e10
+     squal=s46
+     d16_ok=false
+  ;;
+  s46-e14)
+     basequal=e14
+     squal=s46
   ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
