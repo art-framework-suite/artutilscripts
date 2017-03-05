@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.03"
+  echo "$(basename ${0}) 1.02.04"
 }
 
 ########################################################################
@@ -446,7 +446,7 @@ libreadline-dev
 libgl1-mesa-dev
 libglu1-mesa-dev
 libX11-dev
-libXmu-dev
+libxmu-dev
 libxpm-dev
 libxft-dev
 libxext-dev
