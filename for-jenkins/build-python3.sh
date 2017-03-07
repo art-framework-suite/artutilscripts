@@ -19,6 +19,7 @@ fi
 
 case ${version} in
  v2_7_13c ) sqver=v3_17_00_00 ;;
+ v2_7_13d ) sqver=v3_16_02_00a ;;
  v3_5_3 ) sqver=v3_16_02_00a ;;
  * )
     echo "ERROR: unrecognized version ${version}"
