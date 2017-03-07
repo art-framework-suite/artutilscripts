@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# build python3 and sqlite
+# build python and sqlite
 
 working_dir=${WORKSPACE}
 product=python
@@ -18,6 +18,7 @@ then
 fi
 
 case ${version} in
+ v2_7_13c ) sqver=v3_17_00_00 ;;
  v3_5_3 ) sqver=v3_16_02_00a ;;
  * )
     echo "ERROR: unrecognized version ${version}"
