@@ -148,7 +148,7 @@ then
 else
   os_array=(${build_os})
   # if this is not a fnal.gov machine, turn off swarm
-  if [ ${build_os} ~= "fnal.gov" ]; then
+  if [[ ${build_os} =~ "fnal.gov" ]]; then
     have_swarm=true
   else
     have_swarm=false
