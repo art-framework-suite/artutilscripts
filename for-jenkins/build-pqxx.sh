@@ -140,7 +140,7 @@ echo
 echo "begin build"
 echo
 set -x
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} pqxx-${version} || \
+./buildFW -t -b ${qual_set} -l ${pyqual} ${blddir} ${build_type} pqxx-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
