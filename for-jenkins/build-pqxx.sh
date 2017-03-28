@@ -3,7 +3,7 @@
 # build python and sqlite
 
 working_dir=${WORKSPACE}
-version=v5_0_1
+version=v5_0_1a
 pqver=v9_5_5
 pyver=${PYVER}
 qual_set="${QUAL}"
