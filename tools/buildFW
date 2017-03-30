@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.02.01"
+  echo "$(basename ${0}) 2.02.02"
 }
 
 ########################################################################
@@ -922,13 +922,25 @@ function build_cet_detail() {
   local cetprod=$1
   local cetver=$2
   local basequal=$3
+  local quals
+  if [[ -n "${3}" ]]; then
+    if [[ "${3}" == "-nq-" ]]; then
+    basequal=""
+    quals=""
+    else
+    quals=${3//+/}:${build_type}
+    fi
+  else
+    basequal=""
+    quals=""
+  fi
   bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
 
   ##ensure_cetpkgsupport || return $?
   local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
                             ${product_topdir}/${cetprod}/${cetver}/src/ups/product_deps 2>/dev/null)
   [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
-  prep_build ${cetprod} ${cetver} ${basequal}:${build_type} || return 0
+  prep_build ${cetprod} ${cetver} ${quals} || return 0
 
   local sourcedir="${product_topdir}/${pname}/${pver}/src"
   local builddir="${product_topdir}/${pname}/${pver}/build-${flvr}${tarquals:+-${tarquals}}"
@@ -969,7 +981,7 @@ function build_cet_detail() {
 # Build a package known to use the CET CMake build system.
 function build_cet() {
   unset curr_flvr
-  while getopts :p:n OPT; do
+  while getopts :f:p:n OPT; do
     case $OPT in
       f)
         curr_flvr="$OPTARG"
@@ -993,17 +1005,23 @@ function build_cet() {
   local cetver=$2
   local quals
   if [[ -n "${3}" ]]; then
+    if [[ "${3}" == "-nq-" ]]; then
+    quals=""
+    pquals=""
+    tarquals=""
+    else
     #local noplusquals=$(sort_quals ${1//+/})
     local noplusquals=${3//+/}:${build_type}
-    shift
     tarquals=$(tar_qualstring "${noplusquals}")
     quals=" -q +${tarquals//-/:+}"
     pquals=" -q ${tarquals//-/:}"
+    fi
   else
     quals=""
     pquals=""
     tarquals=""
   fi
+  shift
   local start=$(date +%s)
   local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
   if [[ "${curr_flvr}" == "NULL" ]]; then
