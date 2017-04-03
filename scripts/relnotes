@@ -73,14 +73,17 @@ if (lc $package eq "art") { # Want Art Suite release notes.
     vpage($dot_version),
       ".\n\n";
   print <<EOF;
-h3. New features:
+h3{background:blue}. %{color:white}&nbsp;New features%
 
+h4. %{color:blue}Feature 1...%
 
-h3. Bug fixes:
+h3{background:red}. %{color:white}&nbsp;Breaking changes%
 
+h4. %{color:red}Change 1...%
 
-h3. Known issues:
+h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
+h3{background:purple}. %{color:white}&nbsp; Known issues%
 
 EOF
   print map { my $package = $_;
