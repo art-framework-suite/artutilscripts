@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.02.02"
+  echo "$(basename ${0}) 2.02.03"
 }
 
 ########################################################################
@@ -518,19 +518,25 @@ function pull_product()
    mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
    echo "pull ${mytar}"
    cd ${product_topdir}
+   local mytar_alt=${mytar/sl7/slf7}
+   local mydist_alt=${mydist/sl7/slf7}
    curl --fail --silent --location --insecure -O ${mydist}  || \
-   curl --fail --silent --location --insecure -O ${mydist/slf7/sl7}  || \
+   curl --fail --silent --location --insecure -O ${mydist_alt}  || \
       { cat 1>&2 <<EOF
 INFO: pull of ${mydist} failed
 EOF
         return 0
       }
-   if [ ! -e ${product_topdir}/${mytar} ]; then
+   if [ -e ${product_topdir}/${mytar} ] ; then
+     cd ${product_topdir}
+     tar xf ${product_topdir}/${mytar} || return 0
+   elif [ -e ${product_topdir}/${mytar_alt} ] ; then
+     cd ${product_topdir}
+     tar xf ${product_topdir}/${mytar_alt} || return 0
+   else
      echo "INFO: could not find ${product_topdir}/${mytar}"
      return 0
    fi
-   cd ${product_topdir}
-   tar xf ${product_topdir}/${mytar} || return 0
    return 0
 }
 
@@ -617,7 +623,7 @@ EOF
       elif [ "${flvr}" = "Linux64bit+2.6-2.12" ]; then
           mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
       elif [ "${flvr}" = "Linux64bit+3.10-2.17" ]; then
-          mytar=${product}-${dotversion}-slf7-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-sl7-x86_64${qualdir}.tar.bz2
       elif [ "${flvr}" = "Linux64bit+3.0-2.11.3" ]; then
           mytar=${product}-${dotversion}-su11-x86_64${qualdir}.tar.bz2
       elif [ "${flvr}" = "Linux64bit+3.13-2.19" ]; then
