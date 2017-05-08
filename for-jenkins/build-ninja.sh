@@ -5,8 +5,8 @@
 working_dir=${WORKSPACE}
 version=${VERS}
 pyver=${PYVER}
-qual_set="${QUAL}"
-build_type=${BUILDTYPE}
+#qual_set="${QUAL}"
+#build_type=${BUILDTYPE}
 
 if [ -z ${working_dir} ]
 then
@@ -32,25 +32,8 @@ esac
 
 d14_ok=true
 d16_ok=true
-basequal=${qual_set}
-
-case ${qual_set} in
-  e10) basever=v4_9_3a 
-       d16_ok=false
-      ;;
-  e14) basever=v6_3_0 ;;
-  *)
-    echo "ERROR: unrecognized qualifier ${qual_set}"
-    exit 1
-esac
-
-case ${build_type} in
-  debug) qflag="-d" ;;
-  prof) qflag="-p" ;;
-  *)
-    echo "ERROR: unrecognized build type ${build_type}"
-    exit 1
-esac
+basequal=e14
+build_type=prof
 
 # create copyBack so artifact copy does not fail on early exit
 rm -rf $WORKSPACE/copyBack 
@@ -62,23 +45,6 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -136,7 +102,7 @@ echo
 echo "begin build"
 echo
 set -x
-./buildFW -t -b ${qual_set} -l ${pyqual} ${blddir} ${build_type} ninja-${version} || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} ninja-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
