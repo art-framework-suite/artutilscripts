@@ -102,7 +102,7 @@ echo
 echo "begin build"
 echo
 set -x
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} ninja-${version} || \
+./buildFW -t -b ${basequal} ${blddir} ${build_type} ninja-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
