@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # copy files from SciSoft to /pnfs/scisoft
-# this must be done as user scisoft on woof
+# this must be done as user scisoft on oink
 # transfer the directory structure from SciSoft to /pnfs/scisoft
 #
 # This script will accept a single file, but not wildcards.
@@ -68,11 +68,11 @@ check_file_type()
 my_username=`whoami`
 my_host=`hostname`
 if [[ ${my_username} != "scisoft" ]]; then
-  echo "ERROR: you must be logged in as scisoft on woof to use this script"
+  echo "ERROR: you must be logged in as scisoft on oink to use this script"
   exit 1
 fi
-if [[ ${my_host} != "woof.fnal.gov" ]]; then
-  echo "ERROR: you must be logged in as scisoft on woof to use this script"
+if [[ ${my_host} != "oink.fnal.gov" ]]; then
+  echo "ERROR: you must be logged in as scisoft on oink to use this script"
   exit 1
 fi
 
