@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.02.03"
+  echo "$(basename ${0}) 2.03.00"
 }
 
 ########################################################################
@@ -690,27 +690,30 @@ function bootstrap_cet() {
 # Actually ensure the presence of a particular support package (wrapped
 # to ensure good pass-fail semantics).
 function build_with_cmake_detail() {
-  while getopts :f:v: OPT; do
+  while getopts :f:q:v: OPT; do
     case $OPT in
       f)
-       local farg=(-f "$OPTARG")
+        local farg=(-f "$OPTARG")
+        ;;
+      q)
+        local full_quals="${OPTARG}"
         ;;
       v)
-       local cmake_ver="${OPTARG}"
-       ;;
+        local cmake_ver="${OPTARG}"
+        ;;
       *)
         echo "Unrecognized option $OPT" 1>&2
-        echo "usage: ${FUNCNAME} [-f ARG] [-v] [--] ARGS..." 1>&2
+        echo "usage: ${FUNCNAME} [-f ARG] [-q ARG] [-v ARG] [--] ARGS..." 1>&2
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
   OPTIND=1
-  local cetprod=${1}
-  local cetver=${2}
+  local cetprod=${1}; shift
+  local cetver=${1}; shift
   local compext=.bz2
   bootstrap_cet ${cetprod} ${cetver} || return $?
-  prep_build "${farg[@]}" ${cetprod} ${cetver} || return 0
+  prep_build "${farg[@]}" ${cetprod} ${cetver} ${full_quals} || return 0
   local sourcedir="${product_topdir}/${pname}/${pver}/src"
   local builddir="${product_topdir}/${pname}/${pver}/build/"
   if [[ -z "${cmake_ver}" ]]; then
@@ -732,7 +735,8 @@ EOF
    { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; return 1; }
   echo "INFO: Installing ${cetprod} ${cetver}."
   ( cd ${builddir} && \
-    cmake -DCMAKE_INSTALL_PREFIX="${product_topdir}" "${sourcedir}" || exit $?
+    cmake -DCMAKE_INSTALL_PREFIX="${product_topdir}" "${@}" "${sourcedir}" || \
+      exit $?
     make install || exit $?
     if [[ -n "${maketar}" ]]; then
       make package && \
@@ -747,16 +751,19 @@ EOF
 # build a package with cmake directly
 # e.g., cosmosis_ups
 function build_with_cmake() {
-  while getopts :f:v: OPT; do
+  while getopts :f:q:v: OPT; do
     case $OPT in
       f)
        local farg=(-f "$OPTARG")
+       ;;
+      q)
+       local qarg=(-q "$OPTARG")
        ;;
       v)
        local varg=(-v "$OPTARG")
        ;;
       *)
-        echo "usage: ${FUNCNAME} [-f ARG] [-v ARG] [--] ARGS..."
+        echo "usage: ${FUNCNAME} [-f ARG] [-q ARG] [-v ARG] [--] ARGS..."
         exit 2
     esac
   done
@@ -766,7 +773,7 @@ function build_with_cmake() {
   local cetver=${2}
   in_manifest ${cetprod} ${cetver} && return
   local start=$(date +%s)
-  build_with_cmake_detail "${farg[@]}" "${varg[@]}" "${@}"; passfail
+  build_with_cmake_detail "${farg[@]}" "${qarg[@]}" "${varg[@]}" "${@}"; passfail
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
