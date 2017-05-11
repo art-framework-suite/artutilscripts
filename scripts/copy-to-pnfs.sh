@@ -79,22 +79,8 @@ check_file_type()
   fi
 }
 
-my_username=`whoami`
-my_host=`hostname`
-if [[ ${my_username} != "scisoft" ]]; then
-  echo "ERROR: you must be logged in as scisoft on oink to use this script"
-  exit 1
-fi
-if [[ ${my_host} != "oink.fnal.gov" ]]; then
-  echo "ERROR: you must be logged in as scisoft on oink to use this script"
-  exit 1
-fi
-if (( $# < 1 )); then
-  usage
-  exit 1
-fi
-
-for scisoft_directory in $@; do
+find_pnfs_top()
+{
 pnfs_top="UNKOWN"
 if [[ ${scisoft_directory} == "/nasroot/SciSoft/packages/"* ]]; then
   pnfs_top="/pnfs/scisoft/packages/"
@@ -116,7 +102,10 @@ if [[ ${pnfs_top} == "UNKOWN" ]]; then
   usage
   exit 1
 fi
+}
 
+check_files()
+{
 echo "checking files in ${scisoft_directory}"
 #file_list=`/bin/ls ${scisoft_directory}`
 file_list=`/bin/find ${scisoft_directory}`
@@ -129,6 +118,26 @@ for fn in ${file_list}; do
     #check_file_type  ${scisoft_directory}/${fn}
   fi
 done
+}
+
+my_username=`whoami`
+my_host=`hostname`
+if [[ ${my_username} != "scisoft" ]]; then
+  echo "ERROR: you must be logged in as scisoft on oink to use this script"
+  exit 1
+fi
+if [[ ${my_host} != "oink.fnal.gov" ]]; then
+  echo "ERROR: you must be logged in as scisoft on oink to use this script"
+  exit 1
+fi
+if (( $# < 1 )); then
+  usage
+  exit 1
+fi
+
+for scisoft_directory in $@; do
+  find_pnfs_top
+  check_files
 done
 
 
