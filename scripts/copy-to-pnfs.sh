@@ -24,6 +24,19 @@ check_directory()
   done
 }
 
+make_directory()
+{
+  local this_dir=${1}
+  # make the directory if it does not exist
+  local pnfs_dir=`echo ${this_dir} | sed -e s%${scisoft_top}%${pnfs_top}%`
+  ##echo "scisoft directory ${this_dir}"
+  ##echo "checking diretory ${pnfs_dir}"
+  if [ ! -d ${pnfs_dir} ]; then
+     echo "make ${pnfs_dir}"
+     mkdir -p ${pnfs_dir}
+  fi
+}
+
 copy_file()
 {
   file_to_copy=${1}
@@ -56,7 +69,8 @@ check_file_type()
   ##echo "check_file_type called for ${this_file}"
   if [ -d ${this_file} ]; then
      ##echo "found directory ${this_file}"
-     check_directory ${this_file}
+     ##check_directory ${this_file}
+     make_directory ${this_file}
   elif [ -f ${this_file} ]; then
      ##echo "found file ${this_file}"
      copy_file ${this_file}
@@ -111,7 +125,8 @@ for fn in ${file_list}; do
   if [ -e ${fn} ]; then
     check_file_type  ${fn}
   else
-    check_file_type  ${scisoft_directory}/${fn}
+    echo "${fn} does not exist"
+    #check_file_type  ${scisoft_directory}/${fn}
   fi
 done
 
