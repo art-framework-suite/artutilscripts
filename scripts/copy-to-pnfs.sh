@@ -104,7 +104,8 @@ if [[ ${pnfs_top} == "UNKOWN" ]]; then
 fi
 
 echo "checking files in ${scisoft_directory}"
-file_list=`/bin/ls ${scisoft_directory}`
+#file_list=`/bin/ls ${scisoft_directory}`
+file_list=`/bin/find ${scisoft_directory}`
 for fn in ${file_list}; do
   ##echo "checking ${fn} in ${scisoft_directory}"
   if [ -e ${fn} ]; then
