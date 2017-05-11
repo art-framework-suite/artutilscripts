@@ -89,13 +89,13 @@ if [[ ${my_host} != "oink.fnal.gov" ]]; then
   echo "ERROR: you must be logged in as scisoft on oink to use this script"
   exit 1
 fi
-
-scisoft_directory=${1}
-pnfs_top="UNKOWN"
-if [ -z ${scisoft_directory} ]; then
+if (( $# < 1 )); then
   usage
   exit 1
 fi
+
+for scisoft_directory in $@; do
+pnfs_top="UNKOWN"
 if [[ ${scisoft_directory} == "/nasroot/SciSoft/packages/"* ]]; then
   pnfs_top="/pnfs/scisoft/packages/"
   scisoft_top="/nasroot/SciSoft/packages/"
@@ -128,6 +128,7 @@ for fn in ${file_list}; do
     echo "${fn} does not exist"
     #check_file_type  ${scisoft_directory}/${fn}
   fi
+done
 done
 
 
