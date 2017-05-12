@@ -124,14 +124,14 @@ Arguments:
   build-spec    debug, opt or prof.
 
   bundle-spec   Bundle identifier: 
-                art-1.12.00 (e.g.)
+                art-v2_06_03 (e.g.)
 
 EOF
 }
 
 print_version()
 {
-  echo "$(basename ${0}) 2.03.00"
+  echo "$(basename ${0}) 2.03.01"
 }
 
 ########################################################################
@@ -1496,7 +1496,20 @@ function define_ifdh_version_set() {
 
 function find_scriptdir() {
   local sdir
-  if [[ -L "${BASH_SOURCE}" ]]; then
+  local resolve_link
+  while getopts :l OPT; do
+    case $OPT in
+      l)
+        (( resolve_link = 1 ))
+        ;;
+      *)
+        echo "usage: ${0##*/} [-l]"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  if (( ${resolve_link:-0} )) && [[ -L "${BASH_SOURCE}" ]]; then
     sdir=$(readlink "${BASH_SOURCE}")
   else
     sdir="${BASH_SOURCE}"
@@ -1576,7 +1589,7 @@ build_git=${build_slf_extras}
 print_version
 
 logdir=$(/bin/pwd)
-scriptdir=$(find_scriptdir)
+scriptdirs=("$(find_scriptdir)" "$(find_scriptdir -l)")
 
 while getopts :b:l:fhs:tU OPT; do
   case ${OPT} in
@@ -1678,22 +1691,18 @@ bundle=`echo ${bundlename} | cut -f1 -d"-"`-cfg-${bundle_dot_version}
 classic_bundle=`echo ${bundlename} | cut -f1 -d"-"`-buildcfg-${bundle_dot_version}
 use_classic=false
 
-if [[ -n "$bundle" ]]; then
-  if [[ -f "${scriptdir}/${bundle}" ]]; then
-     full_bundle_name="${scriptdir}/${bundle}"
-     bundle_dir="${scriptdir}"
-  elif [[ -f "${product_topdir}/${bundle}" ]]; then
-     full_bundle_name="${product_topdir}/${bundle}"
-     bundle_dir="${product_topdir}"
-  elif [[ -f "${scriptdir}/${classic_bundle}" ]]; then
-     full_bundle_name="${scriptdir}/${classic_bundle}"
-     bundle_dir="${scriptdir}"
-     use_classic=true
-  elif [[ -f "${product_topdir}/${classic_bundle}" ]]; then
-     full_bundle_name="${product_topdir}/${classic_bundle}"
-     bundle_dir="${product_topdir}"
-     use_classic=true
-  else
+if [[ -n "$bundlename" ]]; then
+  for this_bundle in "${bundle}" "${classic_bundle}"; do
+    for this_dir in "${scriptdirs[@]}" "${product_topdir}"; do
+      if [[ -f "${this_dir}/${this_bundle}" ]]; then
+        full_bundle_name="${this_dir}/${this_bundle}"
+        bundle_dir="${this_dir}"
+        break
+      fi
+    done
+    [[ -n "${full_bundle_name}" ]] && break
+  done
+  if [[ -z "${full_bundle_name}" ]]; then
     # see if we can download the build config
     mybundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${bundle}
     my_classic_bundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${classic_bundle}
@@ -1718,19 +1727,23 @@ EOF
       use_classic=true
     else
       echo "INFO: failed to download ${bundle} or ${classic_bundle}" 
-      echo "ERROR: Could not find specified bundle \"${scriptdir}/${bundle}\"." 1>&2
-      echo "ERROR: or \"${product_topdir}/${bundle}\"." 1>&2
-      echo "Have these cfg files:"
-      ls ${scriptdir}/*cfg* ${product_topdir}/*cfg*
+      cat 1>&2 <<EOF
+ERROR: Could not find specified bundle locally in the same directory as
+       this script or in "${product_topdir}/${bundle}."
+       Found these cfg files in those areas:
+EOF
+      for this_dir in "${scriptdirs[@]}" "${product_topdir}"; do
+        ls ${this_dir}/*cfg* 1>&2 2>/dev/null
+      done
       exit 1
     fi
   fi
 else 
-  echo "ERROR: ${bundlename} bundle is undefined." 1>&2
+  echo "ERROR: Bundle is vacuous." 1>&2
   exit 1
 fi
 
-echo "looking for ${full_bundle_name}"
+echo "Reading ${full_bundle_name}"
 
 set_extra_qualifiers
 define_ifdh_version_set
