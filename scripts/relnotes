@@ -219,7 +219,7 @@ sub new_first {
   if ($first_version eq $dot_version) {
     return " (*%{color:green}new version%*)";
   } else {
-    return sprintf(" (in since art %s)", vpage($first_version));
+    return sprintf(" (in since ${suite_name} %s)", vpage($first_version));
   }
 }
 
