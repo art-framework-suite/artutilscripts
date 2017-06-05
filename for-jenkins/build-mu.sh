@@ -242,6 +242,19 @@ case ${qual_set} in
      basequal=e14
      squal=s47
   ;;
+  s48-e10)
+     basequal=e10
+     squal=s48
+     d16_ok=false
+  ;;
+  s48-e14)
+     basequal=e14
+     squal=s48
+  ;;
+  s50-e14)
+     basequal=e14
+     squal=s50
+  ;;
   *)
     usage
     exit 1
@@ -334,12 +347,6 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
 # source code tarballs MUST be pulled first
-./pullProducts ${blddir} source mubase-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of mubase-${version} failed
-EOF
-        exit 1
-      }
 ./pullProducts ${blddir} source mu-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of mu-${version} failed
@@ -377,6 +384,7 @@ fi
 echo
 echo "move files"
 echo
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/g*noarch* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
