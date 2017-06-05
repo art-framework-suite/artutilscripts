@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.03.01"
+  echo "$(basename ${0}) 2.03.02"
 }
 
 ########################################################################
@@ -544,7 +544,6 @@ EOF
 # do_pull
 #
 # For a few special cases 
-# Used by artdaq and ds50daq for TRACE
 function do_pull() {
   while getopts :n OPT; do
     case $OPT in
@@ -616,7 +615,7 @@ EOF
     fi
     if [ -e "${UPS_DIR}/bin/ups_platform.sh" ]; then
         myplat=$(ups platform)
-        mytar={product}-${dotversion}-${myplat}${qualdir}.tar.bz2
+        mytar=${product}-${dotversion}-${myplat}${qualdir}.tar.bz2
     else
       if [ "${flvr}" = "Linux64bit+2.6-2.5" ]; then
           mytar=${product}-${dotversion}-slf5-x86_64${qualdir}.tar.bz2
