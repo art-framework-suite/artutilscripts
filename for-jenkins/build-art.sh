@@ -186,6 +186,23 @@ fi
    ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
+# build the nu qualified bundles
+# cheating here - the check really should be if the art version is v2_07_03 or greater
+if [[ ${d16_ok} == true ]]; then
+./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_base-${canver} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*noarch* ${srcdir}/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+   exit 1 
+ }
+./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} art-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*noarch* ${srcdir}/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+   exit 1 
+ }
+fi
 
 echo
 echo "move files"
