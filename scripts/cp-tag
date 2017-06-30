@@ -37,6 +37,9 @@ function next_package_for() {
         printf "messagefacility"
       else
         printf "canvas"
+        if (( ${pkg_version_bits[0]} > 2 )) || (( ${pkg_version_bits[1]} >= 8 )); then
+          printf " hep_concurrency"
+        fi
       fi
       ;;
     canvas)
@@ -79,10 +82,7 @@ function next_package_for() {
           exit 1
       esac
       ;;
-    cpp0x)
-      :
-      ;;
-    cetlib_except)
+    cpp0x|cetlib_except|hep_concurrency)
       :
       ;;
     *)
@@ -263,8 +263,10 @@ while [[ -n "$1" ]]; do
      must_tag ${tag_type} ${pkg_version} "${suite_name}_${pkg_version}"
      last_pkg=${tag_type}
   fi
-  package=$(next_package_for ${last_pkg} ${tag_type} ${pkg_version})
-  while [[ -n "${package}" ]]; do
+  packages=($(next_package_for ${last_pkg} ${tag_type} ${pkg_version}))
+  while (( ${#packages[@]} )); do
+    package=${packages[0]}
+    packages=("${packages[@]:1}")
     product=$(product_for "$package")
     pv=$(get_version ${product} ${last_pkg} "${suite_name}_${pkg_version}")
     if [[ -n "$pv" ]]; then
@@ -276,6 +278,6 @@ while [[ -n "$1" ]]; do
     ensure_gitconfig $package
     ptag "${package}" "${suite_name}_${pkg_version}" "${pv}"
     last_pkg=${package}
-    package=$(next_package_for ${last_pkg} ${tag_type} ${pkg_version})
+    packages+=($(next_package_for ${package} ${tag_type} ${pkg_version}))
   done
 done
