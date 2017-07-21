@@ -194,7 +194,7 @@ for (( i=0; i<${#os_array[@]}; i++ )); do
 
 	for (( k=0; k<${#artifacts[@]}; k++ ));
 	do
-          [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
+          [[ -z "${filter_regex}" ]] || [[ "${artifacts[$k]}" =~ ${filter_regex} ]] || continue
 	  echo "copy ${url}/${artifacts[$k]}"
 	  curl -O ${url}/${artifacts[$k]}
 	done
