@@ -131,7 +131,7 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+#${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 

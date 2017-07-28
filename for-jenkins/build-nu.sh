@@ -372,6 +372,4 @@ echo
 rm -rf ${blddir}
 rm -rf ${srcdir}
 
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
-
 exit 0

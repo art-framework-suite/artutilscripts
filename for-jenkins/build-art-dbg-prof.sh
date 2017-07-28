@@ -168,7 +168,6 @@ fi
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 done

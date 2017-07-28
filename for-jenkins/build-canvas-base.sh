@@ -101,7 +101,7 @@ dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the canvas_base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+#${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]

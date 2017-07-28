@@ -107,7 +107,7 @@ dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the art distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+#${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -183,7 +183,6 @@ fi
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 # build the nu qualified bundles
@@ -199,7 +198,6 @@ if [[ ${d16_ok} == true ]]; then
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 fi

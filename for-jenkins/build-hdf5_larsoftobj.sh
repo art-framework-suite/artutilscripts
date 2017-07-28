@@ -98,7 +98,7 @@ dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the hdf5_larsoftobj distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
-${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
+#${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -169,7 +169,6 @@ echo "begin build"
 echo
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} hdf5_larsoftobj-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   ${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
    exit 1 
  }
 
