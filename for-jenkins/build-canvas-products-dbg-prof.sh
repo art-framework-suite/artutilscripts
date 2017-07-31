@@ -143,11 +143,16 @@ echo "begin build"
 echo
 for build_type in prof debug
 do
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-   exit 1 
- }
+  ./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+     exit 1 
+   }
+  ./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+     exit 1 
+   }
 done
 
 echo
