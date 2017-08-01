@@ -37,7 +37,7 @@ function next_package_for() {
         printf "messagefacility"
       else
         printf "canvas"
-        if (( ${pkg_version_bits[0]} > 2 )) || (( ${pkg_version_bits[1]} >= 8 )); then
+        if (( ${pkg_version_bits[0]} > 2 )) || (( ${pkg_version_bits[1]} > 8 )); then
           printf " hep_concurrency"
         fi
       fi
