@@ -252,6 +252,10 @@ case ${qual_set} in
      basequal=e14
      squal=s50
   ;;
+  s52-e14)
+     basequal=e14
+     squal=s52
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
