@@ -255,9 +255,9 @@ case ${qual_set} in
      basequal=e14
      squal=s50
   ;;
-  s52-e14)
+  s53-e14)
      basequal=e14
-     squal=s52
+     squal=s53
   ;;
   *)
     usage
