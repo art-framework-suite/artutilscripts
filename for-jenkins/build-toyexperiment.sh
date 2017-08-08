@@ -51,7 +51,7 @@ case ${qual_set} in
   s30-e9) 
      basequal=e9
      squal=s30
-     gccver=v4_9_2
+     gccver=v4_9_3
      artver=v1_17_07
      nuver=v1_24_05
      d16_ok=false
@@ -59,7 +59,7 @@ case ${qual_set} in
   s14-e7) 
      basequal=e7
      squal=s14
-     gccver=v4_9_3
+     gccver=v4_9_2
      artver=v1_15_01
      nuver=v1_14_01
      d16_ok=false
