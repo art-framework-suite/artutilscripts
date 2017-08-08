@@ -171,6 +171,8 @@ set -x
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
 chmod +x pullProducts
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW_classic || exit 1
+chmod +x buildFW_classic
 # source code tarballs MUST be pulled first
 ./pullProducts ${blddir} source art-${artver} || \
       { cat 1>&2 <<EOF
@@ -196,11 +198,11 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} toyExperiment-${version} || \
+./buildFW_classic -t -b ${basequal} -s ${squal} ${blddir} ${build_type} toyExperiment-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${basequal} -s ${squal} -l nu ${blddir} ${build_type} toyExperiment-${version} || \
+./buildFW_classic -t -b ${basequal} -s ${squal} -l nu ${blddir} ${build_type} toyExperiment-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
