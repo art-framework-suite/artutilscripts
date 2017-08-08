@@ -194,6 +194,13 @@ EOF
       }
 mv ${blddir}/*source* ${srcdir}/
 
+# old style - pull binary builds
+./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type}
+./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type}
+./pullProducts ${blddir} ${flvr} nu-${nuver} ${squal}-${basequal} ${build_type}
+./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-${basequal} ${build_type}
+./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-nu-${basequal} ${build_type}
+
 cd ${blddir} || exit 1
 echo
 echo "begin build"
