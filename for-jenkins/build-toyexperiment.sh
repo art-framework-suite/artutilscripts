@@ -44,13 +44,25 @@ version=${TOYVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d14_ok=true
+d16_ok=true
+
 case ${qual_set} in
+  s30-e9) 
+     basequal=e9
+     squal=s30
+     gccver=v4_9_2
+     artver=v1_17_07
+     nuver=v1_24_05
+     d16_ok=false
+  ;;
   s14-e7) 
      basequal=e7
      squal=s14
-     gccver=v4_9_2
+     gccver=v4_9_3
      artver=v1_15_01
      nuver=v1_14_01
+     d16_ok=false
   ;;
   s13-e7) 
      basequal=e7
@@ -58,6 +70,7 @@ case ${qual_set} in
      gccver=v4_9_2
      artver=v1_15_00
      nuver=v1_14_00
+     d16_ok=false
   ;;
   s12-e7) 
      basequal=e7
@@ -65,6 +78,7 @@ case ${qual_set} in
      gccver=v4_9_2
      artver=v1_14_03
      nuver=v1_13_01
+     d16_ok=false
   ;;
   s11-e7) 
      basequal=e7
@@ -72,6 +86,7 @@ case ${qual_set} in
      gccver=v4_9_2
      artver=v1_14_02
      nuver=v1_11_01
+     d16_ok=false
   ;;
   *)
     usage
@@ -85,6 +100,35 @@ case ${build_type} in
     usage
     exit 1
 esac
+
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
+# check XCode
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
@@ -112,28 +156,15 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-# create directories so artifact copy does not fail on early exit
-srcdir=${working_dir}/source
+# create directories
 blddir=${working_dir}/build
+srcdir=${working_dir}/source
 # start with clean directories
 rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
-
-# only allow Yosemite (d14) build with e7
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
-  then
-  echo "${basequal} build not supported on `uname -s`${OSnum}"
-  exit 0
-  fi
-fi
 
 set -x
 
@@ -162,12 +193,6 @@ EOF
 mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-#./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} nu-${nuver} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} toyExperiment-${version} ${squal}-nu-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
