@@ -86,6 +86,7 @@ case ${version} in
   v5_2_0) bqual=e8 ;;
   v6_2_0) bqual=e12 ;;
   v6_3_0) bqual=e14 ;;
+  v6_4_0) bqual=e15 ;;
   *)
     echo "ERROR: unrecognized base build version ${version}"
     exit 1
