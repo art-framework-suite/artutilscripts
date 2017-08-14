@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.03.02"
+  echo "$(basename ${0}) 2.03.03"
 }
 
 ########################################################################
@@ -1383,6 +1383,10 @@ function set_extra_qualifiers() {
     e14)
        gccqual=gcc630
        gcc_version=v6_3_0
+       ;;
+    e15)
+       gccqual=gcc640
+       gcc_version=v6_4_0
        ;;
     *)
         echo "ERROR: Unrecognized base qualifier ${bqual}." 1>&2
