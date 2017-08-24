@@ -128,15 +128,12 @@ echo "return 0" >> ${cfgfile}
 echo
 echo "begin build"
 echo
-for build_type in prof debug
-do
 set -x
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} opencv-${version} || \
+./buildFW -t -b ${qual_set} ${blddir} prof opencv-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 set +x
-done
 
 echo
 echo "move files"
