@@ -83,7 +83,7 @@ h4. %{color:red}Change 1...%
 
 h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
-h3{background:purple}. %{color:white}&nbsp; Known issues%
+h3{background:purple}. %{color:white}&nbsp;Known issues%
 
 EOF
   print map { my $package = $_;
@@ -119,7 +119,7 @@ h4. %{color:red}Change 1...%
 
 h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
-h3{background:purple}. %{color:white}&nbsp; Known issues%
+h3{background:purple}. %{color:white}&nbsp;Known issues%
 
 EOF
   print map { my $package = $_;
@@ -504,7 +504,7 @@ their Target Version.
 
  h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
- h3{background:purple}. %{color:white}&nbsp; Known issues%
+ h3{background:purple}. %{color:white}&nbsp;Known issues%
 
  h2. [[canvas:Release Notes#30002|canvas 3.00.02]] (*%{color:green}new version%*).
 
