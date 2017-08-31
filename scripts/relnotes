@@ -88,7 +88,7 @@ h3{background:purple}. %{color:white}&nbsp; Known issues%
 EOF
   print map { my $package = $_;
               my $pv = pkg_version($package, $suite_version);
-              sprintf("h2. \%s\%s.\n\n",
+              sprintf("h2. \%s\%s\n\n",
                       rpage($package, $pv), new_first($package, $pv, $dot_version)); } @known_packages;
 } elsif (lc $package eq "gallery") { # Want gallery suite release notes.
   if ($options->{since}) {
@@ -124,7 +124,7 @@ h3{background:purple}. %{color:white}&nbsp; Known issues%
 EOF
   print map { my $package = $_;
               my $pv = pkg_version($package, $suite_version);
-              sprintf("h2. \%s\%s.\n\n",
+              sprintf("h2. \%s\%s\n\n",
                       rpage($package, $pv), new_first($package, $pv, $dot_version)); } @known_packages;
 } else {                        # Simpler: want package release notes.
   if ($options->{"suite-version"}) {
