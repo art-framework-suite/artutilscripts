@@ -107,7 +107,7 @@ EOF
   print "h2. External package changes\n\n";
   print "h2. _gallery_ ",
     vpage($dot_version),
-      ".\n\n";
+      "\n\n";
   print <<EOF;
 h3{background:blue}. %{color:white}&nbsp;New features%
 
