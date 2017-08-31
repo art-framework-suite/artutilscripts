@@ -4,7 +4,7 @@
 #
 # Produce skeleton Wiki release notes for a version.
 #
-# Requires MANAGER role on all packages to be interrogated (including ART).
+# Requires MANAGER role on all packages to be interrogated (including art).
 #
 # Takes at least one version argument,
 ########################################################################
@@ -51,7 +51,7 @@ if (lc $package eq "gallery") {
 
 my @all_suite_versions = suite_versions(for_package("$suite_name", "cd /cvs/projects/$suite_name; git tag"));
 
-if (lc $package eq "art") { # Want Art Suite release notes.
+if (lc $package eq "art") { # Want art suite release notes.
   if ($options->{since}) {
     print STDERR "--since option ignored for art suite release notes.\n";
   }
@@ -62,16 +62,16 @@ if (lc $package eq "art") { # Want Art Suite release notes.
     pop @known_packages;
   }
   my $version_date = tag_date("art", $suite_version);
-  print "h1. Art Suite Release Notes $dot_version ($version_date).\n\n";
-  print "* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/art/${prod_version}/art-${prod_version}.html.\n";
+  print "h1. _art_ suite release notes $dot_version ($version_date)\n\n";
+  print "* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/art/${prod_version}/art-${prod_version}.html\n";
   my $prev = previous_version($dot_version, @all_suite_versions);
   if ($prev =~ /^\d/) {
-    print "* Previous version's [[Release Notes $prev|release notes]].\n\n";
+    print "* Previous version's [[Release Notes $prev|release notes]]\n\n";
   }
-  print "h2. External package changes.\n\n\n";
-  print "h2. Art ",
+  print "h2. External package changes\n\n";
+  print "h2. _art_ ",
     vpage($dot_version),
-      ".\n\n";
+      "\n\n";
   print <<EOF;
 h3{background:blue}. %{color:white}&nbsp;New features%
 
@@ -90,7 +90,7 @@ EOF
               my $pv = pkg_version($package, $suite_version);
               sprintf("h2. \%s\%s.\n\n",
                       rpage($package, $pv), new_first($package, $pv, $dot_version)); } @known_packages;
-} elsif (lc $package eq "gallery") { # Want Gallery Suite release notes.
+} elsif (lc $package eq "gallery") { # Want gallery suite release notes.
   if ($options->{since}) {
     print STDERR "--since option ignored for gallery suite release notes.\n";
   }
@@ -98,25 +98,28 @@ EOF
   my $dot_version = dot_version($vnum);
   my $prod_version = prod_version($vnum);
   my $version_date = tag_date("gallery", $suite_version);
-  print "h1. Gallery Suite Release Notes $dot_version ($version_date).\n\n";
-  print "* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/gallery/${prod_version}/gallery-${prod_version}.html.\n";
+  print "h1. _gallery_ suite release notes $dot_version ($version_date)\n\n";
+  print "* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/gallery/${prod_version}/gallery-${prod_version}.html\n";
   my $prev = previous_version($dot_version, @all_suite_versions);
   if ($prev =~ /^\d/) {
-    print "* Previous version's [[Release Notes $prev|release notes]].\n\n";
+    print "* Previous version's [[Release Notes $prev|release notes]]\n\n";
   }
-  print "h2. External package changes.\n\n\n";
-  print "h2. Gallery ",
+  print "h2. External package changes\n\n";
+  print "h2. _gallery_ ",
     vpage($dot_version),
       ".\n\n";
   print <<EOF;
-h3. New features:
+h3{background:blue}. %{color:white}&nbsp;New features%
 
+h4. %{color:blue}Feature 1...%
 
-h3. Bug fixes:
+h3{background:red}. %{color:white}&nbsp;Breaking changes%
 
+h4. %{color:red}Change 1...%
 
-h3. Known issues:
+h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
+h3{background:purple}. %{color:white}&nbsp; Known issues%
 
 EOF
   print map { my $package = $_;
@@ -310,7 +313,7 @@ sub rpage {
   my $rversion = nosep_version(${version});
   my $dot_version = dot_version(${version});
   return ($lpkg eq "art"?
-          "[[art:Release Notes ${dot_version}|Art Suite ${dot_version}]]":
+          "[[art:Release Notes ${dot_version}|art suite ${dot_version}]]":
           "[[$lpkg:Release Notes#${rversion}|$package ${dot_version}]]");
 }
 
@@ -407,9 +410,9 @@ I<relnotes> is a tool to produce Wiki snippets for release notes for art package
 
 =over
 
-=item B<Art>
+=item B<art>
 
-Produce a skeleton Art Suite Release Notes page for pasting into a blank
+Produce a skeleton art suite release notes page for pasting into a blank
 page (which by convention should be named, "Release_Notes_MMmmuu" --
 automatic if creating from a link "Release Notes MM.mm.uu"). This will
 include links to the correct section of each subsidiary package's
@@ -419,7 +422,7 @@ Release Notes page (which by convention should be named,
 =item B<Subsidiary packages>
 
 Produce a skeleton h2 line for the specific version of said package
-including links to all the Art Suite Release Notes pages of which this
+including links to all the art suite release notes pages of which this
 package version is a part.
 
 =back
@@ -479,38 +482,43 @@ their Target Version.
 
 =over
 
-=item $ relnotes art 1.15.02
+=item $ relnotes art 2.08.03
 
- h1. Art Suite Release Notes 1.15.02 (2015/08/14).
+ h1. _art_ suite release notes 2.08.03 (2017/08/30)
 
- * "Download page":https://scisoft.fnal.gov/scisoft/bundles/art/v1_15_02/art-v1_15_02.html.
- * Previous version's [[Release Notes 1.15.01|release notes]].
+ * "Download page":https://scisoft.fnal.gov/scisoft/bundles/art/v2_08_03/art-v2_08_03.html
+ * Previous version's [[Release Notes 2.08.02|release notes]]
 
- h2. External package changes.
-
-
- h2. Art version:"1.15.02".
-
- h3. New features:
+ h2. External package changes
 
 
- h3. Bug fixes:
+ h2. _art_ version:"2.08.03"
 
+ h3{background:blue}. %{color:white}&nbsp;New features%
 
- h3. Known issues:
+ h4. %{color:blue}Feature 1...%
 
+ h3{background:red}. %{color:white}&nbsp;Breaking changes%
 
- h2. [[messagefacility:Release Notes#11407|messagefacility 1.14.07]] (in since art version:"1.15.00").
+ h4. %{color:red}Change 1...%
 
- h2. [[fhicl-cpp:Release Notes#30601|fhicl-cpp 3.06.01]] (in since art version:"1.15.00").
+ h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
- h2. [[cetlib:Release Notes#11202|cetlib 1.12.02]] (in since art version:"1.15.00").
+ h3{background:purple}. %{color:white}&nbsp; Known issues%
 
- h2. [[cpp0x:Release Notes#10410|cpp0x 1.04.10]] (in since art version:"1.14.00").
+ h2. [[canvas:Release Notes#30002|canvas 3.00.02]] (*%{color:green}new version%*).
 
-=item $ relnotes -s cetlib 1.15.02
+ h2. [[messagefacility:Release Notes#20101|messagefacility 2.01.01]] (*%{color:green}new version%*).
 
- h2. %(#11202)cetlib% version:"1.12.02", 2015/06/30 ([[art:Release Notes 1.15.00|Art Suite 1.15.00]], [[art:Release Notes 1.15.01|Art Suite 1.15.01]], [[art:Release Notes 1.15.02|Art Suite 1.15.02]]).
+ h2. [[fhicl-cpp:Release Notes#40601|fhicl-cpp 4.06.01]] (*%{color:green}new version%*).
+
+ h2. [[cetlib:Release Notes#30101|cetlib 3.01.01]] (*%{color:green}new version%*).
+
+ h2. [[cetlib_except:Release Notes#10103|cetlib_except 1.01.03]] (in since art version:"2.08.00").
+
+=item $ relnotes -s cetlib_except 2.08.03
+
+ h2. %(#10103)cetlib_except% version:"1.01.03", 2017/08/01 ([[art:Release Notes 2.08.00|art suite 2.08.00]], [[art:Release Notes 2.08.01|art suite 2.08.01]], [[art:Release Notes 2.08.02|art suite 2.08.02]], [[art:Release Notes 2.08.03|art suite 2.08.03]]).
 
 =back
 
