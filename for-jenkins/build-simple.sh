@@ -51,29 +51,39 @@ mkdir -p ${blddir} || exit 1
 mkdir -p ${copydir} || exit 1
 
 cd ${blddir} || exit 1
-# pull the basics 
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# pull ups
-./pullProducts ${blddir} ${flvr} build_base-v4_9_2 e7 prof || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${flvr} build_base-v4_9_2 failed
-EOF
-        exit 1
-      }
-# pull ${product} source
-rm -rf ${blddir}/${product}
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${product}-${dotver}-source.tar.bz2 || exit 1
-tar xf ${product}-${dotver}-source.tar.bz2 || exit 1
-# now build
-source ${blddir}/setup
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
+
+# we need a build config
+cd ${blddir} || exit 1
+echo
+echo "writing build config"
+echo
+cfgfile=simple-cfg-${dotver}
+echo "# ups and ${product} ${version}" > ${cfgfile}
+echo "check_ups v5_2_0" >> ${cfgfile}
+echo "do_build ${product} ${version}" >> ${cfgfile}
+echo "return 0" >> ${cfgfile}
+
 echo
 echo "begin build"
 echo
+cd ${blddir} || exit 1
 set -x
-cd ${blddir}/${product}/${version}
-./build_${product}.sh ${blddir} tar >& log.build  || exit 1
-mv ${blddir}/${product}-${dotver}*.tar.bz2 ${copydir}/
+# -b e10 and prof are irrelevant, but we need to set them anyway
+./buildFW -t -b e10 ${blddir} prof simple-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 set +x
+
+echo
+echo "move files"
+echo
+mv ${blddir}/${product}-${dotver}*.tar.bz2 ${copydir}/
+echo
+echo "cleanup"
+echo
+rm -rf ${blddir}
 
 exit 0
