@@ -69,10 +69,11 @@
 #
 #   * gccqual (e.g. gcc720).
 #
-# * Expect to have access to the following useful functions:
+#   * build_slf_extras (platform info indicates extra packages are wanted).
 #
-#   * build_base <ARGS> -- Build the base set of products to versions,
-#     etc., specified by ARGS (see function documentation for details).
+#   * build_git (platform info indicates git build is wanted).
+#
+# * Expect to have access to the following useful functions:
 #
 #   * build_compilers <ARGS> -- Build the compiler(s) required by the
 #     specified qualifier. See function documentation for details of
@@ -531,75 +532,6 @@ function build_compilers() {
       do_build clang "${clang_version}"
     fi
   fi
-}
-
-########################################################################
-# build_base
-#
-# Boilerplate to build the latest "base" for each primary bundle.
-#
-# Expects arguments in the form VAR=VAL.
-#
-# Currently required:
-#
-# * UPS_VERSION
-#
-# * UPD_VERSION
-#
-# * CMAKE_VERSION_LIST=(...)
-#
-#   Set of CMake versions required for this base.
-#
-# * SLF6_CLANG_QUALS=(...)
-#
-#   Passthrough to build_compilers.
-#
-# * GDB_OLD_VERSION
-#
-#   Version of gdb to build and ship for platforms with native GCC < 4.8.
-#
-# * GETOPT_VERSION
-#
-#   Version of getopt to build for Darwin.
-#
-# * VALGRIND_VERSION
-#
-# * GIT_VERSION
-#
-# * GITFLOW_VERSION
-function build_base() {
-  # Process arguments.
-  for arg in "${@}"; do
-    eval "${arg}"
-  done
-  # UPS.
-  check_ups ${UPS_VERSION}
-  # UPD.
-  build_noarch upd ${UPD_VERSION}
-  # CMake.
-  for cv in "${CMAKE_VERSION_LIST[@]}"; do
-    do_build cmake ${cv}
-  done
-  # Compiler(s).
-  build_compilers SLF6_CLANG_QUALS=("${SLF6_CLANG_QUALS[@]}")
-  # GDB (not for Darwin, need older version for platforms with old
-  # native GCC).
-  if (( ${darwin:-0} == 0 )); then
-    if version_greater v4_8 \
-      v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
-      do_build gdb ${GDB_OLD_VERSION}
-    else
-      do_build gdb ${GDB_VERSION}
-    fi
-  fi
-  # Getopt (Darwin only).
-  (( ${darwin:-0} )) && { do_build getopt ${GETOPT_VERSION}; }
-  # Valgrind.
-  do_build valgrind ${VALGRIND_VERSION}
-  # Git (optional).
-  (( ${build_git:-0} )) && do_build git ${GIT_VERSION}
-  # Gitflow.
-  build_noarch gitflow ${GITFLOW_VERSION}
 }
 
 ########################################################################
