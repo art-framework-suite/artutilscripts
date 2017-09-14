@@ -81,16 +81,6 @@ mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
-# source code tarballs MUST be pulled first
-${pullProducts} ${blddir} source build_base-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
-
-cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
