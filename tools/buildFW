@@ -505,6 +505,13 @@ EOF
 #
 # Relies on things being set sensibly in set_extra_qualifiers().
 function build_compilers() {
+  # Require SQLite and Python on SLF6 (build-only).
+  local SQLITE_VERSION="${1}"
+  shift
+  local PYTHON_VERSION="${1}"
+  shift
+  # Remaining arguments indicate versions of GCC against which we need
+  # to build clang (only required on SLF6).
   if [[ "$bqual" == e13 ]]; then
     do_build apple_clang "${gcc_version}"
     return
@@ -513,6 +520,20 @@ function build_compilers() {
     do_build gcc "${gcc_version}"
   fi
   if [[ -n "${clang_version}" ]]; then
+    if (( ${#} < 3 )); then
+      cat 1>&2 <<EOF
+ERROR: SLF6 support requires build_compilers() be called specifying SQLITE_VERSION,
+       PYTHON_VERSION and a list of qualifiers with which to build clang." 1>&2
+EOF
+      return 1
+    fi
+    if (( ${darwin:-0} == 0 )) && \
+      version_greater v2_7 \
+      v$(python -V | cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
+      # Linuces with older Python need help.
+      do_build -m sqlite ${SQLITE_VERSION}
+      do_build -m python ${PYTHON_VERSION}
+    fi
     if (( ${darwin:-0} == 0 )) && \
       version_greater v4_8 \
       v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
@@ -1478,7 +1499,7 @@ function set_extra_qualifiers() {
     c1)
       gccqual=c1
       gcc_version=v7_2_0
-      clang_version=v5_0_0
+      clang_version=v5_0_0a
       primary_compiler_id=clang
       ;;
     *)
@@ -1730,7 +1751,7 @@ if [[ -n "$bundlename" ]]; then
     # see if we can download the build config
     mybundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${bundle}
     my_classic_bundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${classic_bundle}
-    echo "pull ${bundle}"
+    echo "INFO: Pull ${bundle}"
     cd ${product_topdir}
     curl --fail --silent --location --insecure -O ${mybundle}  || \
       { echo "INFO: Pull of ${mybundle} failed" 1>&2; }
