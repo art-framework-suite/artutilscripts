@@ -62,32 +62,54 @@
 # * Expect to have access to the following global variables:
 #
 #   * build_label (argument to -l option of buildFW).
+#
 #   * build_type (e.g. prof).
+#
 #   * flvr (output of ups flavor -4 (-2 for Darwin)).
+#
 #   * gccqual (e.g. gcc720).
 #
 # * Expect to have access to the following useful functions:
+#
+#   * build_base <ARGS> -- Build the base set of products to versions,
+#     etc., specified by ARGS (see function documentation for details).
+#
+#   * build_compilers <ARGS> -- Build the compiler(s) required by the
+#     specified qualifier. See function documentation for details of
+#     ARGS.
+#
 #   * check_ups <ups-version> -- Ensure the specified version of UPS.
-#   * version_greater <version> <version-ref> -- returns 1 if $1 > $2 (vN_N_N), 0 otherwise.
+#
+#   * version_greater <version> <version-ref> -- returns 1 if $1 > $2
+#     (vN_N_N), 0 otherwise.
+#
 #   * do_build -- Build a package (calls prep_build internally).
+#
 #   * build_bundle -- Build the named nested bundle.
+#
 #   * ensure_support_package -- Ensure that the named package is available.
+#
 #   * ensure_cetpkgsupport -- Ensure that cetpkgsupport is available.
+#
 #   * ensure_cetbuildtools -- Ensure that cetbuildtools is available.
+#
 #   * build_with_cmake -- Build a package with cmake.
+#
 #   * build_noarch -- Build a noarch package.
+#
 #   * build_cet -- Build a package with cetbuildtools.
+#
 #   * build_cet_null -- Build a noarch package with cetbuildtools.
 #
-# * For each product, there must be a defined function
-#   build_<product>. This function should be defined in the file
-#   <product-top-dir>/<product>/<version>/autobuild.sh, and conform to
-#   the following rules.
+# For each product to be built, there must be a defined function
+# build_<product>. This function should be defined in the file
+# <product-top-dir>/<product>/<version>/autobuild.sh, and conform to the
+# following rules:
 #
 #   1. It should expect the following arguments:
 #
 #     * version
-#     * basequal (e.g. e4)
+#     * Qualifier(s)
 #
 #   2. It should expect the following global variables to be set:
 #
@@ -95,7 +117,7 @@
 #     * product_topdir
 #     * maketar
 #
-#   3. It should expect to be in the directory
+#   3. It should expect to be executed from the working directory
 #      <product-top-dir>/<product>/<version>/.
 #
 #   4. It should expect to have access to the following functions:
@@ -476,8 +498,19 @@ EOF
 #
 # Boilerplate to build the compilers(s) we need.
 #
+# Expects as argument strings of the form VAR=VAL. Currently required:
+#
+# * SLF6_CLANG_QUALS=(...)
+#
+#   List of qualifiers with which the clang compiler should be built on
+#   SLF6.
+#
 # Relies on things being set sensibly in set_extra_qualifiers().
 function build_compilers() {
+  # Process arguments.
+  for arg in "${@}"; do
+    eval "${arg}"
+  done
   if [[ "$bqual" == e13 ]]; then
     do_build apple_clang "${gcc_version}"
     return
@@ -490,7 +523,10 @@ function build_compilers() {
       version_greater v4_8 \
       v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
       # Linuces with older native compilers need help.
-      do_build clang "${clang_version}" "${bqual}"
+      local qual
+      for qual in "${SLF6_CLANG_QUALS[@]}"; do
+        do_build clang "${clang_version}" "${qual}"
+      done
     else
       do_build clang "${clang_version}"
     fi
@@ -503,6 +539,34 @@ function build_compilers() {
 # Boilerplate to build the latest "base" for each primary bundle.
 #
 # Expects arguments in the form VAR=VAL.
+#
+# Currently required:
+#
+# * UPS_VERSION
+#
+# * UPD_VERSION
+#
+# * CMAKE_VERSION_LIST=(...)
+#
+#   Set of CMake versions required for this base.
+#
+# * SLF6_CLANG_QUALS=(...)
+#
+#   Passthrough to build_compilers.
+#
+# * GDB_OLD_VERSION
+#
+#   Version of gdb to build and ship for platforms with native GCC < 4.8.
+#
+# * GETOPT_VERSION
+#
+#   Version of getopt to build for Darwin.
+#
+# * VALGRIND_VERSION
+#
+# * GIT_VERSION
+#
+# * GITFLOW_VERSION
 function build_base() {
   # Process arguments.
   for arg in "${@}"; do
@@ -517,7 +581,7 @@ function build_base() {
     do_build cmake ${cv}
   done
   # Compiler(s).
-  build_compilers
+  build_compilers SLF6_CLANG_QUALS=("${SLF6_CLANG_QUALS[@]}")
   # GDB (not for Darwin, need older version for platforms with old
   # native GCC).
   if (( ${darwin:-0} == 0 )); then
