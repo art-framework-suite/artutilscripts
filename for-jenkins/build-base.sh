@@ -18,6 +18,8 @@ function find_scriptdir() {
 
 working_dir=${WORKSPACE}
 version=${BVER}
+bqual=${QUAL}
+build_type=${BUILDTYPE}
 
 if [ -z ${working_dir} ]
 then
@@ -64,6 +66,7 @@ set -x
 
 pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
@@ -76,22 +79,6 @@ rm -rf $WORKSPACE/copyBack
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 mkdir -p $WORKSPACE/copyBack || exit 1
-
-case ${version} in
-  v4_9_1) bqual=e6 ;;
-  v4_9_2) bqual=e7 ;;
-  v4_9_2a) bqual=e7 ;;
-  v4_9_3) bqual=e9 ;;
-  v4_9_3a) bqual=e10 ;;
-  v5_2_0) bqual=e8 ;;
-  v6_2_0) bqual=e12 ;;
-  v6_3_0) bqual=e14 ;;
-  v6_4_0) bqual=e15 ;;
-  *)
-    echo "ERROR: unrecognized base build version ${version}"
-    exit 1
-esac
-
 
 cd ${blddir} || exit 1
 # source code tarballs MUST be pulled first
@@ -107,11 +94,9 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-for build_type in prof debug; do
-  #  Use the new build.script to deal with cmake loop
-  ./buildFW -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
-    { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
-done
+#  Use the new build.script to deal with cmake loop
+${buildFW} -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
 
 echo
 echo "move files"
