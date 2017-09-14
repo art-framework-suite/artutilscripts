@@ -75,9 +75,10 @@
 #
 # * Expect to have access to the following useful functions:
 #
-#   * build_compilers <ARGS> -- Build the compiler(s) required by the
-#     specified qualifier. See function documentation for details of
-#     ARGS.
+#   * build_compilers [<clang_qual>]+ -- Build the compiler(s) required
+#     by the qualifier specified with buildFW -b. <clang_qual> are the
+#     set of qualifiers with which to build clang, for those platforms
+#     that require it (SLF6).
 #
 #   * check_ups <ups-version> -- Ensure the specified version of UPS.
 #
@@ -499,19 +500,11 @@ EOF
 #
 # Boilerplate to build the compilers(s) we need.
 #
-# Expects as argument strings of the form VAR=VAL. Currently required:
-#
-# * SLF6_CLANG_QUALS=(...)
-#
-#   List of qualifiers with which the clang compiler should be built on
-#   SLF6.
+# Expects as arguments the list of qualifiers with which the clang
+# compiler should be built on SLF6.
 #
 # Relies on things being set sensibly in set_extra_qualifiers().
 function build_compilers() {
-  # Process arguments.
-  for arg in "${@}"; do
-    eval "${arg}"
-  done
   if [[ "$bqual" == e13 ]]; then
     do_build apple_clang "${gcc_version}"
     return
@@ -525,7 +518,7 @@ function build_compilers() {
       v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
       # Linuces with older native compilers need help.
       local qual
-      for qual in "${SLF6_CLANG_QUALS[@]}"; do
+      for qual in "${@}"; do
         do_build clang "${clang_version}" "${qual}"
       done
     else
