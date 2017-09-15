@@ -527,23 +527,30 @@ EOF
     do_build gcc "${gcc_version}"
   fi
   if [[ -n "${clang_version}" ]]; then
-    if (( ${darwin:-0} == 0 )) && \
-      version_greater v2_7 \
-      v$(python -V | cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
-      # Linuces with older Python need help.
-      do_build -m sqlite ${SQLITE_VERSION}
-      do_build -m python ${PYTHON_VERSION}
-    fi
-    if (( ${darwin:-0} == 0 )) && \
-      version_greater v4_8 \
-      v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
-      # Linuces with older native compilers need help.
-      local qual
-      for qual in "${@}"; do
-        do_build clang "${clang_version}" "${qual}"
-      done
+    if (( ${darwin:-0} )); then
+      if (( "${flvr##*+}" < 15 )); then
+        echo "INFO: Clang-based distributions are not supported on MacOS < El Capitan." 1>&2
+        exit 0
+      fi
     else
-      do_build clang "${clang_version}"
+      if version_greater \
+           v2_7 \
+           v$(python -V | cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
+        # Linuces with older Python need help.
+        do_build -m sqlite ${SQLITE_VERSION}
+        do_build -m python ${PYTHON_VERSION}
+      fi
+      if version_greater \
+           v4_8 \
+           v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
+        # Linuces with older native compilers need help.
+        local qual
+        for qual in "${@}"; do
+          do_build clang "${clang_version}" "${qual}"
+        done
+      else
+        do_build clang "${clang_version}"
+      fi
     fi
   fi
 }
@@ -1499,7 +1506,7 @@ function set_extra_qualifiers() {
     c1)
       gccqual=c1
       gcc_version=v7_2_0
-      clang_version=v5_0_0a
+      clang_version=v5_0_0
       primary_compiler_id=clang
       ;;
     *)
