@@ -535,22 +535,23 @@ EOF
     else
       if version_greater \
            v2_7 \
-           v$(python -V | cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
+           v$(python -V | /cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
         # Linuces with older Python need help.
         do_build -m sqlite ${SQLITE_VERSION}
         do_build -m python ${PYTHON_VERSION}
       fi
-      if version_greater \
+    fi
+    if (( ${darwin:-0} == 0 )) && \
+         version_greater \
            v4_8 \
            v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
-        # Linuces with older native compilers need help.
-        local qual
-        for qual in "${@}"; do
-          do_build clang "${clang_version}" "${qual}"
-        done
-      else
-        do_build clang "${clang_version}"
-      fi
+      # Linuces with older native compilers need help.
+      local qual
+      for qual in "${@}"; do
+        do_build clang "${clang_version}" "${qual}"
+      done
+    else
+      do_build clang "${clang_version}"
     fi
   fi
 }
