@@ -505,6 +505,13 @@ EOF
 #
 # Relies on things being set sensibly in set_extra_qualifiers().
 function build_compilers() {
+  if (( ${#} < 3 )); then
+    cat 1>&2 <<EOF
+ERROR: SLF6 support requires build_compilers() be called specifying SQLITE_VERSION,
+       PYTHON_VERSION and a list of qualifiers with which to build clang." 1>&2
+EOF
+    return 1
+  fi
   # Require SQLite and Python on SLF6 (build-only).
   local SQLITE_VERSION="${1}"
   shift
@@ -520,13 +527,6 @@ function build_compilers() {
     do_build gcc "${gcc_version}"
   fi
   if [[ -n "${clang_version}" ]]; then
-    if (( ${#} < 3 )); then
-      cat 1>&2 <<EOF
-ERROR: SLF6 support requires build_compilers() be called specifying SQLITE_VERSION,
-       PYTHON_VERSION and a list of qualifiers with which to build clang." 1>&2
-EOF
-      return 1
-    fi
     if (( ${darwin:-0} == 0 )) && \
       version_greater v2_7 \
       v$(python -V | cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
