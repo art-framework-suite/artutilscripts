@@ -530,6 +530,8 @@ EOF
     if (( ${darwin:-0} )); then
       if (( "${flvr##*+}" < 15 )); then
         echo "INFO: Clang-based distributions are not supported on MacOS < El Capitan." 1>&2
+        # Don't expose an incomplete manifest.
+        rm -f "${manifest}"
         exit 0
       fi
     else
