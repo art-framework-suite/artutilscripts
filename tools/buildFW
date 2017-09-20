@@ -537,7 +537,7 @@ EOF
     else
       if version_greater \
            v2_7 \
-           v$(python -V | /cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
+           v$(python -V | cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
         # Linuces with older Python need help.
         do_build -m sqlite ${SQLITE_VERSION}
         do_build -m python ${PYTHON_VERSION}
