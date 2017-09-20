@@ -139,6 +139,7 @@ set -x
 
 pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
@@ -155,12 +156,12 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
