@@ -145,11 +145,13 @@ srcdir=${working_dir}/source
 blddir=${working_dir}/build
 
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 cd ${blddir} || exit 1
 
