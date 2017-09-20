@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e10, e12, e14.
+  qual_set         Supported qualifier sets: e1[012456], c1.
 
   build_type       debug, prof
 
@@ -49,13 +49,10 @@ d16_ok=true
 basequal=${qual_set}
 
 case ${qual_set} in
-  e10) basever=v4_9_3a
-       d16_ok=false
-       ;;
-  e12) basever=v6_2_0
-       d16_ok=false
-       ;;
-  e14) basever=v6_3_0 ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  c1) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -91,6 +88,12 @@ then
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
@@ -149,16 +152,6 @@ mkdir -p ${blddir} || exit 1
 
 cd ${blddir} || exit 1
 
-# source code tarballs MUST be pulled first
-"${pullProducts}" ${blddir} source canvas_product_stack-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of canvas_product_stack-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
-
-cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
