@@ -123,6 +123,7 @@ echo "do_build cmake v3_9_0" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
+echo "do_build protobuf v3_3_1 \${basequal}" >> ${cfgfile}
 echo "do_build tensorflow ${version} \${basequal}:${pyqual}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
