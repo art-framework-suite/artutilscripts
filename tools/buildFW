@@ -1464,11 +1464,9 @@ build_gcc_for() {
   local bqual
   local gcc_version
   local primary_compiler_id
-  local clang_compiler
-  set -x
+  local clang_version
   eval $(set_extra_qualifiers_detail ${equal})
   do_build gcc "${gcc_version}"
-  set +x
 }
 
 function set_extra_qualifiers_detail() {
@@ -1476,7 +1474,7 @@ function set_extra_qualifiers_detail() {
   local l_gccqual
   local l_gcc_version
   local l_primary_compiler_id
-  local l_clang_compiler
+  local l_clang_version
   case ${l_bqual} in
     "-") 
       l_bqual=""
