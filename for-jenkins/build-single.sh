@@ -143,7 +143,7 @@ echo
 ${pullPackage} -p -r ${blddir} source ${product}-${version}
 
 cd ${blddir}/${product}/${version} || exit 1
-./build_${product}.sh ${blddir} ${qual_set} ${build_type} tar >& log.${qual_set}.${build_type} || exit 1
+./build_${product}.sh ${blddir} ${qual_set} ${build_type} tar >& ${blddir}/build-${product}-${version}${qual_set:+-${qual_set}}${build_type:-${build_type}}.log || exit 1
 
 echo
 echo "move files"

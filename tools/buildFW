@@ -550,6 +550,10 @@ EOF
       # Linuces with older native compilers need help.
       local qual
       for qual in "${@}"; do
+        set -x
+        local gccv=$( ( bqual=$qual set_extra_qualifers; echo \${gcc_version} ) )
+        do_build gcc ${gccv}
+        set +x
         do_build clang "${clang_version}" "${qual}"
       done
     else
@@ -1465,7 +1469,7 @@ function set_extra_qualifiers() {
       ;;
     e6)
       gccqual=gcc491
-      gcc_version=v4_9_1        
+      gcc_version=v4_9_1
       ;;
     e7)
       gccqual=gcc492
