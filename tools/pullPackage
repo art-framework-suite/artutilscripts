@@ -183,6 +183,12 @@ function check_install()
    elif [ "${myarch}" = "slf7" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Linux64bit+3.10-2.17"
+   elif  ["${myarch}" = "u14" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Linux64bit+3.19-2.19"
+   elif  ["${myarch}" = "u16" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Linux64bit+4.4-2.23"
    elif  [ "${myarch}" = "d12" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin+12"
@@ -198,10 +204,13 @@ function check_install()
    elif  [ "${myarch}" = "d16" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin64bit+16"
+   elif  [ "${myarch}" = "d17" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Darwin64bit+17"
    fi
    if [ ${#tarparts[@]} -lt 5 ]
    then
-      if ups exist ${myprod} ${myver} ${myflvr} >/dev/null 2>&1; then
+      if ups exist ${ups_db_opts} ${myprod} ${myver} ${myflvr} >/dev/null 2>&1; then
          echo "INFO: ups product ${myprod} ${myver} ${myflvr} already exists"
          return 0
       else
@@ -215,7 +224,7 @@ function check_install()
      myqual=+$(echo ${tarparts[$i]} | tr "\"" " "):${myqual}
    done
    ##echo ${myqual}
-   if ups exist ${myprod} ${myver} -q ${myqual} ${myflvr} >/dev/null 2>&1; then
+   if ups exist ${ups_db_opts} ${myprod} ${myver} -q ${myqual} ${myflvr} >/dev/null 2>&1; then
       echo "INFO: ups product ${myprod} ${myver} -q ${myqual} ${myflvr} already exists"
       return 0
    else
@@ -235,7 +244,6 @@ current_os=$(uname)
 
 
 logdir=$(/bin/pwd)
-private_product_check=false
 local_manifest=false
 remove_tarballs=false
 
@@ -251,7 +259,7 @@ while getopts :fhlMprV OPT; do
       exit 1
       ;;
     p)
-      private_product_check=true
+      (( private_product_check = 1 ))
       ;;
     r)
       remove_tarballs=true
@@ -310,9 +318,9 @@ fi
 echo "looking for ${product} ${product_version} ${install_os} ${qual_set} ${build_type}"
 
 # reset $PRODUCTS if desired
-if [ "${private_product_check}" = "true" ]
-then
+if (( ${private_product_check:-0} )); then
   export PRODUCTS=${product_topdir}
+  ups_db_opts="-z ${product_topdir}"
 fi
 echo
 echo "INFO: ups will check these product directories:"
