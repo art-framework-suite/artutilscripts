@@ -103,8 +103,6 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 scriptdir=$(find_scriptdir)
 
-set -x
-
 blddir=${working_dir}/build
 
 # start with clean directories
@@ -124,6 +122,11 @@ ERROR: pull of ${base_bundle}-${basever} failed
 EOF
         exit 1
       }
+
+source ${blddir}/setup || exit
+
+set -x
+
 # get cmake
 ${pullPackage} -p -r ${blddir} ${flvr} cmake-${CMAKE_VERSION:-v3_7_0} || exit 1
 
@@ -132,11 +135,8 @@ echo
 echo "begin build"
 echo
 
-${pullPackage} -p -r ${blddir} ${product}-${version} source
+${pullPackage} -p -r ${blddir} source ${product}-${version}
 
-source ${blddir}/setup || exit 1
-
-set -x
 cd ${blddir}/${product}/${version} || exit 1
 ./build_${product}.sh ${blddir} ${qual_set} ${build_type} tar >& log.${qual_set}.${build_type} || exit 1
 
