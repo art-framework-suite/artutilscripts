@@ -347,10 +347,9 @@ echo "INFO: ${product} will be installed in ${product_topdir}"
 echo
 
 # Construct the tar file.
-if ! [[ "${install_os}" = "noarch" ]]; then
-  install_os=${install_os}-x86_64
-fi
-pkgtar=${product}-${product_dot_version}-${install_os}${qual_set:+-${qual_set}}${build_type:+-${build_type}}.tar.bz2
+pkgtar="${product}-${product_dot_version}-${install_os}"
+[[ "${install_os}" =~ (noarch|source)$ ]] || pkgtar="${pkgtar}-x86_64"
+pkgtar="${pkgtar}${qual_set:+-${qual_set}}${build_type:+-${build_type}}.tar.bz2"
 
 if check_install ${product} ${product_version} ${pkgtar}; then
   if (( ${force:-0} )); then
