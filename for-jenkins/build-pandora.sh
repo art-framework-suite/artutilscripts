@@ -103,9 +103,16 @@ then
 fi
 
 echo "building pandora ${version} ${basequal}:${build_type}"
-echo "will use cvmfs"
-product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
-ls ${product_dir} || exit 1
+
+# check to see which product directory we can use
+if [ `ls /cvmfs/fermilab.opensciencegrid.org/products` ]; then
+  product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
+elif [ `ls /grid/fermiapp/products/larsoft` ]; then
+  product_dir=/grid/fermiapp/products/larsoft
+else
+  echo "ERROR: cannot find a product directory"
+  exit 1
+fi
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
