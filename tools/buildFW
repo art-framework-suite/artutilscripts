@@ -550,8 +550,10 @@ EOF
       # Linuces with older native compilers need help.
       local qual
       for qual in "${@}"; do
-        build_gcc "${qual}"
+        set -x
+        build_gcc_for "${qual}"
         do_build clang "${clang_version}" "${qual}"
+        set +x
       done
     else
       do_build clang "${clang_version}"
@@ -1463,8 +1465,10 @@ build_gcc_for() {
   local gcc_version
   local primary_compiler_id
   local clang_compiler
+  set -x
   eval $(set_extra_qualifiers_detail)
-  do_build gcc ${gcc_version}
+  do_build gcc "${gcc_version}"
+  set +x
 }
 
 function set_extra_qualifiers_detail() {
