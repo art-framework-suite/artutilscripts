@@ -17,6 +17,9 @@ product=${PROD}
 version=${PVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
+base_bundle=build_base
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
 
 if [ -z ${working_dir} ]
 then
@@ -35,14 +38,16 @@ case ${qual_set} in
   e10) basever=v4_9_3a ;;
   e12) basever=v6_2_0 ;;
   e14) basever=v6_3_0 ;;
+  e15) basever=6_4_0 ;;
+  e16) basever=v7_2_0 ;;
+  c1) base_bundle=build_base_clang; basever=v5_0_0 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
 esac
 
 case ${build_type} in
-  debug) qflag="-d" ;;
-  prof) qflag="-p" ;;
+  debug|prof|"") ;;
   *)
     echo "ERROR: unrecognized build type ${build_type}"
     exit 1
@@ -98,7 +103,6 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 scriptdir=$(find_scriptdir)
 
-
 set -x
 
 blddir=${working_dir}/build
@@ -112,50 +116,27 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
+
 # pull the base
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${qual_set} ${build_type} || \
+${pullProducts} ${blddir} ${flvr} ${base_bundle}-${basever} ${qual_set} ${build_type} || \
       { cat 1>&2 <<EOF
-ERROR: pull of build_base-${basever} failed
+ERROR: pull of ${base_bundle}-${basever} failed
 EOF
         exit 1
       }
 # get cmake
-tarball=cmake-3.7.0-source.tar.bz2
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/cmake/v3_7_0/${tarball} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${tarball} failed
-EOF
-        exit 1
-      }
-
-tar xf ${tarball} || exit 1
-
-# testing a new buildFW
-#cp ${scriptdir}/../buildFW ${blddir}/ || exit 1
+${pullPackage} -p -r ${blddir} ${flvr} cmake-${CMAKE_VERSION:-v3_7_0} || exit 1
 
 cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-tarball=${product}-${dotver}-source.tar.bz2
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${tarball} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${tarball} failed
-EOF
-        exit 1
-      }
 
-tar xf ${tarball} || exit 1
-
-set +x
+${pullPackage} -p -r ${blddir} ${product}-${version} source
 
 source ${blddir}/setup || exit 1
 
 set -x
-cd ${blddir}/cmake/v3_7_0 || exit 1
-./build_cmake.sh ${blddir} tar >& log.build  || exit 1
 cd ${blddir}/${product}/${version} || exit 1
 ./build_${product}.sh ${blddir} ${qual_set} ${build_type} tar >& log.${qual_set}.${build_type} || exit 1
 
