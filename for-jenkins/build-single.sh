@@ -128,6 +128,8 @@ EOF
 set +x
 source ${blddir}/setup || exit
 
+printenv | grep UPS
+
 set -x
 
 # get cmake

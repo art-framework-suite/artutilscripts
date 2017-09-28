@@ -94,7 +94,7 @@ EOF
 function setup_ups()
 {
    if [[ -n "${SETUP_UPS}" ]]; then
-     source /${SETUP_UPS##*/}/setup
+     source ${SETUP_UPS##*-z }/setup
      return $?
    elif [ -e ${product_topdir}/setup ]; then
      source ${product_topdir}/setup
