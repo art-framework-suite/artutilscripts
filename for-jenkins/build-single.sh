@@ -118,7 +118,7 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 cd ${blddir} || exit 1
 
 # pull the base
-${pullProducts} ${blddir} ${flvr} ${base_bundle}-${basever} ${qual_set} ${build_type} || \
+${pullProducts} ${blddir} ${flvr} ${base_bundle}-${basever} ${qual_set} prof || \
       { cat 1>&2 <<EOF
 ERROR: pull of ${base_bundle}-${basever} failed
 EOF
