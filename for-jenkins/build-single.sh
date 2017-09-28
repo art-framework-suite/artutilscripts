@@ -12,6 +12,8 @@ function find_scriptdir() {
   ( cd "$(dirname "${sdir}")" && /bin/pwd )
 }
 
+set -x
+
 working_dir=${WORKSPACE}
 product=${PROD}
 version=${PVER}
@@ -123,6 +125,7 @@ EOF
         exit 1
       }
 
+set +x
 source ${blddir}/setup || exit
 
 set -x
