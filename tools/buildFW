@@ -180,7 +180,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.01.01"
+  echo "$(basename ${0}) 3.01.02"
 }
 
 ########################################################################
@@ -980,7 +980,8 @@ function ensure_support_package() {
       return 1
     fi
   fi
-  ensure_support_package_detail "${farg[@]}" "${@}"; passfail
+  #ensure_support_package_detail "${farg[@]}" "${@}"; passfail
+  ensure_support_package_detail "${farg[@]}" ${cetprod} ${cetver} "${@}"; passfail
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
@@ -1823,7 +1824,7 @@ echo "Reading ${full_bundle_name}"
 
 set_extra_qualifiers
 
-ups_version=`grep check_ups ${full_bundle_name} | sed -e 's/^[ \t]*//'  | cut -f2 -d" "`
+ups_version=`grep check_ups ${full_bundle_name} | sed -e 's/^[ \t]*//' | cut -f2 -d" "`
 if [[ ${ups_version} ]]; then
   echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
 else
