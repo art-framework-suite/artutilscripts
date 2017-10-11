@@ -180,7 +180,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.01.02"
+  echo "$(basename ${0}) 3.01.03"
 }
 
 ########################################################################
@@ -720,11 +720,11 @@ EOF
   ( # Throwaway environment.
     source ${ups_setup_script} >/dev/null 2>&1
     type -t ups >/dev/null 2>&1 || exit 1
-    flvr=$(ups flavor)
+    flvr=$(ups flavor -4)
     if [[ $(uname) == Darwin ]]; then
       flvr=$(ups flavor -2)
     else
-      flvr=$(ups flavor)
+      flvr=$(ups flavor -4)
     fi
     if [ -e "${UPS_DIR}/bin/ups_platform.sh" ]; then
         myplat=$(ups platform)
@@ -1349,11 +1349,11 @@ EOF
     ( # Throwaway environment.
       source ${ups_setup_script} >/dev/null 2>&1
       type -t ups >/dev/null 2>&1 || exit 1
-      flvr=$(ups flavor)
+      flvr=$(ups flavor -4)
       if [[ $(uname) == Darwin ]]; then
         flvr=$(ups flavor -2)
       else
-        flvr=$(ups flavor)
+        flvr=$(ups flavor -4)
       fi
       if (( $(ups list ups ${ups_version} -f ${flvr} -aK+ | wc -l) > 0 )); then
         if (( $(ups list ups ${ups_version} -f ${flvr} -aK+ | grep current | wc -l) == 0 )); then
@@ -1437,7 +1437,7 @@ export -f setup unsetup # So "setup" is usable in invoked scripts.
 if (( ${darwin:-0} )); then
   flvr=$(ups flavor -2)
 else
-  flvr=$(ups flavor)
+  flvr=$(ups flavor -4)
 fi
 thisplat=$(ups platform)
 }
@@ -1643,8 +1643,10 @@ function prep_bundle() {
   else
     manifest="${manifest}-${bundle_dot_version}"
   fi
+  set -x
   manifest="${manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt"
   echo "INFO: Building ${bundle_name} ${bundle_version} (${bundle_dot_version}) -> $(basename "$manifest")"
+  set +x
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
   pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
