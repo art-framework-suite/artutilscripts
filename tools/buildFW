@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.03.05"
+  echo "$(basename ${0}) 2.03.06"
 }
 
 ########################################################################
@@ -1756,7 +1756,7 @@ echo "Reading ${full_bundle_name}"
 set_extra_qualifiers
 define_ifdh_version_set
 
-ups_version=`grep check_ups ${full_bundle_name}  | cut -f2 -d" "`
+ups_version=`grep check_ups ${full_bundle_name} | sed -e 's/^[ \t]*//' | cut -f2 -d" "`
 if [[ ${ups_version} ]]; then
   echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
   if version_greater ${ups_version} v5_2_0; then
