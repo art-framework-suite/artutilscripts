@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.03.03"
+  echo "$(basename ${0}) 2.03.04"
 }
 
 ########################################################################
@@ -607,11 +607,11 @@ EOF
   ( # Throwaway environment.
     source ${ups_setup_script} >/dev/null 2>&1
     type -t ups >/dev/null 2>&1 || exit 1
-    flvr=$(ups flavor)
+    flvr=$(ups flavor -4)
     if [[ $(uname) == Darwin ]]; then
       flvr=$(ups flavor -2)
     else
-      flvr=$(ups flavor)
+      flvr=$(ups flavor -4)
     fi
     if [ -e "${UPS_DIR}/bin/ups_platform.sh" ]; then
         myplat=$(ups platform)
@@ -1235,11 +1235,11 @@ EOF
     ( # Throwaway environment.
       source ${ups_setup_script} >/dev/null 2>&1
       type -t ups >/dev/null 2>&1 || exit 1
-      flvr=$(ups flavor)
+      flvr=$(ups flavor -4)
       if [[ $(uname) == Darwin ]]; then
         flvr=$(ups flavor -2)
       else
-        flvr=$(ups flavor)
+        flvr=$(ups flavor -4)
       fi
       if (( $(ups list ups ${ups_version} -f ${flvr} -aK+ | wc -l) > 0 )); then
         if (( $(ups list ups ${ups_version} -f ${flvr} -aK+ | grep current | wc -l) == 0 )); then
@@ -1323,7 +1323,7 @@ export -f setup unsetup # So "setup" is usable in invoked scripts.
 if (( ${darwin:-0} )); then
   flvr=$(ups flavor -2)
 else
-  flvr=$(ups flavor)
+  flvr=$(ups flavor -4)
 fi
 thisplat=$(ups platform)
 }
