@@ -131,7 +131,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.03.04"
+  echo "$(basename ${0}) 2.03.05"
 }
 
 ########################################################################
@@ -1590,6 +1590,7 @@ then
   [[ "${current_id}" == ScientificCERNSLC ]] && (( build_slf_extras = 1 ))
   [[ "${current_id}" == "SUSE LINUX" ]] && (( build_slf_extras = 1 ))
   [[ "${current_id}" == Scientific ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == CentOS ]] && (( build_slf_extras = 1 ))
 fi
 build_git=${build_slf_extras}
 
@@ -1758,6 +1759,10 @@ define_ifdh_version_set
 ups_version=`grep check_ups ${full_bundle_name}  | cut -f2 -d" "`
 if [[ ${ups_version} ]]; then
   echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
+  if version_greater ${ups_version} v5_2_0; then
+    ups_version=v5_2_0
+    echo "INFO: However, this script requires ups ${ups_version}"
+  fi
 else
   ups_version=v5_2_0
   echo "INFO: ${full_bundle_name} specifies no ups version, using ${ups_version}"
