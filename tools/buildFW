@@ -113,6 +113,7 @@ Options:
   -h    This help.
   -l    Specify an additional manifest label.
         For instance, the geant4 build might use an optional "qt" label
+  -n    Do not download prebuilt binaries.
   -s    Specify version set for those packages requiring it
   -t    Make package tarfiles.
   -U    Force packaged version of UPS to be built and/or made current.
@@ -131,7 +132,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.03.06"
+  echo "$(basename ${0}) 2.04.00"
 }
 
 ########################################################################
@@ -219,7 +220,11 @@ function prep_build() {
       return 1
     fi
   else
-    pull_product ${pname} ${pver} ${pkgtar}
+    if (( ${no_binary_download:-0} )); then
+      echo "INFO: Will not attempt to download ${pname} ${pver}${pquals} from SciSoft."
+    else
+      pull_product ${pname} ${pver} ${pkgtar}
+    fi
   fi
   # check again
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
@@ -856,7 +861,11 @@ function ensure_support_package() {
       return 1
     fi
   else
-    pull_product ${cetprod} ${cetver} ${cettar}
+   if (( ${no_binary_download:-0} )); then
+     echo "INFO: Will not attempt to download ${cetprod} ${cetver} from SciSoft."  
+   else
+     pull_product ${cetprod} ${cetver} ${cettar}
+   fi
   fi
   # check again
   if ups exist ${cetprod} ${cetver} "${@}" >/dev/null 2>&1; then
@@ -1053,7 +1062,11 @@ function build_cet() {
       return 1
     fi
   else
-    pull_product ${cetprod} ${cetver} ${pkgtar}
+    if (( ${no_binary_download:-0} )); then
+      echo "INFO: Will not attempt to download ${cetprod} ${cetver} ${quals} from SciSoft."
+    else
+      pull_product ${cetprod} ${cetver} ${pkgtar}
+    fi
   fi
   # check again
   if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
@@ -1599,7 +1612,7 @@ print_version
 logdir=$(/bin/pwd)
 scriptdirs=("$(find_scriptdir)" "$(find_scriptdir -l)")
 
-while getopts :b:l:fhs:tU OPT; do
+while getopts :b:l:fFhs:tU OPT; do
   case ${OPT} in
     b)
       bqual=$OPTARG
@@ -1609,6 +1622,9 @@ while getopts :b:l:fhs:tU OPT; do
       ;;
     f)
       (( force = 1 ))
+      ;;
+    F) 
+      (( no_binary_download = 1 ))
       ;;
     h)
       usage
