@@ -158,6 +158,7 @@ Usage: $(basename ${0}) [-h]
 Options:
 
   -b    Specify basequal (REQUIRED: no default).
+  -F    Do not download prebuilt binaries.
   -f    Force already-built packages to be rebuilt.
   -h    This help.
   -l    Specify an additional manifest label.
@@ -180,7 +181,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.01.03"
+  echo "$(basename ${0}) 3.01.04"
 }
 
 ########################################################################
@@ -268,7 +269,11 @@ function prep_build() {
       return 1
     fi
   else
-    pull_product ${pname} ${pver} ${pkgtar}
+    if (( ${no_binary_download:-0} )); then
+      echo "INFO: Will not attempt to download ${pname} ${pver}${pquals} from SciSoft."
+    else
+      pull_product ${pname} ${pver} ${pkgtar}
+    fi
   fi
   # check again
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
@@ -969,7 +974,11 @@ function ensure_support_package() {
       return 1
     fi
   else
-    pull_product ${cetprod} ${cetver} ${cettar}
+   if (( ${no_binary_download:-0} )); then
+     echo "INFO: Will not attempt to download ${cetprod} ${cetver} from SciSoft."
+   else
+     pull_product ${cetprod} ${cetver} ${cettar}
+   fi
   fi
   # check again
   if ups exist ${cetprod} ${cetver} "${@}" >/dev/null 2>&1; then
@@ -1167,7 +1176,11 @@ function build_cet() {
       return 1
     fi
   else
-    pull_product ${cetprod} ${cetver} ${pkgtar}
+    if (( ${no_binary_download:-0} )); then
+      echo "INFO: Will not attempt to download ${cetprod} ${cetver} ${quals} from SciSoft."
+    else
+      pull_product ${cetprod} ${cetver} ${pkgtar}
+    fi
   fi
   # check again
   if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
@@ -1666,6 +1679,7 @@ then
   [[ "${current_id}" == ScientificCERNSLC ]] && (( build_slf_extras = 1 ))
   [[ "${current_id}" == "SUSE LINUX" ]] && (( build_slf_extras = 1 ))
   [[ "${current_id}" == Scientific ]] && (( build_slf_extras = 1 ))
+  [[ "${current_id}" == CentOS ]] && (( build_slf_extras = 1 ))
 fi
 build_git=${build_slf_extras}
 
@@ -1674,7 +1688,7 @@ print_version
 logdir=$(/bin/pwd)
 scriptdirs=("$(find_scriptdir)" "$(find_scriptdir -l)")
 
-while getopts :b:l:fhs:tU OPT; do
+while getopts :b:l:fFhs:tU OPT; do
   case ${OPT} in
     b)
       bqual=$OPTARG
@@ -1684,6 +1698,9 @@ while getopts :b:l:fhs:tU OPT; do
       ;;
     f)
       (( force = 1 ))
+      ;;
+    F)
+      (( no_binary_download = 1 ))
       ;;
     h)
       usage
@@ -1827,6 +1844,10 @@ set_extra_qualifiers
 ups_version=`grep check_ups ${full_bundle_name} | sed -e 's/^[ \t]*//' | cut -f2 -d" "`
 if [[ ${ups_version} ]]; then
   echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
+  if version_greater ${ups_version} v5_2_0; then
+    ups_version=v5_2_0
+    echo "INFO: However, this script requires ups ${ups_version}"
+  fi
 else
   ups_version=v6_0_2
   echo "INFO: ${full_bundle_name} specifies no ups version, using ${ups_version}"
