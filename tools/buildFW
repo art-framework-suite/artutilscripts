@@ -109,11 +109,11 @@ Usage: $(basename ${0}) [-h]
 Options:
 
   -b    Specify basequal (REQUIRED: no default).
+  -F    Do not download prebuilt binaries.
   -f    Force already-built packages to be rebuilt.
   -h    This help.
   -l    Specify an additional manifest label.
         For instance, the geant4 build might use an optional "qt" label
-  -n    Do not download prebuilt binaries.
   -s    Specify version set for those packages requiring it
   -t    Make package tarfiles.
   -U    Force packaged version of UPS to be built and/or made current.
