@@ -116,14 +116,14 @@ function maybe_tag() {
     shift
     local package=${1}
     shift
-    printf "git tag | grep -qe '^'\"$tag\"'\$' && echo \"tag $tag already exists on ${package}: doing nothing.\" || "
+    printf "git tag | grep -qe '^'\"$tag\"'\$' && echo \"Tag $tag already exists on ${package}: doing nothing.\" || "
     if (( ${dry_run:-0} )); then
       cat <<EOF
 echo "Would tag ${package} with ${tag} (dry run)."
 EOF
     else
       cat <<EOF
-  { echo "applying tag $tag."; git tag -am '$tag_msg' '$tag' "$@" && git update-server-info; }
+  { echo "Applying tag $tag."; git tag -am '$tag_msg' '$tag' "$@" && git update-server-info; }
 EOF
     fi
 }
@@ -140,7 +140,7 @@ function must_tag() {
   local package=${1}
   local pkg_version=${2}
   local tag=${3}
-  ssh p-${package}@cdcvs.fnal.gov "cd /cvs/projects/${package} && { git tag | grep -q ${pkg_version} || { echo 'Unable to find ${package} tag ${pkg_version}' 1>&2; exit 5; }; } && `maybe_tag \"${tag}\" \"${package}\" \"${pkg_version}\"`"
+  ssh p-${package}@cdcvs.fnal.gov "cd /cvs/projects/${package} && { git tag | grep -q ${pkg_version} || { echo 'ERROR: Unable to find ${package} tag ${pkg_version}' 1>&2; exit 5; }; } && `maybe_tag \"${tag}\" \"${package}\" \"${pkg_version}\"`"
   (( status = $? ))
   if (( ${status} != 0 )); then
     case ${status} in
@@ -210,23 +210,23 @@ while true; do
       shift
       tag_type="$1"
       shift
-      echo "tag type is $tag_type"
+      echo "Tag type is $tag_type"
       ;;
     --)
       shift
       break
       ;;
     *)
-      echo "Bad argument \"$1\"" 1>&2
+      echo "ERROR: Bad argument \"$1\"" 1>&2
       usage
       exit 1
   esac
 done
 
-[[ -z "$1" ]] && { echo "Require existing $tag_type tag as non-option argument" 1>&2; exit 1; }
+[[ -z "$1" ]] && { echo "ERROR: Require existing $tag_type tag as non-option argument" 1>&2; exit 1; }
 
 if [[ -z "$tag_type" ]]; then
-   echo "tag type is unspecified, defaulting to art"
+   echo "Tag type is unspecified, defaulting to art"
    tag_type=art
 fi
 
@@ -238,7 +238,7 @@ case $tag_type in
     suite_name=GALLERY_SUITE
    ;;
   * )
-    echo "unrecognized tag type $tag_type"
+    echo "ERROR: Unrecognized tag type $tag_type" 1>&2
     usage
     exit 1
     ;;
@@ -255,7 +255,7 @@ while [[ -n "$1" ]]; do
   # No longer quite so simple.
   tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep ${pkg_version} | grep -v ${suite_name}_${pkg_version}"`
   if [[ $tag_list != $pkg_version ]]; then
-    echo "Unable to find $tag_type tag ${pkg_version}"
+    echo "ERROR: Unable to find $tag_type tag ${pkg_version}" 1>&2
     exit 1
   fi
   # Critic is a special case, we need to check ups/product_deps for the
