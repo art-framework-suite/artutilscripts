@@ -181,7 +181,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.01.04"
+  echo "$(basename ${0}) 3.01.05"
 }
 
 ########################################################################
@@ -1844,10 +1844,6 @@ set_extra_qualifiers
 ups_version=`grep check_ups ${full_bundle_name} | sed -e 's/^[ \t]*//' | cut -f2 -d" "`
 if [[ ${ups_version} ]]; then
   echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
-  if version_greater ${ups_version} v5_2_0; then
-    ups_version=v5_2_0
-    echo "INFO: However, this script requires ups ${ups_version}"
-  fi
 else
   ups_version=v6_0_2
   echo "INFO: ${full_bundle_name} specifies no ups version, using ${ups_version}"
