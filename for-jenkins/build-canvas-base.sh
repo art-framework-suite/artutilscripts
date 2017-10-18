@@ -33,27 +33,18 @@ build_type=${BUILDTYPE}
 
 d14_ok=true
 d16_ok=true
+basequal=${qual_set}
 
 case ${qual_set} in
-  e9)
-    basequal=e9
-    basever=v4_9_3
+  e6)
+    d14_ok=false
     d16_ok=false
     ;;
-  e10) 
-    basequal=e10
-    basever=v4_9_3a
-    d16_ok=false
-    ;;
-  e12) 
-    basequal=e12
-    basever=v6_2_0
-    d16_ok=false
-    ;;
-  e14)
-    basequal=e14
-    basever=v6_3_0
-    ;;
+  e[79]) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  c1) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -72,7 +63,6 @@ rm -rf $WORKSPACE/copyBack
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 # check XCode
-basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
@@ -90,6 +80,12 @@ then
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
@@ -135,48 +131,44 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
+
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source canvas_base-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of canvas_base-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
 
-cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_base-${version} || \
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+   exit 1 
+ }
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_base-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
@@ -184,7 +176,7 @@ echo
 echo
 echo "move files"
 echo
-mv ${blddir}/*noarch* ${srcdir}/
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo

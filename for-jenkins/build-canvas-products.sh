@@ -9,19 +9,6 @@ usage()
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
        $(basename ${0}) <version> <qual_set> <build_type>
-
-Options:
-
-  -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e1[012456], c1.
-
-  build_type       debug, prof
-
 EOF
 }
 
@@ -49,6 +36,11 @@ d16_ok=true
 basequal=${qual_set}
 
 case ${qual_set} in
+  e6)
+    d14_ok=false
+    d16_ok=false
+    ;;
+  e[79]) d16_ok=false ;;
   e10) d16_ok=false ;;
   e12) d16_ok=false ;;
   e1[456]) ;;
