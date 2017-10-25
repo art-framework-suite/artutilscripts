@@ -132,7 +132,7 @@ echo "basequal=\${1}" >> ${cfgfile}
 echo "check_ups v5_2_0" >> ${cfgfile}
 echo "do_build cmake v3_9_2" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
-echo "do_build ${product} ${version}" >> ${cfgfile}
+echo "do_build ${product} ${version} \${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 set -x
