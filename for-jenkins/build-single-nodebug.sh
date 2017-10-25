@@ -19,6 +19,9 @@ then
   exit 1
 fi
 
+d14_ok=true
+d16_ok=true
+
 case ${qual_set} in
   e7)
     basever=v4_9_2a
