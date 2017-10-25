@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORSPACE=<workspace> ARTVER=<art version> CANVER=<canvas version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 EOF
 }
 
@@ -113,14 +113,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
