@@ -181,7 +181,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.01.07"
+  echo "$(basename ${0}) 3.01.08"
 }
 
 ########################################################################
@@ -363,7 +363,6 @@ EOF
 # Record the product's details in the build manifest file.
 function add_to_manifest() {
   if [[ -n "${maketar}" ]]; then
-    set -x
     dotpver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
     local tarfile=$({ ls -1t "${product_topdir}/${pname}-${dotpver}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
 #    if [ "${pname}" = "genie_phyopt" ] || [ "${pname}" = "genie_xsec" ]
@@ -375,7 +374,6 @@ function add_to_manifest() {
     else
       unset tarfile
     fi
-    set +x
   fi
   printf "%-20s %-15s %-60s %-25s %-20s\n" "${pname}" "${pver}" "${tarfile:-notar}" "-f ${curr_flvr:-${flvr}}" "${pquals}" >>"${manifest}"
 }
