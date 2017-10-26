@@ -181,7 +181,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.01.06"
+  echo "$(basename ${0}) 3.01.07"
 }
 
 ########################################################################
@@ -363,6 +363,7 @@ EOF
 # Record the product's details in the build manifest file.
 function add_to_manifest() {
   if [[ -n "${maketar}" ]]; then
+    set -x
     dotpver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
     local tarfile=$({ ls -1t "${product_topdir}/${pname}-${dotpver}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
 #    if [ "${pname}" = "genie_phyopt" ] || [ "${pname}" = "genie_xsec" ]
@@ -374,6 +375,7 @@ function add_to_manifest() {
     else
       unset tarfile
     fi
+    set +x
   fi
   printf "%-20s %-15s %-60s %-25s %-20s\n" "${pname}" "${pver}" "${tarfile:-notar}" "-f ${curr_flvr:-${flvr}}" "${pquals}" >>"${manifest}"
 }
@@ -971,7 +973,7 @@ function ensure_support_package() {
       pull_product ${cetprod} ${cetver} ${cettar}
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
-      pname=${cetprod}; pver=${cetver} curr_flvr=${farg[1]}; add_to_manifest
+      pname=${cetprod}; pver=${cetver} curr_flvr=${farg[1]}; tarquals=""; add_to_manifest
       return 1
     fi
   else
@@ -987,7 +989,7 @@ function ensure_support_package() {
       echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
-      pname=${cetprod}; pver=${cetver}; curr_flvr=${farg[1]}; add_to_manifest
+      pname=${cetprod}; pver=${cetver}; curr_flvr=${farg[1]}; tarquals=""; add_to_manifest
       return 1
     fi
   fi
