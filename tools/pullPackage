@@ -79,6 +79,14 @@ function pull_product()
      alttar="${mytar}"
      mytar="${ttar}"
    fi
+   # ups special case
+   if [[ ${myprod} == ups  ]]; then
+     local mflvr=${myflvr/-f /}
+     local ttar=`echo ${mytar} | sed -e s%${myarch}-${myplat}%${mflvr}%`
+     alttar="${mytar}"
+     mytar="${ttar}"
+     ##echo "ups tarball is ${mytar}"
+   fi
    echo "pull ${mytar}"
    cd ${working_dir}
    pull_detail "http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}" "${mytar}" || \
@@ -183,10 +191,10 @@ function check_install()
    elif [ "${myarch}" = "slf7" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Linux64bit+3.10-2.17"
-   elif  ["${myarch}" = "u14" ] && [ "${myplat}" = "x86_64" ]
+   elif  [ "${myarch}" = "u14" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Linux64bit+3.19-2.19"
-   elif  ["${myarch}" = "u16" ] && [ "${myplat}" = "x86_64" ]
+   elif  [ "${myarch}" = "u16" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Linux64bit+4.4-2.23"
    elif  [ "${myarch}" = "d12" ] && [ "${myplat}" = "x86_64" ]
