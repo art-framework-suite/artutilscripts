@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORSPACE=<workspace> ARTVER=<art version> CANVER=<canvas version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 EOF
 }
 
@@ -38,29 +38,14 @@ basequal=${qual_set}
 
 case ${qual_set} in
   e6)
-    basever=v4_9_1 
     d14_ok=false
     d16_ok=false
     ;;
-  e7)
-    basever=v4_9_2a
-    d16_ok=false
-    ;;
-  e9)
-    basever=v4_9_3
-    d16_ok=false
-    ;;
-  e10) 
-    basever=v4_9_3a
-    d16_ok=false
-    ;;
-  e12) 
-    basever=v6_2_0
-    d16_ok=false
-    ;;
-  e14)
-    basever=v6_3_0
-    ;;
+  e[79]) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  c1) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -101,6 +86,12 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -122,14 +113,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -139,64 +122,62 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 set -x
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source art-${version} || \
+
+echo
+echo "begin build"
+echo
+if [ ${canver} = "none" ]; then
+${pullProducts} ${blddir} source art-${version} || \
       { cat 1>&2 <<EOF
 ERROR: pull of art-${version} failed
 EOF
         exit 1
       }
 mv ${blddir}/*source* ${srcdir}/
-
-cd ${blddir} || exit 1
-echo
-echo "begin build"
-echo
-if [ ${canver} = "none" ]; then
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 else
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-   exit 1 
- }
+  ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+     exit 1 
+   }
 fi
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 # build the nu qualified bundles
 # cheating here - the check really should be if the art version is v2_07_03 or greater
 if [[ ${d16_ok} == true ]]; then
-./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_base-${canver} || \
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} art-${version} || \
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
@@ -205,7 +186,7 @@ fi
 echo
 echo "move files"
 echo
-mv ${blddir}/*noarch* ${srcdir}/
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo

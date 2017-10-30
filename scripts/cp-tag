@@ -7,9 +7,8 @@
 # Requires MANAGER role on all packages to be tagged (including ART).
 #
 #
-# Takes at least one version argument,
+# Takes at least one version argument.
 ########################################################################
-
 function version_bits() {
   local version=${1}
   echo "$version" | sed -e 's&^v\([0-9]\{1,\}\)_\([0-9]\{1,\}\)_\([0-9]\{1,\}\)\(.*\)$&10#\1 10#\2 10#\3 10#\4&'
@@ -29,18 +28,32 @@ function next_package_for() {
       printf "art"
       ;;
     gallery)
-      printf "canvas"
-      ;;
-    art)
-      local pkg_version_bits=($(version_bits ${suite_version}))
-      if (( ${pkg_version_bits[0]} < 2 )); then
-        printf "messagefacility"
+      local version_bits=($(version_bits ${suite_version}))
+      if (( ${version_bits[0]} > 1 )) || \
+        { (( ${version_bits[0]} == 1 )) && (( ${version_bits[1]} > 5 )); }; then
+        printf "canvas_root_io"
       else
         printf "canvas"
-        if (( ${pkg_version_bits[0]} > 2 )) || (( ${pkg_version_bits[1]} > 8 )); then
-          printf " hep_concurrency"
+      fi
+      ;;
+    art)
+      local version_bits=($(version_bits ${suite_version}))
+      if (( ${version_bits[0]} < 2 )); then
+        printf "messagefacility"
+      else
+        if (( ${version_bits[0]} > 2 )) || \
+          (( ${version_bits[1]} >= 9 )); then
+          printf "canvas_root_io"
+          if (( ${version_bits[0]} > 2 )); then
+            printf " hep_concurrency"
+          fi
+        else
+          printf "canvas"
         fi
       fi
+      ;;
+    canvas_root_io)
+      printf "canvas"
       ;;
     canvas)
       printf "messagefacility"
@@ -52,15 +65,15 @@ function next_package_for() {
       printf "cetlib"
       ;;
     cetlib)
-      local pkg_version_bits=($(version_bits ${suite_version}))
+      local version_bits=($(version_bits ${suite_version}))
       case ${tag_type} in
         art|critic)
           # Checking against art version.
-          if (( ${pkg_version_bits[0]} > 2 )) || \
-            { (( ${pkg_version_bits[0]} == 2  )) && (( ${pkg_version_bits[1]} >= 6 )); }; then
+          if (( ${version_bits[0]} > 2 )) || \
+            { (( ${version_bits[0]} == 2  )) && (( ${version_bits[1]} >= 6 )); }; then
             printf "cetlib_except"
-          elif (( ${pkg_version_bits[0]} < 1 )) || \
-            { (( ${pkg_version_bits[0]} == 1  )) && (( ${pkg_version_bits[1]} < 18 )); }; then
+          elif (( ${version_bits[0]} < 1 )) || \
+            { (( ${version_bits[0]} == 1  )) && (( ${version_bits[1]} < 18 )); }; then
             printf "cpp0x"
           else
             :
@@ -68,10 +81,10 @@ function next_package_for() {
           ;;
         gallery)
           # Checking against gallery version.
-          if (( ${pkg_version_bits[0]} > 1 )) || \
-            { (( ${pkg_version_bits[0]} == 1 )) && (( ${pkg_version_bits[1]} > 3 )); } || \
-            { (( ${pkg_version_bits[0]} == 1 )) && (( ${pkg_version_bits[1]} == 3 )) && \
-              (( ${pkg_version_bits[2]} > 8 )); }; then
+          if (( ${version_bits[0]} > 1 )) || \
+            { (( ${version_bits[0]} == 1 )) && (( ${version_bits[1]} > 3 )); } || \
+            { (( ${version_bits[0]} == 1 )) && (( ${version_bits[1]} == 3 )) && \
+              (( ${version_bits[2]} > 8 )); }; then
             printf "cetlib_except"
           else
             :
@@ -83,6 +96,7 @@ function next_package_for() {
       esac
       ;;
     cpp0x|cetlib_except|hep_concurrency)
+      # Leaves.
       :
       ;;
     *)
@@ -102,14 +116,14 @@ function maybe_tag() {
     shift
     local package=${1}
     shift
-    printf "git tag | grep -qe '^'\"$tag\"'\$' && echo \"tag $tag already exists on ${package}: doing nothing.\" || "
+    printf "git tag | grep -qe '^'\"$tag\"'\$' && echo \"Tag $tag already exists on ${package}: doing nothing.\" || "
     if (( ${dry_run:-0} )); then
       cat <<EOF
 echo "Would tag ${package} with ${tag} (dry run)."
 EOF
     else
       cat <<EOF
-  { echo "applying tag $tag."; git tag -am '$tag_msg' '$tag' "$@" && git update-server-info; }
+  { echo "Applying tag $tag."; git tag -am '$tag_msg' '$tag' "$@" && git update-server-info; }
 EOF
     fi
 }
@@ -126,7 +140,7 @@ function must_tag() {
   local package=${1}
   local pkg_version=${2}
   local tag=${3}
-  ssh p-${package}@cdcvs.fnal.gov "cd /cvs/projects/${package} && { git tag | grep -q ${pkg_version} || { echo 'Unable to find ${package} tag ${pkg_version}' 1>&2; exit 5; }; } && `maybe_tag \"${tag}\" \"${package}\" \"${pkg_version}\"`"
+  ssh p-${package}@cdcvs.fnal.gov "cd /cvs/projects/${package} && { git tag | grep -q ${pkg_version} || { echo 'ERROR: Unable to find ${package} tag ${pkg_version}' 1>&2; exit 5; }; } && `maybe_tag \"${tag}\" \"${package}\" \"${pkg_version}\"`"
   (( status = $? ))
   if (( ${status} != 0 )); then
     case ${status} in
@@ -196,39 +210,35 @@ while true; do
       shift
       tag_type="$1"
       shift
-      echo "tag type is $tag_type"
+      echo "Tag type is $tag_type"
       ;;
     --)
       shift
       break
       ;;
     *)
-      echo "Bad argument \"$1\"" 1>&2
+      echo "ERROR: Bad argument \"$1\"" 1>&2
       usage
       exit 1
   esac
 done
 
-[[ -z "$1" ]] && { echo "Require existing $tag_type tag as non-option argument" 1>&2; exit 1; }
+[[ -z "$1" ]] && { echo "ERROR: Require existing $tag_type tag as non-option argument" 1>&2; exit 1; }
 
 if [[ -z "$tag_type" ]]; then
-   echo "tag type is unspecified, defaulting to art"
+   echo "Tag type is unspecified, defaulting to art"
    tag_type=art
 fi
 
 case $tag_type in
-  "art" )
+  art|critic)
     suite_name=ART_SUITE
     ;;
-  "critic" )
-    # critic is a special case, we are going to explicitly check and tag both critic and art
-    suite_name=ART_SUITE
-    ;;
-  "gallery" )
+  gallery)
     suite_name=GALLERY_SUITE
    ;;
   * )
-    echo "unrecognized tag type $tag_type"
+    echo "ERROR: Unrecognized tag type $tag_type" 1>&2
     usage
     exit 1
     ;;
@@ -242,42 +252,38 @@ while [[ -n "$1" ]]; do
   shift
   ensure_gitconfig $tag_type
 
-  # no longer quite so simple
+  # No longer quite so simple.
   tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep ${pkg_version} | grep -v ${suite_name}_${pkg_version}"`
-  #echo "found tag $tag_list"
   if [[ $tag_list != $pkg_version ]]; then
-    echo "Unable to find $tag_type tag ${pkg_version}"
+    echo "ERROR: Unable to find $tag_type tag ${pkg_version}" 1>&2
     exit 1
   fi
-  # critic is a special case, we need to check ups/product_deps for the art release
-  if [[ $tag_type == "critic" ]];then
-     echo "checking critic"
-     critic_version=${pkg_version}
-     pkg_version=$(get_version art critic ${critic_version})
-     echo "tagging for $pkg_version"
-     must_tag critic ${critic_version} "${suite_name}_${pkg_version}"
-     must_tag art ${pkg_version} "${suite_name}_${pkg_version}"
-     last_pkg=art
+  # Critic is a special case, we need to check ups/product_deps for the
+  # art release.
+  if [[ $tag_type == "critic" ]]; then
+    echo "Checking critic for art version ..."
+    suite_version=$(get_version art critic ${pkg_version})
   else
-     echo "$tag_type is OK"
-     must_tag ${tag_type} ${pkg_version} "${suite_name}_${pkg_version}"
-     last_pkg=${tag_type}
+    suite_version=${pkg_version}
   fi
-  packages=($(next_package_for ${last_pkg} ${tag_type} ${pkg_version}))
+  echo "Tagging ${tag_type} at ${suite_name}_${suite_version}"
+  must_tag ${tag_type} ${pkg_version} "${suite_name}_${suite_version}"
+  last_pkg=${tag_type}
+  packages=($(next_package_for ${last_pkg} ${tag_type} ${suite_version}))
   while (( ${#packages[@]} )); do
     package=${packages[0]}
     packages=("${packages[@]:1}")
     product=$(product_for "$package")
-    pv=$(get_version ${product} ${last_pkg} "${suite_name}_${pkg_version}")
+    pv=$(get_version ${product} ${last_pkg} "${suite_name}_${suite_version}")
     if [[ -n "$pv" ]]; then
-      echo "Found $package tag $pv corresponding to $tag_type tag $pkg_version."
+      echo "Found $package tag $pv corresponding to $tag_type tag $suite_version."
     else
-      echo "Could not find tag for package $package corresponding to $tag_type tag $pkg_version." 1>&2
+      echo "Could not find tag for package $package corresponding to $tag_type tag $suite_version." 1>&2
       continue
     fi
     ensure_gitconfig $package
-    ptag "${package}" "${suite_name}_${pkg_version}" "${pv}"
+    ptag "${package}" "${suite_name}_${suite_version}" "${pv}"
     last_pkg=${package}
-    packages+=($(next_package_for ${package} ${tag_type} ${pkg_version}))
+    packages+=($(next_package_for ${package} ${tag_type} ${suite_version}))
   done
 done

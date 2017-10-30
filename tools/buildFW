@@ -51,18 +51,67 @@
 ####################################
 # SSI release manager notes.
 #
-# * The at<product>_VERSIONat items are expanded by the CMake configure
+# * The @<product>_VERSION@ items are expanded by the CMake configure
 #   step.
 #
-# * For each product, there must be a defined function
-#   build_<product>. This function should be defined in the file
-#   <product-top-dir>/<product>/<version>/autobuild.sh, and conform to
-#   the following rules.
+# The distribution configuration file specified in bundle-spec is to be
+# sourced. It should:
+#
+# * Expect an argument basequal.
+#
+# * Expect to have access to the following global variables:
+#
+#   * build_label (argument to -l option of buildFW).
+#
+#   * build_type (e.g. prof).
+#
+#   * flvr (output of ups flavor -4 (-2 for Darwin)).
+#
+#   * gccqual (e.g. gcc720).
+#
+#   * build_slf_extras (platform info indicates extra packages are wanted).
+#
+#   * build_git (platform info indicates git build is wanted).
+#
+# * Expect to have access to the following useful functions:
+#
+#   * build_compilers [<clang_qual>]+ -- Build the compiler(s) required
+#     by the qualifier specified with buildFW -b. <clang_qual> are the
+#     set of qualifiers with which to build clang, for those platforms
+#     that require it (SLF6).
+#
+#   * check_ups <ups-version> -- Ensure the specified version of UPS.
+#
+#   * version_greater <version> <version-ref> -- returns 1 if $1 > $2
+#     (vN_N_N), 0 otherwise.
+#
+#   * do_build -- Build a package (calls prep_build internally).
+#
+#   * build_bundle -- Build the named nested bundle.
+#
+#   * ensure_support_package -- Ensure that the named package is available.
+#
+#   * ensure_cetpkgsupport -- Ensure that cetpkgsupport is available.
+#
+#   * ensure_cetbuildtools -- Ensure that cetbuildtools is available.
+#
+#   * build_with_cmake -- Build a package with cmake.
+#
+#   * build_noarch -- Build a noarch package.
+#
+#   * build_cet -- Build a package with cetbuildtools.
+#
+#   * build_cet_null -- Build a noarch package with cetbuildtools.
+#
+# For each product to be built, there must be a defined function
+# build_<product>. This function should be defined in the file
+# <product-top-dir>/<product>/<version>/autobuild.sh, and conform to the
+# following rules:
 #
 #   1. It should expect the following arguments:
 #
 #     * version
-#     * basequal (e.g. e4, nu:e4)
+#     * Qualifier(s)
 #
 #   2. It should expect the following global variables to be set:
 #
@@ -70,7 +119,7 @@
 #     * product_topdir
 #     * maketar
 #
-#   3. It should expect to be in the directory
+#   3. It should expect to be executed from the working directory
 #      <product-top-dir>/<product>/<version>/.
 #
 #   4. It should expect to have access to the following functions:
@@ -132,7 +181,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 2.04.00"
+  echo "$(basename ${0}) 3.01.08"
 }
 
 ########################################################################
@@ -452,6 +501,70 @@ EOF
 }
 
 ########################################################################
+# build_compilers
+#
+# Boilerplate to build the compilers(s) we need.
+#
+# Expects as arguments the list of qualifiers with which the clang
+# compiler should be built on SLF6.
+#
+# Relies on things being set sensibly in set_extra_qualifiers().
+function build_compilers() {
+  if (( ${#} < 3 )); then
+    cat 1>&2 <<EOF
+ERROR: SLF6 support requires build_compilers() be called specifying SQLITE_VERSION,
+       PYTHON_VERSION and a list of qualifiers with which to build clang." 1>&2
+EOF
+    return 1
+  fi
+  # Require SQLite and Python on SLF6 (build-only).
+  local SQLITE_VERSION="${1}"
+  shift
+  local PYTHON_VERSION="${1}"
+  shift
+  # Remaining arguments indicate versions of GCC against which we need
+  # to build clang (only required on SLF6).
+  if [[ "$bqual" == e13 ]]; then
+    do_build apple_clang "${gcc_version}"
+    return
+  fi
+  if [[ -n "${gcc_version}" ]]; then
+    do_build gcc "${gcc_version}"
+  fi
+  if [[ -n "${clang_version}" ]]; then
+    if (( ${darwin:-0} )); then
+      if (( "${flvr##*+}" < 15 )); then
+        echo "INFO: Clang-based distributions are not supported on MacOS < El Capitan." 1>&2
+        # Don't expose an incomplete manifest.
+        rm -f "${manifest}"
+        exit 0
+      fi
+    else
+      if version_greater \
+           v2_7 \
+           v$(python -V 2>&1 | cut -d' ' -f 2 | sed -e 's&\.&_&g'); then
+        # Linuces with older Python need help.
+        do_build -m sqlite ${SQLITE_VERSION}
+        do_build -m python ${PYTHON_VERSION}
+      fi
+    fi
+    if (( ${darwin:-0} == 0 )) && \
+         version_greater \
+           v4_8 \
+           v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
+      # Linuces with older native compilers need help.
+      local qual
+      for qual in "${@}"; do
+        build_gcc_for "${qual}"
+        do_build clang "${clang_version}" "${qual}"
+      done
+    else
+      do_build clang "${clang_version}"
+    fi
+  fi
+}
+
+########################################################################
 # prep_pull
 #
 # Boiler-plate -- return true if the product should be built. Expect
@@ -521,14 +634,14 @@ function pull_product()
      fi
    fi
    mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
-   echo "pull ${mytar}"
+   echo "INFO: Pull ${mytar}"
    cd ${product_topdir}
    local mytar_alt=${mytar/sl7/slf7}
    local mydist_alt=${mydist/sl7/slf7}
    curl --fail --silent --location --insecure -O ${mydist}  || \
    curl --fail --silent --location --insecure -O ${mydist_alt}  || \
       { cat 1>&2 <<EOF
-INFO: pull of ${mydist} failed
+INFO: Pull of ${mydist} failed
 EOF
         return 0
       }
@@ -648,7 +761,7 @@ EOF
     ##mydist=http://oink.fnal.gov/distro/packages/${product}/${mytar}
     curl --fail --silent --location --insecure -O ${mydist}  || \
     { cat 1>&2 <<EOF
-ERROR: pull of ${mydist} failed
+ERROR: Pull of ${mydist} failed
 EOF
       exit 1
     }
@@ -664,7 +777,6 @@ EOF
 # Get the source for a cet package and unwind it.
 function bootstrap_cet() {
   local cetprod=$1
-  [[ cetprod == art ]] && set -x
   local cetver=$2
   local project=${3:-${cetprod}}
   (( $(ls -1A "${product_topdir}/${cetprod}/${cetver}/src" 2>/dev/null | wc -l) == 0 )) || return 0;
@@ -846,6 +958,7 @@ function ensure_support_package() {
   OPTIND=1
   local cetprod=${1}
   local cetver=${2}
+  shift 2
   in_manifest ${cetprod} ${cetver} && return
   local start=$(date +%s)
   local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -858,11 +971,12 @@ function ensure_support_package() {
       pull_product ${cetprod} ${cetver} ${cettar}
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      pname=${cetprod}; pver=${cetver} curr_flvr=${farg[1]}; tarquals=""; add_to_manifest
       return 1
     fi
   else
    if (( ${no_binary_download:-0} )); then
-     echo "INFO: Will not attempt to download ${cetprod} ${cetver} from SciSoft."  
+     echo "INFO: Will not attempt to download ${cetprod} ${cetver} from SciSoft."
    else
      pull_product ${cetprod} ${cetver} ${cettar}
    fi
@@ -873,10 +987,12 @@ function ensure_support_package() {
       echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
+      pname=${cetprod}; pver=${cetver}; curr_flvr=${farg[1]}; tarquals=""; add_to_manifest
       return 1
     fi
   fi
-  ensure_support_package_detail "${farg[@]}" "${@}"; passfail
+  #ensure_support_package_detail "${farg[@]}" "${@}"; passfail
+  ensure_support_package_detail "${farg[@]}" ${cetprod} ${cetver} "${@}"; passfail
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
@@ -1354,157 +1470,95 @@ function check_ups() {
 
 ########################################################################
 # set_extra_qualifiers
-function set_extra_qualifiers() {
-  case ${bqual} in
-    "-") 
-        bqual=""
-        gccqual=""
-        gcc_version=""
-        ;;
-    e5)
-        gccqual=gcc482
-        gcc_version=v4_8_2
-        ;;
-    e6)
-        gccqual=gcc491
-        gcc_version=v4_9_1        
-        ;;
-    e7)
-        gccqual=gcc492
-        gcc_version=v4_9_2
-        ;;
-    e8)
-        gccqual=gcc520
-        gcc_version=v5_2_0
-        ;;
-    e9)
-        gccqual=gcc493
-        gcc_version=v4_9_3
-        ;;
-    e10)
-        gccqual=gcc493a
-        gcc_version=v4_9_3a
-        ;;
-    e12)
-        gccqual=gcc620
-        gcc_version=v6_2_0
-        ;;
-    e13)
-        gccqual=gcc100
-        gcc_version=v1_00_00
-        ;;
-    e14)
-       gccqual=gcc630
-       gcc_version=v6_3_0
-       ;;
-    e15)
-       gccqual=gcc640
-       gcc_version=v6_4_0
-       ;;
-    e16)
-       gccqual=gcc720
-       gcc_version=c7_2_0
-       ;;
-    *)
-        echo "ERROR: Unrecognized base qualifier ${bqual}." 1>&2
-        exit 1
-  esac
+set_extra_qualifiers() {
+  eval $(set_extra_qualifiers_detail)
 }
-########################################################################
-# define ifdh_version_set
-# ifdh uses p276, p278, p279, p2710
-function define_ifdh_version_set() {
-  case ${version_set} in
-    s44)
-        ifdh_version_set=p2711
-        ;;
-    s43)
-        ifdh_version_set=p2711
-        ;;
-    s42)
-        ifdh_version_set=p2711
-        ;;
-    s41)
-        ifdh_version_set=p2711
-        ;;
-    s39)
-        ifdh_version_set=p2711
-        ;;
-    s36)
-        ifdh_version_set=p2711
-        ;;
-    s31)
-        ifdh_version_set=p2710
-        ;;
-    s30)
-        ifdh_version_set=p2710
-        ;;
-    s28)
-        ifdh_version_set=p2710
-        ;;
-    s26)
-        ifdh_version_set=p2710
-        ;;
-    s24)
-        ifdh_version_set=p2710
-        ;;
-    s23)
-        ifdh_version_set=p2710
-        ;;
-    s22)
-        ifdh_version_set=p2710
-        ;;
-    s21)
-        ifdh_version_set=p2710
-        ;;
-    s20)
-        ifdh_version_set=p2710
-        ;;
-    s18)
-        ifdh_version_set=p2710
-        ;;
-    s16)
-        ifdh_version_set=p2710
-        ;;
-    s15)
-        ifdh_version_set=p279
-        ;;
-    s14)
-        ifdh_version_set=p279
-        ;;
-    s13)
-        ifdh_version_set=p279
-        ;;
-    s12)
-        ifdh_version_set=p279
-        ;;
-    s11)
-        ifdh_version_set=p279
-        ;;
-    s10)
-        ifdh_version_set=p279
-        ;;
-    s8)
-        ifdh_version_set=p279
-        ;;
-    s7)
-        ifdh_version_set=p279
-        ;;
-    s6)
-        ifdh_version_set=p278
-        ;;
-    s5)
-        ifdh_version_set=p278
-        ;;
-    s4)
-        ifdh_version_set=p278
-        ;;
-    s3)
-        ifdh_version_set=p276
-        ;;
+
+build_gcc_for() {
+  equal=${1}
+  local bqual
+  local gcc_version
+  local primary_compiler_id
+  local clang_version
+  eval $(set_extra_qualifiers_detail ${equal})
+  do_build gcc "${gcc_version}"
+}
+
+function set_extra_qualifiers_detail() {
+  local l_bqual=${1:-${bqual}}
+  local l_gccqual
+  local l_gcc_version
+  local l_primary_compiler_id
+  local l_clang_version
+  case ${l_bqual} in
+    "-") 
+      l_bqual=""
+      l_gccqual=""
+      l_gcc_version=""
+      ;;
+    e5)
+      l_gccqual=gcc482
+      l_gcc_version=v4_8_2
+      ;;
+    e6)
+      l_gccqual=gcc491
+      l_gcc_version=v4_9_1
+      ;;
+    e7)
+      l_gccqual=gcc492
+      l_gcc_version=v4_9_2
+      ;;
+    e8)
+      l_gccqual=gcc520
+      l_gcc_version=v5_2_0
+      ;;
+    e9)
+      l_gccqual=gcc493
+      l_gcc_version=v4_9_3
+      ;;
+    e10)
+      l_gccqual=gcc493a
+      l_gcc_version=v4_9_3a
+      ;;
+    e12)
+      l_gccqual=gcc620
+      l_gcc_version=v6_2_0
+      ;;
+    e13)
+      # FIXME: don't like this, but since it's a one-off and hopefully
+      # vestigial, not worth fixing ATM.
+      l_gccqual=gcc100
+      l_gcc_version=v1_00_00
+      l_primary_compiler_id=apple_clang
+      ;;
+    e14)
+      l_gccqual=gcc630
+      l_gcc_version=v6_3_0
+      ;;
+    e15)
+      l_gccqual=gcc640
+      l_gcc_version=v6_4_0
+      ;;
+    e16)
+      l_gccqual=gcc720
+      l_gcc_version=v7_2_0
+      ;;
+    c1)
+      l_gccqual=c1
+      l_gcc_version=v7_2_0
+      l_clang_version=v5_0_0
+      l_primary_compiler_id=clang
+      ;;
     *)
-        ifdh_version_set=""
+      echo "ERROR: Unrecognized base qualifier ${bqual}." 1>&2
+      exit 1
   esac
+  cat <<EOF
+gccqual=${l_gccqual}
+gcc_version=${l_gcc_version}
+clang_version=${l_clang_version}
+primary_compiler_id=${l_primary_compiler_id}
+EOF
 }
 
 ########################################################################
@@ -1513,7 +1567,6 @@ function define_ifdh_version_set() {
 # Return the real location of this script. Since this could be "." we
 # need to do this immediately the script starts executing, before we
 # change directories.
-
 function find_scriptdir() {
   local sdir
   local resolve_link
@@ -1542,46 +1595,71 @@ function find_scriptdir() {
 #
 # download and build the specified bundle
 # this function is called from the main bundle
-
 function build_bundle() {
   local this_bundle=${1}
+  local this_bundle_qual=${2:-${bqual}}
   cd ${bundle_dir}
   # first, get the bundle manifest
-  this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
-  this_bundle_dot_version=`echo ${this_bundle} | cut -f2 -d"-"`
+  local this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
+  local this_bundle_dot_version=`echo ${this_bundle} | cut -f2 -d"-"`
   if [ "${this_bundle_dot_version}" = "buildcfg" ]; then
     this_bundle_dot_version=`echo ${this_bundle} | cut -f3 -d"-"`
   elif [ "${this_bundle_dot_version}" = "cfg" ]; then
     this_bundle_dot_version=`echo ${this_bundle} | cut -f3 -d"-"`
   fi
-  this_bundle_version=v`echo ${this_bundle_dot_version} | sed -e 's/\./_/g'`
+  local this_bundle_version=v`echo ${this_bundle_dot_version} | sed -e 's/\./_/g'`
+  local this_bundle_config
   if [ "${use_classic}" = "true" ]; then
     this_bundle_config=${this_bundle_name}-buildcfg-${this_bundle_dot_version}
   else
     this_bundle_config=${this_bundle_name}-cfg-${this_bundle_dot_version}
   fi
-  classic_bundle_config=${this_bundle_name}-buildcfg-${this_bundle_dot_version}
-  echo "pull and build ${this_bundle}"
+  local classic_bundle_config=${this_bundle_name}-buildcfg-${this_bundle_dot_version}
+  echo "INFO: Pull and build ${this_bundle}"
   curl --fail --silent --location --insecure \
        -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_config}  || \
       { cat 1>&2 <<EOF
-ERROR: pull of ${this_bundle_config} failed
+ERROR: Pull of ${this_bundle_config} failed
 EOF
         exit 1
       }
-   chmod +x ${this_bundle_config}
    # now build these products
-   ( source ${bundle_dir}/${this_bundle_config} ${bqual} || exit $? )
+   ( source ${bundle_dir}/${this_bundle_config} ${this_bundle_qual} || exit $? )
+   local status=$?
+   if (( ${status:-0} )); then
+     echo "Build of ${this_bundle} bundle failed with status ${status}" 1>&2
+   fi
+   return ${status}
 }
-
 
 ########################################################################
 # prep_bundle
 #
 # Make sure we know our bundle version and manifest filename.
 function prep_bundle() {
-  echo "building ${bundle_name} ${bundle_version} (${bundle_dot_version})"
-  manifest=${product_topdir}/${bundle_name}-${bundle_dot_version}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt
+  manifest="${product_topdir}/${bundle_name}"
+  if [[ "${bundle_name}" == "build_base" ]]; then # Special.
+    manifest="${manifest}${primary_compiler_id:+_${primary_compiler_id}}"
+    local dotversion
+    case $primary_compiler_id in
+      ""|"apple_clang")
+        dotversion=$gcc_version
+        ;;
+      clang)
+        dotversion=$clang_version
+        ;;
+      *)
+        echo "INTERNAL ERROR: Unrecognized primary compiler id $primary_compiler_id" 1>&2
+        exit 1
+    esac
+    dotversion=${dotversion#v}
+    dotversion=${dotversion//_/.}
+    manifest="${manifest}-${dotversion}"
+  else
+    manifest="${manifest}-${bundle_dot_version}"
+  fi
+  manifest="${manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt"
+  echo "INFO: Building ${bundle_name} ${bundle_version} (${bundle_dot_version}) -> $(basename "$manifest")"
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
   pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
@@ -1623,7 +1701,7 @@ while getopts :b:l:fFhs:tU OPT; do
     f)
       (( force = 1 ))
       ;;
-    F) 
+    F)
       (( no_binary_download = 1 ))
       ;;
     h)
@@ -1730,18 +1808,12 @@ if [[ -n "$bundlename" ]]; then
     # see if we can download the build config
     mybundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${bundle}
     my_classic_bundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${classic_bundle}
-    echo "pull ${bundle}"
+    echo "INFO: Pull ${bundle}"
     cd ${product_topdir}
     curl --fail --silent --location --insecure -O ${mybundle}  || \
-      { cat 1>&2 <<EOF
-INFO: pull of ${mybundle} failed
-EOF
-      }
+      { echo "INFO: Pull of ${mybundle} failed" 1>&2; }
     curl --fail --silent --location --insecure -O ${my_classic_bundle}  || \
-      { cat 1>&2 <<EOF
-INFO: pull of ${my_classic_bundle} failed
-EOF
-      }
+      { echo "INFO: Pull of ${my_classic_bundle} failed" 1>&2; }
     if [ -e ${product_topdir}/${bundle} ]; then
       full_bundle_name="${product_topdir}/${bundle}"
       bundle_dir="${product_topdir}"
@@ -1750,7 +1822,7 @@ EOF
       bundle_dir="${product_topdir}"
       use_classic=true
     else
-      echo "INFO: failed to download ${bundle} or ${classic_bundle}" 
+      echo "INFO: Failed to download ${bundle} or ${classic_bundle}"
       cat 1>&2 <<EOF
 ERROR: Could not find specified bundle locally in the same directory as
        this script or in "${product_topdir}/${bundle}."
@@ -1770,17 +1842,12 @@ fi
 echo "Reading ${full_bundle_name}"
 
 set_extra_qualifiers
-define_ifdh_version_set
 
 ups_version=`grep check_ups ${full_bundle_name} | sed -e 's/^[ \t]*//' | cut -f2 -d" "`
 if [[ ${ups_version} ]]; then
   echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
-  if version_greater ${ups_version} v5_2_0; then
-    ups_version=v5_2_0
-    echo "INFO: However, this script requires ups ${ups_version}"
-  fi
 else
-  ups_version=v5_2_0
+  ups_version=v6_0_2
   echo "INFO: ${full_bundle_name} specifies no ups version, using ${ups_version}"
 fi
 ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -1789,7 +1856,7 @@ bootstrap_ups ${ups_version}
 prep_bundle ${bundle}
 
 set_ncores
-echo "INFO: build will use ${CETPKG_J} cores"
+echo "INFO: Build will use ${CETPKG_J} cores"
 
 echo "INFO: Assembling bundle \"$bundle\"."
 

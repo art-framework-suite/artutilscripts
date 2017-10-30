@@ -9,19 +9,6 @@ usage()
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
        $(basename ${0}) <version> <qual_set> <build_type>
-
-Options:
-
-  -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e10, e12, e14.
-
-  build_type       debug, prof
-
 EOF
 }
 
@@ -49,13 +36,15 @@ d16_ok=true
 basequal=${qual_set}
 
 case ${qual_set} in
-  e10) basever=v4_9_3a
-       d16_ok=false
-       ;;
-  e12) basever=v6_2_0
-       d16_ok=false
-       ;;
-  e14) basever=v6_3_0 ;;
+  e6)
+    d14_ok=false
+    d16_ok=false
+    ;;
+  e[79]) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  c1) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -91,6 +80,12 @@ then
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
@@ -136,38 +131,31 @@ set -x
 
 pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 cd ${blddir} || exit 1
 
-# source code tarballs MUST be pulled first
-"${pullProducts}" ${blddir} source canvas_product_stack-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of canvas_product_stack-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
-
-cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 

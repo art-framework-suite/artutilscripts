@@ -37,29 +37,14 @@ basequal=${qual_set}
 
 case ${qual_set} in
   e6)
-    basever=v4_9_1 
     d14_ok=false
     d16_ok=false
     ;;
-  e7)
-    basever=v4_9_2a
-    d16_ok=false
-    ;;
-  e9)
-    basever=v4_9_3
-    d16_ok=false
-    ;;
-  e10) 
-    basever=v4_9_3a
-    d16_ok=false
-    ;;
-  e12) 
-    basever=v6_2_0
-    d16_ok=false
-    ;;
-  e14)
-    basever=v6_3_0
-    ;;
+  e[79]) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  c1) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -87,6 +72,12 @@ then
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
@@ -122,28 +113,22 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 set -x
-
-cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source art-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of art-${version} source failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
 
 cd ${blddir} || exit 1
 echo
@@ -152,30 +137,45 @@ echo
 for build_type in prof debug
 do
 if [ ${canver} = "none" ]; then
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
+${pullProducts} ${blddir} source art-${version} || \
+      { cat 1>&2 <<EOF
+ERROR: pull of art-${version} failed
+EOF
+        exit 1
+      }
+mv ${blddir}/*source* ${srcdir}/
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 else
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
 fi
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*noarch* ${srcdir}/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
+# build the nu qualified bundles
+# cheating here - the check really should be if the art version is v2_07_03 or greater
+if [[ ${d16_ok} == true ]]; then
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_base-${canver} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} art-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+fi
 done
 
 echo
 echo "move files"
 echo
-mv ${blddir}/*noarch* ${srcdir}/
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
