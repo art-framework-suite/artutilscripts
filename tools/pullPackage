@@ -34,7 +34,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.07.00"
+  echo "$(basename ${0}) 1.08.00"
 }
 
 function pull_detail() {
