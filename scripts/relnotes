@@ -553,6 +553,10 @@ their Target Version.
 
 =item B<$ relnotes art 2.09.00>
 
+=for comment
+NB: There is a necessary space that precedes the print out below.  This
+provides a verbatim printout.
+
  ###
  ### The following block should be inserted below the "art releases"
  ### section of the series 2.09 release notes.
@@ -604,6 +608,10 @@ their Target Version.
 
 =item B<$ relnotes -S art 2.09.00>
 
+=for comment
+NB: There is a necessary space that precedes the print out below.  This
+provides a verbatim printout.
+
  ###
  ### The following should be added to the "Series 2.08" Wiki page
  ### after the "Previous series release notes" link.
@@ -651,6 +659,10 @@ their Target Version.
  <same printout as 'relnotes art 2.09.00' example above>
 
 =item B<$ relnotes -s cetlib 2.09.00>
+
+=for comment
+NB: There is a necessary space that precedes the print out below.  This
+provides a verbatim printout.
 
  h2. %(#30102)cetlib% version:"3.01.02", 2017/10/17 ([[art:Release Notes 2.09.00|art suite 2.09.00]], [[art:Release Notes 2.09.01|art suite 2.09.01]])
 
