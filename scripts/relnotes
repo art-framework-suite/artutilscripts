@@ -144,7 +144,7 @@ h1. _${package}_ suite release notes $dot_version ($version_date)
 * _An [Series $series_version|$package series $series_version] release_
 * \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/${package}/${prod_version}/${package}-${prod_version}.html
 
-h2. External package changes
+h3{background:green}. %{color:white}&nbsp;External package changes%
 
 |{background:#ddd}. *Package*|{background:#ddd}. *$package vpage($prev)* (previous)|{background:#ddd}. *$package vpage($dot_version)* (this version) |{background:#ddd}. *Notes* |
 | *\@package1\@* | \@vX_YY_ZZ\@ | \@vU_VV_WW\@ ||
@@ -579,7 +579,7 @@ provides a verbatim printout.
  * _An [Series 2.09|art series 2.09] release_
  * "Download page":https://scisoft.fnal.gov/scisoft/bundles/art/v2_09_00/art-v2_09_00.html
 
- h2. External package changes
+ h3{background:green}. %{color:white}&nbsp;External package changes%
 
  |{background:#ddd}. *Package*|{background:#ddd}. *art vpage(2.08.04)* (previous)|{background:#ddd}. *art vpage(2.09.00)* (this version) |{background:#ddd}. *Notes* |
  | *@package1@* | @vX_YY_ZZ@ | @vU_VV_WW@ ||
