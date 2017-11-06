@@ -175,7 +175,7 @@ EOF
     $vnum = pkg_version($package, $vnum);
   }
   for my $version (all_versions_since($package, $vnum)) {
-    printf "h2. %%(#%s)$package%% %s, %s%s.\n",
+    printf "h2. %%(#%s)$package%% %s, %s%s\n",
       nosep_version($version),
         vpage($version),
           tag_date($package, prod_version($version)),
@@ -551,43 +551,108 @@ their Target Version.
 
 =over
 
-=item $ relnotes art 2.08.03
+=item B<$ relnotes art 2.09.00>
 
- h1. _art_ suite release notes 2.08.03 (2017/08/30)
+ ###
+ ### The following block should be inserted below the "art releases"
+ ### section of the series 2.09 release notes.
+ ###
 
- * "Download page":https://scisoft.fnal.gov/scisoft/bundles/art/v2_08_03/art-v2_08_03.html
- * Previous version's [[Release Notes 2.08.02|release notes]]
+ {{collapse(art suite 2.09.00)
+ {{include(Release Notes 2.09.00)}}
+
+ ----
+
+ }}
+
+
+ ###
+ ### The following should be saved to a Wiki page called "Release Notes 2.09.00".
+ ###
+
+ h1. _art_ suite release notes 2.09.00 (2017/10/17)
+
+ * _An [Series 2.09|art series 2.09] release_
+ * "Download page":https://scisoft.fnal.gov/scisoft/bundles/art/v2_09_00/art-v2_09_00.html
 
  h2. External package changes
 
+ |{background:#ddd}. *Package*|{background:#ddd}. *art vpage(2.08.04)* (previous)|{background:#ddd}. *art vpage(2.09.00)* (this version) |{background:#ddd}. *Notes* |
+ | *@package1@* | @vX_YY_ZZ@ | @vU_VV_WW@ ||
 
- h2. _art_ version:"2.08.03"
-
- h3{background:blue}. %{color:white}&nbsp;New features%
-
- h4. %{color:blue}Feature 1...%
-
- h3{background:red}. %{color:white}&nbsp;Breaking changes%
-
- h4. %{color:red}Change 1...%
+ h3{background:green}. %{color:white}&nbsp;Platform/compiler support changes%
 
  h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
- h3{background:purple}. %{color:white}&nbsp;Known issues%
+ * Bug #abcde (project:canvas_root_io): <Description>
+ * Bug #abcde (project:canvas): <Description>
+ * Bug #abcde (project:messagefacility): <Description>
+ * Bug #abcde (project:fhicl-cpp): <Description>
+ * Bug #abcde (project:cetlib): <Description>
+ * Bug #abcde (project:cetlib_except): <Description>
 
- h2. [[canvas:Release Notes#30002|canvas 3.00.02]] (*%{color:green}new version%*).
+ h3{background:green}. %{color:white}&nbsp;Known issues%
 
- h2. [[messagefacility:Release Notes#20101|messagefacility 2.01.01]] (*%{color:green}new version%*).
+ h3{background:green}. %{color:white}&nbsp;Dependent packages%
 
- h2. [[fhicl-cpp:Release Notes#40601|fhicl-cpp 4.06.01]] (*%{color:green}new version%*).
+ * [[canvas_root_io:Release Notes#10000|canvas_root_io 1.00.00]] (%{color:green}new version%)
+ * [[canvas:Release Notes#30100|canvas 3.01.00]] (%{color:green}new version%)
+ * [[messagefacility:Release Notes#20102|messagefacility 2.01.02]] (%{color:green}new version%)
+ * [[fhicl-cpp:Release Notes#40602|fhicl-cpp 4.06.02]] (%{color:green}new version%)
+ * [[cetlib:Release Notes#30102|cetlib 3.01.02]] (%{color:green}new version%)
+ * [[cetlib_except:Release Notes#10104|cetlib_except 1.01.04]] (%{color:green}new version%)
 
- h2. [[cetlib:Release Notes#30101|cetlib 3.01.01]] (*%{color:green}new version%*).
+=item B<$ relnotes -S art 2.09.00>
 
- h2. [[cetlib_except:Release Notes#10103|cetlib_except 1.01.03]] (in since art version:"2.08.00").
+ ###
+ ### The following should be added to the "Series 2.08" Wiki page
+ ### after the "Previous series release notes" link.
+ ###
 
-=item $ relnotes -s cetlib_except 2.08.03
+ _Next series [[Series 2.09|release notes]]_
 
- h2. %(#10103)cetlib_except% version:"1.01.03", 2017/08/01 ([[art:Release Notes 2.08.00|art suite 2.08.00]], [[art:Release Notes 2.08.01|art suite 2.08.01]], [[art:Release Notes 2.08.02|art suite 2.08.02]], [[art:Release Notes 2.08.03|art suite 2.08.03]]).
+ ###
+ ### The following should be saved to a Wiki page called "Series 2.09".
+ ###
+
+ h1. _art_ series 2.09
+
+ * [[Series 2.09#features|New features]]
+ * [[Series 2.09#breaking|Breaking changes]]
+ * [[Series 2.09#releases|Releases]]
+
+ _Previous series [[Series 2.08|release notes]]_
+
+ <Optional description of series>
+
+ h3(#features){background:blue}. %{color:white}&nbsp;New features%
+
+ h4. %{color:blue}Feature 1...%
+
+ h3(#breaking){background:red}. %{color:white}&nbsp;Breaking changes%
+
+ h4. %{color:red}Change 1...%
+
+ h3(#releases){background:darkorange}. %{color:white}&nbsp; _art_ releases%
+
+ {{collapse(art suite 2.09.00)
+ {{include(Release Notes 2.09.00)}}
+
+ ----
+
+ }}
+
+ ###
+ ### The following should be saved to a Wiki page called "Release Notes 2.09.00".
+ ###
+
+ h1. _art_ suite release notes 2.09.00 (2017/10/17)
+
+ <same printout as 'relnotes art 2.09.00' example above>
+
+=item B<$ relnotes -s cetlib 2.09.00>
+
+ h2. %(#30102)cetlib% version:"3.01.02", 2017/10/17 ([[art:Release Notes 2.09.00|art suite 2.09.00]], [[art:Release Notes 2.09.01|art suite 2.09.01]])
 
 =back
 
