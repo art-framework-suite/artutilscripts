@@ -60,78 +60,42 @@ if (lc $package eq "art" || lc $package eq "gallery") { # Want art/gallery suite
   my $dot_version = dot_version($vnum);
   my $series_version = series_version($dot_version);
   my $prev = previous_version($dot_version, @all_suite_versions);
+
   if ($options->{"series-version"}) {
-
-    if ($prev =~ /^\d/) {
-      my $prev_series = series_version($prev);
-      print <<EOF;
-
-###
-### The following should be added to the "Series ${prev_series}" Wiki page
-### after the "Previous series release notes" link.
-###
-
-EOF
-
-      print "_Next series [[Series $series_version|release notes]]_\n\n";
-    }
-
-
-    print <<EOF;
-###
-### The following should be saved to a Wiki page called "Series ${series_version}".
-###
-
-h1. _${package}_ series ${series_version}
-
-* [[Series $series_version#features|New features]]
-* [[Series $series_version#breaking|Breaking changes]]
-* [[Series $series_version#releases|Releases]]
-
-EOF
-
-    if ($prev =~ /^\d/) {
-      my $prev_series = series_version($prev);
-      print "_Previous series [[Series $prev_series|release notes]]_\n";
-    }
-    print <<EOF;
-
-<Optional description of series>
-
-h3(#features){background:blue}. %{color:white}&nbsp;New features%
-
-h4. %{color:blue}Feature 1...%
-
-h3(#breaking){background:red}. %{color:white}&nbsp;Breaking changes%
-
-h4. %{color:red}Change 1...%
-
-h3(#releases){background:darkorange}. %{color:white}&nbsp; _art_ releases%
-
-EOF
-
+    print_next_series_tag($prev, $series_version);
+    print_series_prolog($prev, $series_version);
+    print_series_headers();
   } else { # suite release
     print "\n###\n";
     print "### The following block should be inserted below the \"art releases\"\n";
-    print "### section of the series ${series_version} release notes.\n";
+    print "### header of the series ${series_version} release notes.\n";
     print "###\n\n";
   }
 
-  print <<EOF;
-{{collapse(art suite $dot_version)
-{{include(Release Notes $dot_version)}}
-
-----
-
-}}
-
-EOF
+  print_suite_insert_for_series($dot_version);
 
   my $prod_version = prod_version($vnum);
-  if ($package eq "art" && not by_version($dot_version, "1.18.00")) {
-    pop @known_packages;
+  if ($package eq "art") {
+      if (by_version($dot_version, "2.00.00") < 0) {
+          rm_known_package("canvas");
+      }
+      if (by_version($dot_version, "2.06.00") < 0) {
+          rm_known_package("cetlib_except");
+      }
+      if (by_version($dot_version, "2.09.00") < 0) {
+          rm_known_package("canvas_root_io");
+      }
+  } elsif ($package eq "gallery") {
+      if (by_version($dot_version, "1.03.09") < 0) {
+          rm_known_package("cetlib_except");
+      }
+      if (by_version($dot_version, "1.06.00") < 0) {
+          rm_known_package("canvas_root_io");
+      }
   }
   my $version_date = tag_date($package, $suite_version);
+  my $vpage_prev = vpage($prev);
+  my $vpage_this = vpage($dot_version);
 
   print <<EOF;
 
@@ -141,12 +105,12 @@ EOF
 
 h1. _${package}_ suite release notes $dot_version ($version_date)
 
-* _An [Series $series_version|$package series $series_version] release_
+* _An [[Series $series_version|$package series $series_version]] release_
 * \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/${package}/${prod_version}/${package}-${prod_version}.html
 
 h3{background:green}. %{color:white}&nbsp;External package changes%
 
-|{background:#ddd}. *Package*|{background:#ddd}. *$package vpage($prev)* (previous)|{background:#ddd}. *$package vpage($dot_version)* (this version) |{background:#ddd}. *Notes* |
+|{background:#ddd}. *Package*|{background:#ddd}. *$package $vpage_prev* (previous)|{background:#ddd}. *$package $vpage_this* (this version) |{background:#ddd}. *Notes* |
 | *\@package1\@* | \@vX_YY_ZZ\@ | \@vU_VV_WW\@ ||
 
 h3{background:green}. %{color:white}&nbsp;Platform/compiler support changes%
@@ -155,8 +119,9 @@ h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
 EOF
 
+  print "* Bug #abcde (project:$package): <Description>\n";
   foreach(@known_packages) {
-    print "* Bug #abcde (project:$_): <Description>\n"
+      print "* Bug #abcde (project:$_): <Description>\n";
   }
   print <<EOF;
 
@@ -169,7 +134,7 @@ EOF
               my $pv = pkg_version($package, $suite_version);
               sprintf("* \%s\%s\n",
                       rpage($package, $pv), new_first($package, $pv, $dot_version)); } @known_packages;
-    print "\n";
+  print "\n";
 } else {  # Simpler: want package release notes.
   if ($options->{"suite-version"}) {
     $vnum = pkg_version($package, $vnum);
@@ -239,10 +204,6 @@ sub parse_version_string {
     @{$result}{qw(major minor micro extra_type extra_text extra_num)} =
       (-1, -1, -1, 0, "", -1);
   }
-#  print STDERR "$dv -> (",
-#    join(", ",
-#         @{$result}{qw(major minor micro extra_type extra_text extra_num)}),
-#           ").\n";
   return $result;
 }
 
@@ -275,6 +236,18 @@ sub help_packages {
     join(", ", @{known_packages}),
       ".\n";
   exit(2);
+}
+
+sub rm_known_package {
+    my $package = shift;
+    my $index = 0;
+    foreach my $test_package (@known_packages) {
+        if ($test_package eq $package) {
+            last;
+        }
+        ++$index;
+    }
+    splice(@known_packages, $index, 1);
 }
 
 sub for_package {
@@ -432,6 +405,83 @@ sub suite_reference_string {
     sprintf(' (%s)',
             join(", ", map { if (!$_) { (); } else { rpage("art", $_); } } sort by_version map { dot_version($_); } @_)) :
               '';
+}
+
+# Printing utilities
+sub print_next_series_tag {
+  my $prev = shift;
+  my $this_series = shift;
+  if ($prev =~ /^\d/) {
+    my $prev_series = series_version($prev);
+    print <<EOF;
+
+###
+### The following should be added to the "Series ${prev_series}" Wiki page
+### after the "Previous series release notes" link.
+###
+
+EOF
+    print "_Next series [[Series $this_series|release notes]]_\n\n";
+  } else {
+    print "###\n";
+    print "### There is no previous series to this version.\n";
+    print "###\n";
+  }
+}
+
+sub print_series_prolog {
+  my $prev = shift;
+  my $this_series = shift;
+
+  print <<EOF;
+
+###
+### The following should be saved to a Wiki page called "Series ${this_series}".
+###
+
+h1. _${package}_ series ${this_series}
+
+* [[Series $this_series#features|New features]]
+* [[Series $this_series#breaking|Breaking changes]]
+* [[Series $this_series#releases|Releases]]
+
+EOF
+
+  if ($prev =~ /^\d/) {
+    my $prev_series = series_version($prev);
+    print "_Previous series [[Series $prev_series|release notes]]_\n\n";
+  }
+
+  print "<Optional description of series>\n";
+}
+
+sub print_series_headers {
+  print <<EOF;
+
+h3(#features){background:blue}. %{color:white}&nbsp;New features%
+
+h4. %{color:blue}Feature 1...%
+
+h3(#breaking){background:red}. %{color:white}&nbsp;Breaking changes%
+
+h4. %{color:red}Change 1...%
+
+h3(#releases){background:darkorange}. %{color:white}&nbsp; _art_ releases%
+
+EOF
+}
+
+sub print_suite_insert_for_series {
+  my $dot_version = shift;
+  print <<EOF;
+{{collapse(art suite $dot_version)
+{{include(Release Notes $dot_version)}}
+
+----
+
+}}
+
+EOF
 }
 
 __END__
