@@ -74,67 +74,28 @@ if (lc $package eq "art" || lc $package eq "gallery") { # Want art/gallery suite
 
   print_suite_insert_for_series($dot_version);
 
-  my $prod_version = prod_version($vnum);
   if ($package eq "art") {
-      if (by_version($dot_version, "2.00.00") < 0) {
-          rm_known_package("canvas");
-      }
-      if (by_version($dot_version, "2.06.00") < 0) {
-          rm_known_package("cetlib_except");
-      }
-      if (by_version($dot_version, "2.09.00") < 0) {
-          rm_known_package("canvas_root_io");
-      }
+    if (by_version($dot_version, "2.00.00") < 0) {
+        rm_known_package("canvas");
+    }
+    if (by_version($dot_version, "2.06.00") < 0) {
+        rm_known_package("cetlib_except");
+    }
+    if (by_version($dot_version, "2.09.00") < 0) {
+        rm_known_package("canvas_root_io");
+    }
   } elsif ($package eq "gallery") {
-      if (by_version($dot_version, "1.03.09") < 0) {
-          rm_known_package("cetlib_except");
-      }
-      if (by_version($dot_version, "1.06.00") < 0) {
-          rm_known_package("canvas_root_io");
-      }
+    if (by_version($dot_version, "1.03.09") < 0) {
+        rm_known_package("cetlib_except");
+    }
+    if (by_version($dot_version, "1.06.00") < 0) {
+        rm_known_package("canvas_root_io");
+    }
   }
-  my $version_date = tag_date($package, $suite_version);
-  my $vpage_prev = vpage($prev);
-  my $vpage_this = vpage($dot_version);
 
-  print <<EOF;
+  my $prod_version = prod_version($vnum);
+  print_suite_notes($package, $prod_version, $suite_version, $dot_version, $series_version, $prev);
 
-###
-### The following should be saved to a Wiki page called "Release Notes $dot_version".
-###
-
-h1. _${package}_ suite release notes $dot_version ($version_date)
-
-* _An [[Series $series_version|$package series $series_version]] release_
-* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/${package}/${prod_version}/${package}-${prod_version}.html
-
-h3{background:green}. %{color:white}&nbsp;External package changes%
-
-|{background:#ddd}. *Package*|{background:#ddd}. *$package $vpage_prev* (previous)|{background:#ddd}. *$package $vpage_this* (this version) |{background:#ddd}. *Notes* |
-| *\@package1\@* | \@vX_YY_ZZ\@ | \@vU_VV_WW\@ ||
-
-h3{background:green}. %{color:white}&nbsp;Platform/compiler support changes%
-
-h3{background:green}. %{color:white}&nbsp;Bug fixes%
-
-EOF
-
-  print "* Bug #abcde (project:$package): <Description>\n";
-  foreach(@known_packages) {
-      print "* Bug #abcde (project:$_): <Description>\n";
-  }
-  print <<EOF;
-
-h3{background:green}. %{color:white}&nbsp;Known issues%
-
-h3{background:green}. %{color:white}&nbsp;Dependent packages%
-
-EOF
-  print map { my $package = $_;
-              my $pv = pkg_version($package, $suite_version);
-              sprintf("* \%s\%s\n",
-                      rpage($package, $pv), new_first($package, $pv, $dot_version)); } @known_packages;
-  print "\n";
 } else {  # Simpler: want package release notes.
   if ($options->{"suite-version"}) {
     $vnum = pkg_version($package, $vnum);
@@ -252,8 +213,9 @@ sub rm_known_package {
 
 sub for_package {
   my $package = shift;
-  my $command = join(" ", @_);
-  return "" unless $command =~ m&\S&op;
+  my $usr_command = join(" ", @_);
+  return "" unless $usr_command =~ m&\S&op;
+  my $command = "source /fnal/ups/etc/setups.sh; setup git v2_13_3;".$usr_command;
   my $result = `ssh p-$package\@cdcvs.fnal.gov \"$command\" 2>/dev/null`;
   chomp $result;
   return $result;
@@ -482,6 +444,52 @@ sub print_suite_insert_for_series {
 }}
 
 EOF
+}
+
+sub print_suite_notes {
+  my ($package, $prod_version, $suite_version, $dot_version, $series_version, $prev) = @_;
+  my $version_date = tag_date($package, $suite_version);
+  my $vpage_prev = vpage($prev);
+  my $vpage_this = vpage($dot_version);
+
+  print <<EOF;
+
+###
+### The following should be saved to a Wiki page called "Release Notes $dot_version".
+###
+
+h1. _${package}_ suite release notes $dot_version ($version_date)
+
+* _An [[Series $series_version|$package series $series_version]] release_
+* \"Download page\":https://scisoft.fnal.gov/scisoft/bundles/${package}/${prod_version}/${package}-${prod_version}.html
+
+h3{background:green}. %{color:white}&nbsp;External package changes%
+
+|{background:#ddd}. *Package*|{background:#ddd}. *$package $vpage_prev* (previous)|{background:#ddd}. *$package $vpage_this* (this version) |{background:#ddd}. *Notes* |
+| *\@package1\@* | \@vX_YY_ZZ\@ | \@vU_VV_WW\@ ||
+
+h3{background:green}. %{color:white}&nbsp;Platform/compiler support changes%
+
+h3{background:green}. %{color:white}&nbsp;Bug fixes%
+
+EOF
+
+  print "* Bug #abcde (project:$package): <Description>\n";
+  foreach(@known_packages) {
+      print "* Bug #abcde (project:$_): <Description>\n";
+  }
+  print <<EOF;
+
+h3{background:green}. %{color:white}&nbsp;Known issues%
+
+h3{background:green}. %{color:white}&nbsp;Dependent packages%
+
+EOF
+  print map { my $package = $_;
+              my $pv = pkg_version($package, $suite_version);
+              sprintf("* \%s\%s\n",
+                      rpage($package, $pv), new_first($package, $pv, $dot_version)); } @known_packages;
+  print "\n";
 }
 
 __END__
