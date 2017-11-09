@@ -71,7 +71,7 @@ echo
 cd ${blddir} || exit 1
 set -x
 # -b e10 and prof are irrelevant, but we need to set them anyway
-./buildFW -t -b e10 ${blddir} prof simple-${version} || \
+./buildFW -t -b e10 -F ${blddir} prof simple-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
