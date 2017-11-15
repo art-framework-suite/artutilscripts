@@ -271,6 +271,14 @@ case ${qual_set} in
      basequal=e14
      squal=s57
   ;;
+  s58-e14)
+     basequal=e14
+     squal=s58
+  ;;
+  s58-e15)
+     basequal=e15
+     squal=s58
+  ;;
   *)
     usage
     exit 1
@@ -360,16 +368,8 @@ mkdir -p ${blddir} || exit 1
 set -x
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source mu-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of mu-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
 
 cd ${blddir} || exit 1
 echo
@@ -384,8 +384,6 @@ echo
    exit 1 
  }
 if [[ "${build_us}" == "true" ]]; then
-  if [ "${flvr}" != "d13" ]
-  then
   ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
@@ -394,7 +392,6 @@ if [[ "${build_us}" == "true" ]]; then
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
    }
-  fi
 fi
 
 echo
