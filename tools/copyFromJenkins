@@ -25,7 +25,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.05.01"
+  echo "$(basename ${0}) 1.05.02"
 }
 
 build_num=lastSuccessfulBuild
@@ -147,7 +147,7 @@ then
       os_array=(${build_os}) ;;
     *)
       echo "will copy artifacts for SLF and OSX"
-      os_array=(SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 macbuild02.fnal.gov macbuild06.fnal.gov)
+      os_array=(SLF6 SLF7 macbuild02.fnal.gov macbuild06.fnal.gov)
   esac
 else
   os_array=(${build_os})
