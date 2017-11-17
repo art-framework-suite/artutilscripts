@@ -48,6 +48,10 @@ case ${qual_set} in
     basequal=e14
     basever=v6_3_0
     ;;
+  e15)
+    basequal=e15
+    basever=v6_4_0
+    ;;
   *)
     usage
     exit 1
