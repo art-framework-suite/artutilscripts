@@ -28,7 +28,7 @@ shift `expr $OPTIND - 1`
 OPTIND=1
 
 working_dir=${WORKSPACE}
-version=${ARTVER}
+version=${MUVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
