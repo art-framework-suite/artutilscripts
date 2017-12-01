@@ -136,7 +136,7 @@ echo
 echo "begin build"
 echo
 set -x
-./buildFW -t -b ${qual_set} ${blddir} prof ${product}-${version} || \
+./buildFW -t -b ${qual_set} ${blddir} ${build_type} ${product}-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
