@@ -12,14 +12,11 @@ function find_scriptdir() {
   ( cd "$(dirname "${sdir}")" && /bin/pwd )
 }
 
-set -x
-
 working_dir=${WORKSPACE}
 product=${PROD}
 version=${PVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
-base_bundle=build_base
 pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
 
@@ -34,6 +31,7 @@ then
   exit 1
 fi
 
+compiler_name=gcc
 case ${qual_set} in
   e7) basever=v4_9_2a ;;
   e9) basever=v4_9_3 ;;
@@ -42,7 +40,7 @@ case ${qual_set} in
   e14) basever=v6_3_0 ;;
   e15) basever=6_4_0 ;;
   e16) basever=v7_2_0 ;;
-  c1) base_bundle=build_base_clang; basever=v5_0_0 ;;
+  c1) compiler_name=clang; basever=v5_0_0 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
@@ -116,35 +114,33 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 
 
 cd ${blddir} || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
 
-# pull the base
-${pullProducts} ${blddir} ${flvr} ${base_bundle}-${basever} ${qual_set} prof || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${base_bundle}-${basever} failed
-EOF
-        exit 1
-      }
-
-set +x
-source ${blddir}/setup || exit
-
-printenv | grep UPS
-
-set -x
-
-# get cmake
-${pullPackage} -p -r ${blddir} ${flvr} cmake-${CMAKE_VERSION:-v3_7_0} || exit 1
-${pullPackage} -p -r ${blddir} ${flvr} cmake-${CMAKE_VERSION:-v3_9_5} || exit 1
+echo
+echo "writing build config"
+echo
+cfgfile=${product}-cfg-${dotver}
+echo "# ${product} and friends" > ${cfgfile}
+echo "basequal=\${1}" >> ${cfgfile}
+echo "check_ups v6_0_7" >> ${cfgfile}
+echo "do_build cmake v3_7_0" >> ${cfgfile}
+echo "do_build cmake v3_9_2" >> ${cfgfile}
+echo "do_build cmake v3_9_5" >> ${cfgfile}
+echo "do_build ${compiler_name} ${basever}" >> ${cfgfile}
+echo "do_build ${product} ${version} \${basequal}" >> ${cfgfile}
+echo "return 0" >> ${cfgfile}
 
 cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-
-${pullPackage} -p -r ${blddir} source ${product}-${version}
-
-cd ${blddir}/${product}/${version} || exit 1
-./build_${product}.sh ${blddir} ${qual_set} ${build_type} tar >& ${blddir}/build-${product}-${version}${qual_set:+-${qual_set}}${build_type:-${build_type}}.log || exit 1
+set -x
+./buildFW -t -b ${qual_set} ${blddir} prof ${product}-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
+set +x
 
 echo
 echo "move files"
