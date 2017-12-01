@@ -134,6 +134,7 @@ set -x
 
 # get cmake
 ${pullPackage} -p -r ${blddir} ${flvr} cmake-${CMAKE_VERSION:-v3_7_0} || exit 1
+${pullPackage} -p -r ${blddir} ${flvr} cmake-${CMAKE_VERSION:-v3_9_5} || exit 1
 
 cd ${blddir} || exit 1
 echo
