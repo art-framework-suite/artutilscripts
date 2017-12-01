@@ -38,7 +38,7 @@ case ${qual_set} in
   e10) basever=v4_9_3a ;;
   e12) basever=v6_2_0 ;;
   e14) basever=v6_3_0 ;;
-  e15) basever=6_4_0 ;;
+  e15) basever=v6_4_0 ;;
   e16) basever=v7_2_0 ;;
   c1) compiler_name=clang; basever=v5_0_0 ;;
   *)
