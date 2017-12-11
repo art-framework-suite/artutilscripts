@@ -535,15 +535,28 @@ else
   exit 1
 fi
 
-if (( $(echo ${bundle_ver} | grep _ | wc -l) > 0 )); then
+if [[ "${bundle_ver}" =~ ^v[0-9]+_? ]]; then
+  # Normal version.
   bundle_version=${bundle_ver}
   bundle_dot_version=`echo ${bundle_ver} | sed -e 's/_/./g' | sed -e 's/^v//'`
-else
+elif [[ "${bundle_ver}" =~ ^[0-9]+(\.[0-9]+)? ]]; then
+  # Basic dotted version.
   bundle_version=v`echo ${bundle_ver} | sed -e 's/\./_/g'`
   bundle_dot_version=${bundle_ver}
+elif [[ "${bundle_ver}" =~ ^v([^AaEeIiOoUu]|[A-Za-z0-9_]+$) ]]; then
+  # v<text-version> (e.g. vdevelop or vart_v2_develop)
+  bundle_version=${bundle_ver}
+  bundle_dot_version=`echo ${bundle_ver} | sed -e 's/_/./g' | sed -e 's/^v//'`
+elif [[ "${bundle_ver}" =~ ^[A-Za-z][A-Za-z0-9.]+$ ]]; then
+  # <dot-text-version> (e.g. art.v2.develop)
+  bundle_version=v${bundle_ver//./_}
+  bundle_dot_version=${bundle_ver}
+else # Assume freeform (e.g. develop, very_new, etc.).
+  bundle_version=v${bundle_ver}
+  bundle_dot_version=${bundle_ver//_/.}
 fi
 
-echo "looking for ${bundle} ${bundle_dot_version} ${bundle_version} ${install_os} ${qual_set} ${build_type}"
+echo "looking for ${bundle} ${bundle_dot_version} (${bundle_version}) ${install_os} ${qual_set} ${build_type}"
 
 # reset $PRODUCTS if desired
 if [ "${private_product_check}" = "true" ]

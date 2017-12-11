@@ -26,29 +26,32 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-working_dir=${WORKSPACE}
-version=${CVER}
-qual_set="${QUAL}"
-build_type=${BUILDTYPE}
+working_dir="${WORKSPACE:-$(pwd)}"
+version="${1:-${CVER}}"
+qual_set="${2:-${QUAL}}"
+oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=oIFS; unset oIFS
+build_type="${3:-${BUILDTYPE}}"
 
 d14_ok=true
 d16_ok=true
-basequal=${qual_set}
 
-case ${qual_set} in
-  e6)
-    d14_ok=false
-    d16_ok=false
-    ;;
-  e[79]) d16_ok=false ;;
-  e10) d16_ok=false ;;
-  e12) d16_ok=false ;;
-  e1[456]) ;;
-  c1) d14_ok=false ;;
-  *)
-    usage
-    exit 1
-esac
+labels=()
+for onequal="${quals[@]}"; do
+  case ${onequal} in
+    e6)
+      d14_ok=false
+      d16_ok=false
+      basequal=${onequal}
+      ;;
+    e[79]) d16_ok=false; basequal=${onequal} ;;
+    e10) d16_ok=false; basequal=${onequal} ;;
+    e12) d16_ok=false; basequal=${onequal} ;;
+    e1[456]) basequal=${onequal} ;;
+    c1) d14_ok=false; basequal=${onequal} ;;
+    *)
+      labels+=${onequal}
+  esac
+done
 
 case ${build_type} in
   debug) qflag="-d" ;;
@@ -59,8 +62,8 @@ case ${build_type} in
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
-mkdir -p $WORKSPACE/copyBack || exit 1
+rm -rf $working_dir/copyBack
+mkdir -p $working_dir/copyBack || exit 1
 
 # check XCode
 if [[ `uname -s` == Darwin ]] 
@@ -71,24 +74,24 @@ then
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $working_dir/copyBack/skipping_build
     exit 0
   elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $working_dir/copyBack/skipping_build
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $working_dir/copyBack/skipping_build
     exit 0
   fi
   if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $working_dir/copyBack/skipping_build
     exit 0
   fi
 fi
@@ -129,9 +132,9 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
-pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
-buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
+pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
+buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
@@ -151,13 +154,8 @@ echo
 echo "begin build"
 echo
 ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-   exit 1 
- }
-${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+ { mv ${blddir}/*.log  $working_dir/copyBack/
+   mv ${blddir}/*.bz2  $working_dir/copyBack/
    exit 1 
  }
 
@@ -165,8 +163,8 @@ echo
 echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv ${blddir}/*.bz2  $working_dir/copyBack/
+mv ${blddir}/*.txt  $working_dir/copyBack/
 echo
 echo "cleanup"
 echo

@@ -62,6 +62,8 @@ echo
 cfgfile=simple-cfg-${dotver}
 echo "# ups and ${product} ${version}" > ${cfgfile}
 echo "check_ups v5_2_0" >> ${cfgfile}
+[[ -n "${WANT_CMAKE}" ]] && \
+  echo "do_build cmake ${WANT_CMAKE}" >> ${cfgfile}
 echo "do_build ${product} ${version}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
