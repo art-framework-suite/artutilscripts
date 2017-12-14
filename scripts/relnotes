@@ -54,7 +54,7 @@ my @all_suite_versions = suite_versions(for_package("$suite_name", "cd /cvs/proj
 
 if (lc $package eq "art" || lc $package eq "gallery") { # Want art/gallery suite release notes.
   if ($options->{since}) {
-    print STDERR "--since option ignored for art suite release notes.\n";
+    print STDERR "--since option ignored for ${package} suite release notes.\n";
   }
   my $suite_version = suite_version($vnum);
   my $dot_version = dot_version($vnum);
@@ -67,7 +67,7 @@ if (lc $package eq "art" || lc $package eq "gallery") { # Want art/gallery suite
     print_series_headers();
   } else { # suite release
     print "\n###\n";
-    print "### The following block should be inserted below the \"art releases\"\n";
+    print "### The following block should be inserted below the \"${package} releases\"\n";
     print "### header of the series ${series_version} release notes.\n";
     print "###\n\n";
   }
@@ -85,7 +85,8 @@ if (lc $package eq "art" || lc $package eq "gallery") { # Want art/gallery suite
         rm_known_package("canvas_root_io");
     }
   } elsif ($package eq "gallery") {
-    if (by_version($dot_version, "1.03.09") < 0) {
+    if (by_version($dot_version, "1.03.09") < 0 ||
+        by_version($dot_version, "1.03.13") == 0) {
         rm_known_package("cetlib_except");
     }
     if (by_version($dot_version, "1.06.00") < 0) {

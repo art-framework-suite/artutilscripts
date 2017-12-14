@@ -29,14 +29,14 @@ OPTIND=1
 working_dir="${WORKSPACE:-$(pwd)}"
 version="${1:-${CVER}}"
 qual_set="${2:-${QUAL}}"
-oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=oIFS; unset oIFS
+oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 build_type="${3:-${BUILDTYPE}}"
 
 d14_ok=true
 d16_ok=true
 
 labels=()
-for onequal="${quals[@]}"; do
+for onequal in "${quals[@]}"; do
   case ${onequal} in
     e6)
       d14_ok=false
@@ -62,8 +62,8 @@ case ${build_type} in
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $working_dir/copyBack
-mkdir -p $working_dir/copyBack || exit 1
+rm -rf "${working_dir}/copyBack"
+mkdir -p "${working_dir}/copyBack" || exit 1
 
 # check XCode
 if [[ `uname -s` == Darwin ]] 
@@ -74,24 +74,24 @@ then
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $working_dir/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > ${working_dir}/copyBack/skipping_build
     exit 0
   elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $working_dir/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > "${working_dir}/copyBack/skipping_build"
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $working_dir/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > "${working_dir}/copyBack/skipping_build"
     exit 0
   fi
   if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $working_dir/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > "${working_dir}/copyBack/skipping_build"
     exit 0
   fi
 fi
@@ -153,22 +153,26 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
- { mv ${blddir}/*.log  $working_dir/copyBack/
-   mv ${blddir}/*.bz2  $working_dir/copyBack/
+
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "canvas_product_stack-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
    exit 1 
  }
 
 echo
 echo "move files"
 echo
-mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2  $working_dir/copyBack/
-mv ${blddir}/*.txt  $working_dir/copyBack/
+mv "${blddir}/"*source* "${srcdir}/"
+mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
 echo
 echo "cleanup"
 echo
-rm -rf ${blddir}
-rm -rf ${srcdir}
+rm -rf "${blddir}"
+rm -rf "${srcdir}"
 
 exit 0
