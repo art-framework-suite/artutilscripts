@@ -57,7 +57,9 @@ case ${qual_set} in
   e9) d16_ok=false ;;
   e10) d16_ok=false ;;
   e14) ;;
+  e15) ;;
   *)
+    echo "unrecognized qualifier ${qual_set}"
     usage
     exit 1
 esac
