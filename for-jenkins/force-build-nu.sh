@@ -348,8 +348,12 @@ mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
 cd ${blddir} || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullPackage || exit 1
+chmod +x pullPackage
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
 chmod +x buildFW
+./pullPackage `pwd` ${flvr} ups-v6_0_7
+./pullPackage `pwd` noarch upd-v5_0_1
 
 cd ${blddir} || exit 1
 echo
