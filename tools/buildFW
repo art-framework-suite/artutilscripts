@@ -75,10 +75,8 @@
 #
 # * Expect to have access to the following useful functions:
 #
-#   * build_compilers [<clang_qual>]+ -- Build the compiler(s) required
-#     by the qualifier specified with buildFW -b. <clang_qual> are the
-#     set of qualifiers with which to build clang, for those platforms
-#     that require it (SLF6).
+#   * build_compilers -- Build the compiler(s) required
+#     by the qualifier specified with buildFW -b.
 #
 #   * check_ups <ups-version> -- Ensure the specified version of UPS.
 #
@@ -181,7 +179,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.01.09"
+  echo "$(basename ${0}) 3.02.00"
 }
 
 ########################################################################
@@ -505,15 +503,16 @@ EOF
 #
 # Boilerplate to build the compilers(s) we need.
 #
-# Expects as arguments the list of qualifiers with which the clang
-# compiler should be built on SLF6.
+# Expects as arguments compatible SQLITE_VERSION and PYTHON_VERSION
+# values to build a compatible python on those systems that need it.
 #
 # Relies on things being set sensibly in set_extra_qualifiers().
 function build_compilers() {
-  if (( ${#} < 3 )); then
+  if (( ${#} < 2 )); then
     cat 1>&2 <<EOF
-ERROR: SLF6 support requires build_compilers() be called specifying SQLITE_VERSION,
-       PYTHON_VERSION and a list of qualifiers with which to build clang." 1>&2
+ERROR: SLF6 support requires build_compilers() be called specifying
+       SQLITE_VERSION and PYTHON_VERSION for those platforms with a python <2.7
+       (e.g. SLF6).
 EOF
     return 1
   fi
@@ -548,19 +547,7 @@ EOF
         do_build -m python ${PYTHON_VERSION}
       fi
     fi
-    if (( ${darwin:-0} == 0 )) && \
-         version_greater \
-           v4_8 \
-           v$(${CC:-/usr/bin/gcc} -dumpversion | sed -e 's&\.&_&g'); then
-      # Linuces with older native compilers need help.
-      local qual
-      for qual in "${@}"; do
-        build_gcc_for "${qual}"
-        do_build clang "${clang_version}" "${qual}"
-      done
-    else
-      do_build clang "${clang_version}"
-    fi
+    do_build clang "${clang_version}"
   fi
 }
 
@@ -1480,10 +1467,10 @@ set_extra_qualifiers() {
 
 build_gcc_for() {
   equal=${1}
-  local bqual
+  local gccqual
   local gcc_version
-  local primary_compiler_id
   local clang_version
+  local primary_compiler_id
   eval $(set_extra_qualifiers_detail ${equal})
   do_build gcc "${gcc_version}"
 }
@@ -1492,8 +1479,8 @@ function set_extra_qualifiers_detail() {
   local l_bqual=${1:-${bqual}}
   local l_gccqual
   local l_gcc_version
-  local l_primary_compiler_id
   local l_clang_version
+  local l_primary_compiler_id
   case ${l_bqual} in
     "-") 
       l_bqual=""
@@ -1551,6 +1538,12 @@ function set_extra_qualifiers_detail() {
       l_gccqual=c1
       l_gcc_version=v7_2_0
       l_clang_version=v5_0_0
+      l_primary_compiler_id=clang
+      ;;
+    c2)
+      l_gccqual=c2
+      l_gcc_version=v6_4_0
+      l_clang_version=v5_0_1
       l_primary_compiler_id=clang
       ;;
     *)
