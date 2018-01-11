@@ -21,7 +21,7 @@ Arguments:
   product_topdir   Top directory for relocatable-UPS products area.
   
   OS               Supported os distributions: 
-                   slf5, slf6, slf7, d14, d15, d16, u14, u16
+                   slf5, slf6, slf7, d14, d15, d16, d17, u14, u16
  
   bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
@@ -37,7 +37,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.09.00"
+  echo "$(basename ${0}) 1.10.00"
 }
 
 function pull_product()
@@ -260,6 +260,9 @@ function check_install()
    elif  [ "${myarch}" = "d16" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin64bit+16"
+   elif  [ "${myarch}" = "d17" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Darwin64bit+17"
    fi
    if [ ${#tarparts[@]} -lt 5 ]
    then
@@ -440,6 +443,7 @@ function list_available_manifests()
                      | sed -e 's/Darwin64bit+14/d14/' \
                      | sed -e 's/Darwin64bit+15/d15/' \
                      | sed -e 's/Darwin64bit+16/d16/' \
+                     | sed -e 's/Darwin64bit+17/d17/' \
                      | sed -e 's/Linux64bit+2.6-2.5/slf5/' \
                      | sed -e 's/Linux64bit+2.6-2.12/slf6/' \
                      | sed -e 's/Linux64bit+3.10-2.17/slf7/' \
@@ -577,6 +581,7 @@ case ${install_os} in
   d14)  manifest_os="Darwin64bit+14";;    
   d15)  manifest_os="Darwin64bit+15";;    
   d16)  manifest_os="Darwin64bit+16";;    
+  d17)  manifest_os="Darwin64bit+17";;    
   u14)  manifest_os="Linux64bit+3.13-2.19";;    
   u16)  manifest_os="Linux64bit+4.4-2.23";;
   source)
