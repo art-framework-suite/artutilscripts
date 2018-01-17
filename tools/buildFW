@@ -517,6 +517,12 @@ function build_compilers() {
 # possibility of its being a requirement for succuessful build of other
 # compilers (such as open source Clang).
 function maybe_build_gcc() {
+  if (( "${flvr##*+}" >= 17 )) && [[ "$bqual" == e* ]] && [[ "$bqual" != "e13" ]]; then
+    echo "INFO: GCC-based distributions are not supported on MacOS >= High Sierra." 1>&2
+    # Don't expose an incomplete manifest.
+    rm -f "${manifest}"
+    exit 0
+  fi
   if [[ -n "${gcc_version}" ]]; then
     do_build gcc "${gcc_version}"
   fi
