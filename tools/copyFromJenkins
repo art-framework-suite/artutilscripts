@@ -1,65 +1,100 @@
 #!/bin/bash
 
-# copy the artifacts from the last succcessful build of a Jenkins project
+# copy the artifacts from a Jenkins project
 
 usage()
 {
     echo "$(basename ${0}) [options] <project> "
     echo " options:"
-    echo "     -h this help"
-    echo "     -b build_num - e.g. 35 (default lastSuccessfulBuild)"
-    echo "     -f filter_regex - filter results by (bash) regex."
-    echo "     -t build_type - where build_type is all, debug, prof, or none"
-    echo "     -m machine_type - where machine_type is one of the types recognized by Jenkins"
-    echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11"
-    echo "     -N - no clobber - do not overwrite existing file"
-    echo "     -n node_name - fully qualified name such as buildservice007.fnal.gov"
-    echo "     -q specify qualifiers if they are used in the build matrix (e.g., artdaq)"
-    echo "     -V    Print version and exit"
+    echo "     -h this help."
+    echo "     -b <build_num> - e.g. 35 (default lastSuccessfulBuild). Mutually exclusive with -w."
+    echo "     -E <cert> - Provide a certificate to be passed through to curl for all operations."
+    echo "     -f <filter_regex> - filter results by (bash) regex."
+    echo "     -t <build_type> - where build_type is all, debug, prof, or none."
+    echo "     -m <machine_type> - where machine_type is one of the types recognized by Jenkins:"
+    echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11 OSX-10.12 OSX-10.13. Option is repeatable."
+    echo "     -N - no clobber - do not overwrite existing file."
+    echo "     -n <node_name> - fully qualified name such as buildservice007.fnal.gov (repeatable)."
+    echo "     -q <quals> - specify qualifiers if they are used in the build matrix (e.g., artdaq) (repeatable)."
+    echo "     -w - pull from workspace rather than artifacts area (see -E). Mutually exclusive with -b."
+    echo "     -V - print version and exit."
     echo ""
-    echo "    NOTE: this script pulls the last successful build"
-    echo "    The Jenkins project name (e.g., geant4-release-build) is required"
+    echo "    NOTE: this script pulls the last successful build by default (see -b, -w for alternatives)."
+    echo "    The Jenkins project name (e.g., geant4-release-build) is required."
     echo "    if build type is not specified, both debug and prof will be copied"
-    echo "    if OS is not specified, the script will look for SLF5, SLF6, and OS_X"
+    echo "    if OS is not specified, the script will look for SLF6, SLF7, and OS_X"
 }
 
 print_version()
 {
-  echo "$(basename ${0}) 1.05.02"
+  echo "$(basename ${0}) 2.00.00"
 }
 
 build_num=lastSuccessfulBuild
-qual_ii=0
-use_node=false
-have_swarm=true
-while getopts :b:f:t:m:Nn:q:hV OPT; do
+declare -a have_swarm
+declare -a build_array
+declare -a qual_array
+declare -a os_array
+
+while getopts :b:E:f:t:m:Nn:q:hVw OPT; do
   case ${OPT} in
     b)
       build_num=$OPTARG
+      ((want_build_num=1))
+      ;;
+    E)
+      cert_arg=(-E "${OPTARG}")
       ;;
     f)
       filter_regex="$OPTARG"
       ;;
     t)
-      build_type=$OPTARG
+      case ${OPTARG} in
+        debug|opt|prof|none)
+          build_array+=(${OPTARG}) ;;
+        *)
+          echo "ERROR: unrecognized build type ${OPTARG}" 1>&2
+          exit 1
+      esac
       ;;
-    m)
-      build_os=$OPTARG
+    m|n)
+      case ${OPTARG} in
+        OS[-_]X)
+          os_array+=(OSX-10.1{1,2,3})
+          have_swarm+=(1)
+          ;;
+        slf*|SLF*)
+          os_array+=(${OPTARG^^})
+          have_swarm+=(1)
+          ;;
+        d*)
+          os_array+=(OSX-10.$((${OPTARG#d} - 4)))
+          have_swarm+=(1)
+          ;;
+        mac-10.*|OSX-10.*)
+          os_array+=(${OPTARG/mac/OSX})
+          have_swarm+=(1)
+          ;;
+        *.gov|*.org|*.edu|*.com|*.[a-z][a-z]) # Node name
+          os_array+=(${OPTARG})
+          have_swarm+=($(([[ ${OS} == *.fnal.gov ]])))
+          ;;
+        *)
+          echo "ERROR: Unrecognized argument to -${OPT}" 1>&2; exit 1
+      esac
       ;;
     N)
       (( no_clobber = 1 ))
       ;;
-    n)
-      build_os=$OPTARG
-      use_node=true
-      ;;
     q)
-      qual_array[$qual_ii]=$OPTARG; 
-      qual_ii=$((qual_ii+1))
+      qual_array+=($OPTARG);
       ;;
     h)
       usage
       exit 1
+      ;;
+    w)
+      ((want_workspace=1))
       ;;
     V)
       print_version
@@ -75,9 +110,17 @@ OPTIND=1
 
 print_version
 
-project="${1}"
+if ((want_workspace)) && (( want_build_num)); then
+  echo "ERROR: -b and -w are mutually exclusive" 1>&2
+  exit 1
+elif ((want_workspace)); then
+  arena=ws
+else
+  arena="${build_num}/artifact"
+fi
 
-echo "copy ${project} ${build_type} ${build_os}"
+
+project="${1}"
 
 if [ -z ${project} ]
 then
@@ -86,109 +129,52 @@ then
   exit 1
 fi
 
-if [ ${#qual_array} -eq 0 ]
-then
-    qual_array=(none)
+# Defaults
+if ((${#qual_array} == 0)); then
+  qual_array=(none)
 fi
 
-#build_type="${2}"
-#build_os="${3}"
-
-case ${build_type} in
-  debug)  
-    build_array=(${build_type}) ;;
-  opt)  
-    build_array=(${build_type}) ;;
-  prof)
-    build_array=(${build_type}) ;;
-  none)
-    build_array=(${build_type}) ;;
-  *)
-    echo "will copy debug and prof artifacts"
+if ((${#build_array[@]} == 0)); then
+    echo "INFO: default to copying debug and prof artifacts"
     build_array=(debug prof)
-esac
-
-if [[ ${use_node} == false ]]
-then
-  case ${build_os} in
-    SLF5)  
-      os_array=(${build_os}) ;;
-    SLF6)  
-      os_array=(${build_os}) ;;
-    SLF7)  
-      os_array=(${build_os}) ;;
-    OS_X)
-      os_array=(OSX-10.9 OSX-10.10) ;;
-    slf5)  
-      os_array=(SLF5) ;;
-    slf6)  
-      os_array=(SLF6) ;;
-    slf7)  
-      os_array=(SLF7) ;;
-    d13)
-      os_array=(OSX-10.9) ;;
-    d14)
-      os_array=(OSX-10.10) ;;
-    d15)
-      os_array=(macbuild06.fnal.gov) ;;
-    d16)
-      os_array=(macbuild02.fnal.gov) ;;
-    mac-10.9)
-      os_array=(OSX-10.9) ;;
-    mac-10.10)
-      os_array=(OSX-10.10) ;;
-    mac-10.11)
-      os_array=(OSX-10.11) ;;
-    OSX-10.9)
-      os_array=(${build_os}) ;;
-    OSX-10.10)
-      os_array=(${build_os}) ;;
-    OSX-10.11)
-      os_array=(${build_os}) ;;
-    *)
-      echo "will copy artifacts for SLF and OSX"
-      os_array=(SLF6 SLF7 macbuild02.fnal.gov macbuild06.fnal.gov)
-  esac
-else
-  os_array=(${build_os})
-  # if this is not a fnal.gov machine, turn off swarm
-  if [[ ${build_os} =~ "fnal.gov" ]]; then
-    have_swarm=true
-  else
-    have_swarm=false
-  fi
 fi
 
-echo "copy ${project} ${build_type} ${build_os}"
-echo "   ${build_array[@]}"
-echo "   ${os_array[@]}"
+if ((${#os_array[@]} == 0)); then
+  echo "INFO: default to copying artifacts for SLF and OSX"
+  os_array=(SLF{6,7} OSX-10.1{1,2,3})
+  have_swarm=(1 1 1 1 1 1)
+fi
 
-for (( i=0; i<${#os_array[@]}; i++ )); do
-  OS=${os_array[$i]}
+echo "INFO: copy ${project}"
+echo "           ${os_array[@]}"
+echo "           ${build_array[@]}"
 
-  for (( j=0; j<${#build_array[@]}; j++ )); do
-    if [ "${build_array[$j]}" = "none" ]; then
+(( os_count = 0 ))
+for OS in "${os_array[@]}"; do
+  want_swarm=${have_swarm[$((os_count++))]}
+  for btype in "${build_array[@]}"; do
+    if [ "${btype}" = "none" ]; then
       btype=""
     else
-      btype="BUILDTYPE=${build_array[$j]},"
+      btype="BUILDTYPE=${btype},"
     fi
-    for (( l=0; l<${#qual_array[@]}; l++ ));
-    do
-        if [ "${qual_array[$l]}" = "none" ]
-        then
-            qtype=""
-        else
-            qtype="QUAL=${qual_array[$l]},"
-        fi
+    for qtype in "${qual_array[@]}"; do
+      if [ "${qtype}" = "none" ]
+      then
+        qtype=""
+      else
+        qtype="QUAL=${qtype},"
+      fi
 
-        if [[ ${have_swarm} == true ]]; then
-	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${build_num}/artifact/copyBack/"
-        else
-	url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=${OS}/${build_num}/artifact/copyBack/"
-        fi
-        echo
-        echo ${url}
-	artifacts=(`curl -F "web=/dev/null;type=text/html" "${url}" \
+      if (( want_swarm )); then
+	      url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/copyBack/"
+      else
+	      url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=${OS}/${arena}/copyBack/"
+      fi
+      echo
+      echo ${url}
+      cmd_args=("${cert_arg[@]}" -F "web=/dev/null;type=text/html" "${url}")
+	    artifacts=(`curl "${cmd_args[@]}" \
 	  | sed -e 's/<\/a>/<\/a>\n/g' \
 	  | sed -e 's/<a href/\n <a href/g' \
 	  | grep view | grep -v \/view \
@@ -196,17 +182,16 @@ for (( i=0; i<${#os_array[@]}; i++ )); do
 	  | sed -e 's/\">view<\/a>//' \
 	  | sed -e 's/\/\*view\*\///'`)
 
-	for (( k=0; k<${#artifacts[@]}; k++ ));
-	do
-          [[ -z "${filter_regex}" ]] || [[ "${artifacts[$k]}" =~ ${filter_regex} ]] || continue
-	  echo "copy ${url}/${artifacts[$k]}"
-    ! { (( ${no_clobber:-0} )) && [[ -f "${artifacts[$k]}" ]] ; } && \
-	    curl -O "${url}/${artifacts[$k]}"
-	done
-    done
-  done
-
-done
+	    for artifact in "${artifacts[@]}"; do
+        [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
+	      echo "copy ${url}/${artifact}"
+        cmd_args=("${cert_arg[@]}" -O "${url}/${artifact}")
+        ! { (( ${no_clobber:-0} )) && [[ -f "${artifact}" ]] ; } && \
+	        curl "${cmd_args[@]}"
+	    done # Artifacts
+    done # Qualifiers
+  done # Build types
+done # Nodes / OS types
 
 echo
 print_version
