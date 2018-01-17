@@ -179,7 +179,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.02.00"
+  echo "$(basename ${0}) 3.03.00"
 }
 
 ########################################################################
@@ -501,18 +501,46 @@ EOF
 ########################################################################
 # build_compilers
 #
+# Old function, provided for backward compatibility.
+#
+# Expects as arguments compatible SQLITE_VERSION and PYTHON_VERSION
+# values to build a compatible python on those systems that need it.
+function build_compilers() {
+  maybe_build_gcc
+  maybe_build_other_compilers "${@}"
+}
+
+########################################################################
+# maybe_build_gcc()
+#
+# Build GCC, if this distribution requires it. Separated due to the
+# possibility of its being a requirement for succuessful build of other
+# compilers (such as open source Clang).
+function maybe_build_gcc() {
+  if [[ -n "${gcc_version}" ]]; then
+    do_build gcc "${gcc_version}"
+  fi
+}
+
+########################################################################
+# maybe_build_other_compilers
+#
 # Boilerplate to build the compilers(s) we need.
 #
 # Expects as arguments compatible SQLITE_VERSION and PYTHON_VERSION
 # values to build a compatible python on those systems that need it.
 #
-# Relies on things being set sensibly in set_extra_qualifiers().
-function build_compilers() {
+# Notes:
+#
+#   Items to be built here may require CMake to build.
+#
+#   Relies on things being set sensibly in set_extra_qualifiers().
+function maybe_build_other_compilers() {
   if (( ${#} < 2 )); then
     cat 1>&2 <<EOF
 ERROR: SLF6 support requires build_compilers() be called specifying
        SQLITE_VERSION and PYTHON_VERSION for those platforms with a python <2.7
-       (e.g. SLF6).
+       (e.g. SLF6), and any versions of CMake to build.
 EOF
     return 1
   fi
@@ -526,9 +554,6 @@ EOF
   if [[ "$bqual" == e13 ]]; then
     do_build apple_clang "${gcc_version}"
     return
-  fi
-  if [[ -n "${gcc_version}" ]]; then
-    do_build gcc "${gcc_version}"
   fi
   if [[ -n "${clang_version}" ]]; then
     if (( ${darwin:-0} )); then
