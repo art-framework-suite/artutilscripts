@@ -765,6 +765,8 @@ EOF
           mytar=${product}-${dotversion}-d15-x86_64${qualdir}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+16" ]; then
           mytar=${product}-${dotversion}-d16-x86_64${qualdir}.tar.bz2
+      elif [ "${flvr}" = "Darwin64bit+17" ]; then
+          mytar=${product}-${dotversion}-d17-x86_64${qualdir}.tar.bz2
       else
           mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
       fi
