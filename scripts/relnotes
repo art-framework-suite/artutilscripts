@@ -438,6 +438,7 @@ sub print_suite_insert_for_series {
   my $dot_version = shift;
   print <<EOF;
 {{collapse(art suite $dot_version)
+_Click [[Release Notes $dot_version|here]] to navigate to a page with the below notes._
 {{include(Release Notes $dot_version)}}
 
 ----
