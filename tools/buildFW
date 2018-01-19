@@ -75,8 +75,17 @@
 #
 # * Expect to have access to the following useful functions:
 #
-#   * build_compilers -- Build the compiler(s) required
-#     by the qualifier specified with buildFW -b.
+#   * maybe_build_gcc -- Build GCC, if appropriate.
+#
+#   * maybe_build_other_compilers -- Build other compilers as
+#     appropriate, possibly including those requiring other
+#     prerequisites (e.g. CMake) to build. User is responsible for
+#     ensuring prerequisites are available.
+#
+#   * build_compilers -- Build the compiler(s) required by the qualifier
+#     specified with buildFW -b (For legacy purposes only: new config
+#     scripts should use maybe_build_gcc() and
+#     maybe_build_other_compilers() separately.
 #
 #   * check_ups <ups-version> -- Ensure the specified version of UPS.
 #
@@ -184,22 +193,21 @@ print_version()
 
 ########################################################################
 # set_ncores
-
 function set_ncores() {
-(( result = 0 ))
-case `uname -s` in
+  (( result = 0 ))
+  case `uname -s` in
     Darwin)
-        (( result = `sysctl -n hw.ncpu` ))
-        ;;
+      (( result = `sysctl -n hw.ncpu` ))
+      ;;
     Linux)
-        (( result = `cat /proc/cpuinfo 2>/dev/null | grep -c -e '^processor'` ))
-        ;;
+      (( result = `cat /proc/cpuinfo 2>/dev/null | grep -c -e '^processor'` ))
+      ;;
     *)
-        echo "Unknown OS: `uname -s`" 1>&2
-	exit 1;
-esac
-(( half=${result}/2 ))
-export CETPKG_J=${half}
+      echo "Unknown OS: `uname -s`" 1>&2
+	    exit 1;
+  esac
+  (( half=${result}/2 ))
+  export CETPKG_J=${half}
 }
 
 ########################################################################
@@ -517,7 +525,10 @@ function build_compilers() {
 # possibility of its being a requirement for succuessful build of other
 # compilers (such as open source Clang).
 function maybe_build_gcc() {
-  if (( "${flvr##*+}" >= 17 )) && [[ "$bqual" == e* ]] && [[ "$bqual" != "e13" ]]; then
+  if [[ "${flvr%%+*}" == "Darwin"* ]] && \
+    (( "${flvr##*+}" >= 17 )) && \
+    [[ "$bqual" == e* ]] && \
+    [[ "$bqual" != "e13" ]]; then
     echo "INFO: GCC-based distributions are not supported on MacOS >= High Sierra." 1>&2
     # Don't expose an incomplete manifest.
     rm -f "${manifest}"
@@ -607,7 +618,6 @@ function prep_pull() {
   pver=${1}; shift
   local quals
   if [[ -n "${1}" ]]; then
-    #local noplusquals=$(sort_quals ${1//+/})
     local noplusquals=${1//+/}
     shift
     tarquals=$(tar_qualstring "${noplusquals}")
@@ -985,9 +995,7 @@ function ensure_support_package() {
   local cettar=${cetprod}-${cdotver}-noarch.tar.bz2
   # check and pull
   if ups exist ${cetprod} ${cetver} "${@}" >/dev/null 2>&1; then
-    if [[ -n "${maketar}" ]]; then
-      pull_product ${cetprod} ${cetver} ${cettar}
-    elif (( ${force:-0} )); then
+    if [[ -n "${maketar}" ]] || (( ${force:-0} )); then
       pull_product ${cetprod} ${cetver} ${cettar}
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
@@ -1080,16 +1088,11 @@ function build_cet_detail() {
   local cetver=$2
   local basequal=$3
   local quals
-  if [[ -n "${3}" ]]; then
-    if [[ "${3}" == "-nq-" ]]; then
+  if [[ -z "${3}" ]] || [[ "${3}" == "-nq-" ]]; then
     basequal=""
     quals=""
-    else
-    quals=${3//+/}:${build_type}
-    fi
   else
-    basequal=""
-    quals=""
+    quals=${3//+/}:${build_type}
   fi
   bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
 
@@ -1161,22 +1164,15 @@ function build_cet() {
   local cetprod=$1
   local cetver=$2
   local quals
-  if [[ -n "${3}" ]]; then
-    if [[ "${3}" == "-nq-" ]]; then
+  if [[ -z "${3}" ]] || [[ "${3}" == "-nq-" ]]; then
     quals=""
     pquals=""
     tarquals=""
-    else
-    #local noplusquals=$(sort_quals ${1//+/})
+  else
     local noplusquals=${3//+/}:${build_type}
     tarquals=$(tar_qualstring "${noplusquals}")
     quals=" -q +${tarquals//-/:+}"
     pquals=" -q ${tarquals//-/:}"
-    fi
-  else
-    quals=""
-    pquals=""
-    tarquals=""
   fi
   shift
   local start=$(date +%s)
