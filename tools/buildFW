@@ -188,7 +188,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.03.01"
+  echo "$(basename ${0}) 3.03.02"
 }
 
 ########################################################################
@@ -999,7 +999,7 @@ function ensure_support_package() {
       pull_product ${cetprod} ${cetver} ${cettar}
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
-      pname=${cetprod}; pver=${cetver} curr_flvr=${farg[1]}; pquals=""; add_to_manifest
+      pname=${cetprod}; pver=${cetver} curr_flvr=${farg[1]}; tarquals="" pquals=""; add_to_manifest
       return 1
     fi
   else
@@ -1015,7 +1015,7 @@ function ensure_support_package() {
       echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
     else
       echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
-      pname=${cetprod}; pver=${cetver}; curr_flvr=${farg[1]}; pquals=""; add_to_manifest
+      pname=${cetprod}; pver=${cetver}; curr_flvr=${farg[1]}; tarquals=""; pquals=""; add_to_manifest
       return 1
     fi
   fi
