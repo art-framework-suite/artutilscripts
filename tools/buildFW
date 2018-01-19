@@ -104,7 +104,8 @@
 #
 #   * build_with_cmake -- Build a package with cmake.
 #
-#   * build_noarch -- Build a noarch package.
+#   * build_noarch -- Build a noarch package i.e. attempt to pull and
+#     unwind only.
 #
 #   * build_cet -- Build a package with cetbuildtools.
 #
@@ -188,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.03.02"
+  echo "$(basename ${0}) 3.04.00"
 }
 
 ########################################################################
@@ -216,23 +217,29 @@ function build_noarch() {
   local pname=${1}
   local pver=${2}
   local pqual=${3}
-  prep_build -f NULL ${pname} ${pver} ${pqual}
+  prep_build -p -f NULL ${pname} ${pver} ${pqual}
   add_to_manifest
 }
 
 ########################################################################
 # prep_build
 #
-# Boiler-plate -- return true if the product should be built. Expect
-# product name, version and colon-separated qualifier list (if
-# applicable) as arguments. Optional argument: -f <flvr> if different
-# from the standard flavor (NULL, for instance).
+# Boiler-plate -- return success (0) if the product should be
+# built. Expect product name, version and colon-separated qualifier list
+# (if applicable) as arguments.
+#
+# Optional arguments:
+#  -f <flvr> if different from the standard flavor (NULL, for instance).
+#  -p for pull-only (exit on failure to pull if product not present).
 function prep_build() {
   unset curr_flvr
-  while getopts :f: OPT; do
+  while getopts :f:p OPT; do
     case $OPT in
       f)
         curr_flvr="$OPTARG"
+        ;;
+      p)
+        local pull_only=1
         ;;
       *)
         echo "INTERNAL ERROR: usage: prep_build called with args $@" 1>&2
@@ -266,16 +273,14 @@ function prep_build() {
   fi
   # check and pull
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
-    if [[ -n "${maketar}" ]]; then
-      pull_product ${pname} ${pver} ${pkgtar}
-    elif (( ${force:-0} )); then
+    if [[ -n "${maketar}" ]] || (( ${force:-0} )) || (( ${pull_only:-0 )); then
       pull_product ${pname} ${pver} ${pkgtar}
     else
       echo "INFO: Product ${pname} ${pver}${pquals} exists: use -f to force rebuild."
       return 1
     fi
   else
-    if (( ${no_binary_download:-0} )); then
+    if (( ${no_binary_download:-0} )) && ! (( ${pull_only:-0} )); then
       echo "INFO: Will not attempt to download ${pname} ${pver}${pquals} from SciSoft."
     else
       pull_product ${pname} ${pver} ${pkgtar}
@@ -283,12 +288,18 @@ function prep_build() {
   fi
   # check again
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
-    if (( ${force:-0} )); then
+    if (( ${pull_only:-0} )); then
+      # No message needed.
+      return 1
+    elif (( ${force:-0} )); then
       echo "INFO: Product ${pname} ${pver}${pquals} exists and will be rebuilt."
     else
       echo "INFO: Product ${pname} ${pver}${pquals} exists: use -f to force rebuild."
       return 1
     fi
+  elif (( ${pull_only:-0} )); then
+    echo "ERROR: Unable to obtain pull-only product ${pname} ${pver}${pquals}." 1>&2
+    exit 1
   fi
   # this test guarantees that we have pulled and unwound the source code tarball
   if [[ ! -d "${product_topdir}/${pname}/${pver}" ]] || \
@@ -952,7 +963,7 @@ function ensure_support_package_detail() {
     compext=.bz2
   fi
   bootstrap_cet ${cetprod} ${cetver} || return $?
-  prep_build "${farg[@]}" ${cetprod} ${cetver} || return 0
+  prep_build -p "${farg[@]}" ${cetprod} ${cetver} || return 0
   local sourcedir="${product_topdir}/${pname}/${pver}/src"
   local builddir="${product_topdir}/${pname}/${pver}/build/"
   mkdir -p "${builddir}" || \
