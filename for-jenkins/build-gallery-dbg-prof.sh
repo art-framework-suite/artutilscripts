@@ -40,16 +40,11 @@ d14_ok=true
 d16_ok=true
 
 case ${qual_set} in
-  e9) basever=v4_9_3
-    d16_ok=false
-    ;;
-  e10) basever=v4_9_3a
-    d16_ok=false
-    ;;
-  e12) basever=v6_2_0
-    d16_ok=false
-    ;;
-  e14) basever=v6_3_0 ;;
+  e[79]) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  c[12]) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -77,8 +72,19 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
     exit 0
+  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
@@ -114,29 +120,23 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-set -x
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
-cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source gallery-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of gallery-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
+set -x
 
 cd ${blddir} || exit 1
 echo
@@ -144,11 +144,11 @@ echo "begin build"
 echo
 for build_type in prof debug
 do
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} gallery_product_stack-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} gallery_product_stack-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} gallery-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} ${build_type} gallery-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
@@ -157,6 +157,7 @@ done
 echo
 echo "move files"
 echo
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*noarch* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
