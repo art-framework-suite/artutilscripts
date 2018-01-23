@@ -27,7 +27,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 2.00.00"
+  echo "$(basename ${0}) 2.00.01"
 }
 
 build_num=lastSuccessfulBuild
@@ -77,7 +77,11 @@ while getopts :b:E:f:t:m:Nn:q:hVw OPT; do
           ;;
         *.gov|*.org|*.edu|*.com|*.[a-z][a-z]) # Node name
           os_array+=(${OPTARG})
-          have_swarm+=($(([[ ${OS} == *.fnal.gov ]])))
+          if [[ ${OPTARG} == *.fnal.gov ]]; then
+            have_swarm+=(1)
+          else
+            have_swarm+=(0)
+          fi
           ;;
         *)
           echo "ERROR: Unrecognized argument to -${OPT}" 1>&2; exit 1
