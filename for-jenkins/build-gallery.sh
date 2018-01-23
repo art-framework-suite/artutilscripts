@@ -41,7 +41,7 @@ case ${qual_set} in
   e10) d16_ok=false ;;
   e12) d16_ok=false ;;
   e1[456]) ;;
-  c1) d14_ok=false ;;
+  c[12]) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -75,6 +75,11 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
     exit 0
+  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
   then
@@ -91,6 +96,7 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+shortdotver=`echo ${dotver} | cut -f1-2 -d"."`
 
 echo "building the gallery base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -154,12 +160,14 @@ ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} gallery-${version} || \
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
+if [ ${shortdotver} = "1.06" ]; then
 ${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} gallery-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*source* ${srcdir}/
    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
    exit 1 
  }
+fi
 
 echo
 echo "move files"
