@@ -44,7 +44,7 @@ case ${qual_set} in
   e10) d16_ok=false ;;
   e12) d16_ok=false ;;
   e1[456]) ;;
-  c1) d14_ok=false ;;
+  c[12]) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -70,6 +70,11 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
     exit 0
+  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
   then
@@ -86,6 +91,7 @@ then
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+shortdotver=`echo ${dotver} | cut -f1-2 -d"."`
 
 echo "building the art distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -158,9 +164,9 @@ ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-# build the nu qualified bundles
-# cheating here - the check really should be if the art version is v2_07_03 or greater
-if [[ ${d16_ok} == true ]]; then
+# build the nu qualified bundles for art 2.07, 2.08, and 2.09
+if [[ ${shortdotver} == "2.07" ]] || [[ ${shortdotver} == "2.08" ]] || [[ ${shortdotver} == "2.09" ]]; then
+${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} gallery-${version} || \
 ${buildFW} -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_base-${canver} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
