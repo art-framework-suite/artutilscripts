@@ -388,6 +388,10 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+
 # create directories so artifact copy does not fail on early exit
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
@@ -401,27 +405,23 @@ mkdir -p ${blddir} || exit 1
 set -x
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
-chmod +x buildFW
-
-cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
+${buildFW} -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
+${buildFW} -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
 if [[ "${build_us}" == "true" ]]; then
-  ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
+  ${buildFW} -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
    }
-  ./buildFW -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
+  ${buildFW} -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      exit 1 
    }
