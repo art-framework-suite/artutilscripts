@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.04.00"
+  echo "$(basename ${0}) 3.04.01"
 }
 
 ########################################################################
@@ -1573,6 +1573,10 @@ function set_extra_qualifiers_detail() {
     e16)
       l_gccqual=gcc720
       l_gcc_version=v7_2_0
+      ;;
+    e17)
+      l_gccqual=gcc730
+      l_gcc_version=v7_3_0
       ;;
     c1)
       l_gccqual=c1
