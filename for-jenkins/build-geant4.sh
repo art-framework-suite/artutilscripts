@@ -82,9 +82,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # check XCode version
-  #xcodebuild -version
-  #xcode-select -v
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -116,6 +113,16 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
     exit 0
+  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
   then
@@ -125,28 +132,18 @@ then
   fi
 fi
 
-set -x
+pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
+pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
-cd ${blddir} || exit 1
-##curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-##chmod +x pullProducts
-# source code tarballs MUST be pulled first
-##./pullProducts ${blddir} source geant4-${version} || \
-##      { cat 1>&2 <<EOF
-##ERROR: pull of geant4-${version} failed
-##EOF
-##        exit 1
-##      }
-##mv ${blddir}/*source* ${srcdir}/
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
-chmod +x buildFW
+set -x
 
 # now start the build
 cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
- ./buildFW -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+ ${buildFW} -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
 { mv ${blddir}/*.log  $WORKSPACE/copyBack/
   mv ${blddir}/*source* ${srcdir}/
   mv ${blddir}/*noarch* ${srcdir}/
@@ -155,7 +152,7 @@ echo
 }
 if [ "${flvr}" != "d13" ]
 then
-   ./buildFW -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
+   ${buildFW} -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*noarch* ${srcdir}/
@@ -165,7 +162,7 @@ then
 fi
 if [ "${OS}" != "Darwin" ]
 then
-   ./buildFW -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
+   ${buildFW} -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*noarch* ${srcdir}/
