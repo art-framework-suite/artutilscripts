@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.04.01"
+  echo "$(basename ${0}) 3.04.02"
 }
 
 ########################################################################
@@ -539,7 +539,8 @@ function maybe_build_gcc() {
   if [[ "${flvr%%+*}" == "Darwin"* ]] && \
     (( "${flvr##*+}" >= 17 )) && \
     [[ "$bqual" == e* ]] && \
-    [[ "$bqual" != "e13" ]]; then
+    [[ "$bqual" != "e13" ]] && \
+    [[ "${bundle}" != "build_base" ]]; then
     echo "INFO: GCC-based distributions are not supported on MacOS >= High Sierra." 1>&2
     # Don't expose an incomplete manifest.
     rm -f "${manifest}"
@@ -1502,20 +1503,6 @@ function check_ups() {
 ########################################################################
 # set_extra_qualifiers
 set_extra_qualifiers() {
-  eval $(set_extra_qualifiers_detail)
-}
-
-build_gcc_for() {
-  equal=${1}
-  local gccqual
-  local gcc_version
-  local clang_version
-  local primary_compiler_id
-  eval $(set_extra_qualifiers_detail ${equal})
-  do_build gcc "${gcc_version}"
-}
-
-function set_extra_qualifiers_detail() {
   local l_bqual=${1:-${bqual}}
   local l_gccqual
   local l_gcc_version
@@ -1590,16 +1577,20 @@ function set_extra_qualifiers_detail() {
       l_clang_version=v5_0_1
       l_primary_compiler_id=clang
       ;;
+    c3)
+      l_gccqual=c3
+      l_gcc_version=v7_3_0
+      l_clang_version=v5_0_1
+      l_primary_compiler_id=clang
+      ;;
     *)
       echo "ERROR: Unrecognized base qualifier ${bqual}." 1>&2
       exit 1
   esac
-  cat <<EOF
-gccqual=${l_gccqual}
-gcc_version=${l_gcc_version}
-clang_version=${l_clang_version}
-primary_compiler_id=${l_primary_compiler_id}
-EOF
+  gccqual=${l_gccqual}
+  gcc_version=${l_gcc_version}
+  clang_version=${l_clang_version}
+  primary_compiler_id=${l_primary_compiler_id}
 }
 
 ########################################################################
