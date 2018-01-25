@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.04.02"
+  echo "$(basename ${0}) 3.04.03"
 }
 
 ########################################################################
@@ -540,7 +540,7 @@ function maybe_build_gcc() {
     (( "${flvr##*+}" >= 17 )) && \
     [[ "$bqual" == e* ]] && \
     [[ "$bqual" != "e13" ]] && \
-    [[ "${bundle}" != "build_base" ]]; then
+    [[ "${bundle_name}" != "build_base" ]]; then
     echo "INFO: GCC-based distributions are not supported on MacOS >= High Sierra." 1>&2
     # Don't expose an incomplete manifest.
     rm -f "${manifest}"
