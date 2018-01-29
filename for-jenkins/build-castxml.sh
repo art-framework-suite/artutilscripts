@@ -111,7 +111,7 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-${buildFW} -t -b ${basequal} ${blddir} prof castxml-${version} || \
+${buildFW} -t -b ${qual_set} ${blddir} prof castxml-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*noarch* ${srcdir}/
