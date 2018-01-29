@@ -113,12 +113,11 @@ echo "begin build"
 echo
 ${buildFW} -t -b ${qual_set} ${blddir} prof castxml-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-    mv ${blddir}/*source* ${srcdir}/
-    mv ${blddir}/*noarch* ${srcdir}/
-    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-    exit 1 
-  }
-fi
+  mv ${blddir}/*source* ${srcdir}/
+  mv ${blddir}/*noarch* ${srcdir}/
+  mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+  exit 1 
+}
 
 echo
 echo "move files"
