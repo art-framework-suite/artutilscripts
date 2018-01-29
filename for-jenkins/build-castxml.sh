@@ -35,7 +35,7 @@ shift `expr $OPTIND - 1`
 OPTIND=1
 
 working_dir=${WORKSPACE}
-version=${GVER}
+version=${VER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
