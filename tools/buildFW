@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.04.03"
+  echo "$(basename ${0}) 3.04.04"
 }
 
 ########################################################################
@@ -273,7 +273,7 @@ function prep_build() {
   fi
   # check and pull
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
-    if [[ -n "${maketar}" ]] || (( ${force:-0} )) || (( ${pull_only:-0 )); then
+    if [[ -n "${maketar}" ]] || (( ${force:-0} )) || (( ${pull_only:-0} )); then
       pull_product ${pname} ${pver} ${pkgtar}
     else
       echo "INFO: Product ${pname} ${pver}${pquals} exists: use -f to force rebuild."
