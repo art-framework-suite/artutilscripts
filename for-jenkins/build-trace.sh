@@ -73,6 +73,7 @@ cfgfile=trace-cfg-${dotver}
 echo "# trace and friends" > ${cfgfile}
 echo "check_ups v6_0_7" >> ${cfgfile}
 echo "do_build cmake v3_9_2" >> ${cfgfile}
+echo "do_build cmake v3_9_5" >> ${cfgfile}
 echo "(( \${darwin:-0} )) && { do_build getopt v1_1_6; }" >> ${cfgfile}
 echo "# Git (optional)." >> ${cfgfile}                                         
 echo "(( \${build_git:-0} )) && do_build git v2_14_1" >> ${cfgfile}                 
