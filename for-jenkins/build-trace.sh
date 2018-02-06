@@ -81,6 +81,7 @@ echo "(( \${build_git:-0} )) && do_build git v2_14_1" >> ${cfgfile}
 echo "build_noarch gitflow v1_11_0" >> ${cfgfile}                            
 echo "ensure_cetpkgsupport v1_13_00" >> ${cfgfile}
 echo "ensure_cetbuildtools v5_14_04" >> ${cfgfile}
+echo "ensure_cetbuildtools v6_01_00" >> ${cfgfile}
 echo "build_cet -p trace-git TRACE ${version} -nq-" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
