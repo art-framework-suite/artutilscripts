@@ -63,9 +63,7 @@ rm -rf ${srcdir}
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
-cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
-chmod +x buildFW
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 cd ${blddir} || exit 1
 echo
@@ -89,7 +87,7 @@ echo
 echo "begin build"
 echo
 set -x
-./buildFW -t -b e14 ${blddir} prof trace-${version} || \
+${buildFW} -t -b e15 ${blddir} prof trace-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
