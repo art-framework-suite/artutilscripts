@@ -46,7 +46,7 @@ for onequal in "${quals[@]}"; do
     e[79]) d16_ok=false; basequal=${onequal} ;;
     e10) d16_ok=false; basequal=${onequal} ;;
     e12) d16_ok=false; basequal=${onequal} ;;
-    e1[456]) basequal=${onequal} ;;
+    e1[4567]) basequal=${onequal} ;;
     c[12]) d14_ok=false; basequal=${onequal} ;;
     *)
       labels+=${onequal}
