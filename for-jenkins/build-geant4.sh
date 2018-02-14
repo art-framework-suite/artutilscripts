@@ -52,12 +52,14 @@ case ${qual_set} in
     basequal=e15
     basever=v6_4_0
     ;;
-  e14:cl23)
+  e14-cl23)
     basequal=e14
+    localqual="-l cl23"
     basever=v6_3_0
     ;;
-  e15:cl23)
+  e15-cl23)
     basequal=e15
+    localqual="-l cl23"
     basever=v6_4_0
     ;;
   *)
@@ -113,7 +115,6 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
-  basequal=${qual_set}
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
@@ -144,6 +145,12 @@ pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
 buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
+if [ -z "${localqual}" ]; then
+   uqual="-l us"
+else
+   uqual="${localqual}:us"
+fi
+
 set -x
 
 # now start the build
@@ -151,7 +158,7 @@ cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
- ${buildFW} -t -b ${basequal} ${blddir} ${build_type} geant4-${version} || \
+ ${buildFW} -t -b ${basequal} ${localqual} ${blddir} ${build_type} geant4-${version} || \
 { mv ${blddir}/*.log  $WORKSPACE/copyBack/
   mv ${blddir}/*source* ${srcdir}/
   mv ${blddir}/*noarch* ${srcdir}/
@@ -160,7 +167,7 @@ echo
 }
 if [ "${flvr}" != "d13" ]
 then
-   ${buildFW} -t -b ${basequal} -l us ${blddir} ${build_type} geant4-${version} || \
+   ${buildFW} -t -b ${basequal} ${uqual} ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*noarch* ${srcdir}/
