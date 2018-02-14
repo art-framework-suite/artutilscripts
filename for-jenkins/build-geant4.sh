@@ -52,6 +52,14 @@ case ${qual_set} in
     basequal=e15
     basever=v6_4_0
     ;;
+  e14:cl23)
+    basequal=e14
+    basever=v6_3_0
+    ;;
+  e15:cl23)
+    basequal=e15
+    basever=v6_4_0
+    ;;
   *)
     usage
     exit 1
@@ -160,16 +168,6 @@ then
     exit 1 
   }
 fi
-if [ "${OS}" != "Darwin" ]
-then
-   ${buildFW} -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
-  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-    mv ${blddir}/*source* ${srcdir}/
-    mv ${blddir}/*noarch* ${srcdir}/
-    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-    exit 1 
-  }
-fi
 
 echo
 echo "move files"
@@ -185,3 +183,16 @@ rm -rf ${blddir}
 rm -rf ${srcdir}
 
 exit 0
+
+# no qt build
+if [ "${OS}" != "Darwin" ]
+then
+   ${buildFW} -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
+    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+    exit 1 
+  }
+fi
+
