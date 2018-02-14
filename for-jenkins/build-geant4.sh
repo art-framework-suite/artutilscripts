@@ -165,16 +165,6 @@ echo
   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
   exit 1 
 }
-if [ "${flvr}" != "d13" ]
-then
-   ${buildFW} -t -b ${basequal} ${uqual} ${blddir} ${build_type} geant4-${version} || \
-  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-    mv ${blddir}/*source* ${srcdir}/
-    mv ${blddir}/*noarch* ${srcdir}/
-    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-    exit 1 
-  }
-fi
 
 echo
 echo "move files"
@@ -190,6 +180,18 @@ rm -rf ${blddir}
 rm -rf ${srcdir}
 
 exit 0
+
+# skip vecgeom build while fixing buildFW ...
+if [ "${flvr}" != "d13" ]
+then
+   ${buildFW} -t -b ${basequal} ${uqual} ${blddir} ${build_type} geant4-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
+    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+    exit 1 
+  }
+fi
 
 # no qt build
 if [ "${OS}" != "Darwin" ]
