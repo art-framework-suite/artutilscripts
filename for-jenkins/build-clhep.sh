@@ -103,6 +103,7 @@ if [[ ${OSnum} < 16 ]]; then
   echo "do_build gcc v6_4_0" >> ${cfgfile}
   echo "do_build gcc v7_3_0" >> ${cfgfile}
 elif [[ ${OSnum} > 16 ]]; then
+  echo "do_build gcc v6_4_0" >> ${cfgfile}
   echo "do_build clang v5_0_1" >> ${cfgfile}
 else
   echo "do_build gcc v6_3_0" >> ${cfgfile}
