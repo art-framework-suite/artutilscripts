@@ -6,19 +6,11 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORSPACE=<workspace> CLVER=<clhep version> $(basename ${0}) 
+       env WORKSPACE=<workspace> CLVER=<clhep version> $(basename ${0}) 
 
 Options:
 
   -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e14, e14-nu
-
-  build_type       debug, prof
 
 EOF
 }
@@ -43,6 +35,7 @@ version=${CLVER}
 ##build_type=${BUILDTYPE}
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+qual_list="e14 e15 e17 c2"
 
 # create copyBack so artifact copy does not fail on early exit
 rm -rf $WORKSPACE/copyBack 
@@ -54,24 +47,12 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${OSnum} < 16 ]]; then
+     qual_list="e14 e15 e17"
+  elif [[ ${OSnum} > 16 ]]; then
+     qual_list=c2
+  fi
 fi
-
-echo "building clhep ${version} ${basequal}:${build_type}"
-
-# check to see which product directory we can use
-ls /cvmfs/fermilab.opensciencegrid.org/products >& /dev/null
-cvmfs_status=$?
-ls /grid/fermiapp/products/larsoft >& /dev/null
-grid_status=$?
-if [[ ${cvmfs_status} == 0 ]]; then
-  product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
-elif [[ ${grid_status} == 0 ]]; then
-  product_dir=/grid/fermiapp/products/larsoft
-else
-  echo "ERROR: cannot find a product directory"
-  exit 1
-fi
-echo "using ${product_dir}"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -93,30 +74,59 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
+srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
 rm -rf ${blddir}
+rm -rf ${srcdir}
 # now make the dfirectories
+mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+
+echo "building clhep ${version} ${basequal}:${build_type}"
+
+cd ${blddir} || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
+
+cd ${blddir} || exit 1
+echo
+echo "writing build config"
+echo
+cfgfile=clhep-cfg-${dotver}
+echo "# clhep and friends" > ${cfgfile}
+echo "basequal=\${1}" >> ${cfgfile}
+echo "check_ups v6_0_7" >> ${cfgfile}
+echo "do_build cmake v3_10_1" >> ${cfgfile}
+if [[ ${OSnum} < 16 ]]; then
+  echo "do_build gcc v6_3_0" >> ${cfgfile}
+  echo "do_build gcc v6_4_0" >> ${cfgfile}
+  echo "do_build gcc v7_3_0" >> ${cfgfile}
+elif [[ ${OSnum} > 16 ]]; then
+  echo "do_build clang v5_0_1" >> ${cfgfile}
+else
+  echo "do_build gcc v6_3_0" >> ${cfgfile}
+  echo "do_build gcc v6_4_0" >> ${cfgfile}
+  echo "do_build gcc v7_3_0" >> ${cfgfile}
+  echo "do_build clang v5_0_1" >> ${cfgfile}
+fi
+echo "do_build clhep ${version} \${basequal}" >> ${cfgfile}
+echo "return 0" >> ${cfgfile}
 
 echo
 echo "begin build"
 echo
 
-source ${product_dir}/setup || exit 1
-
-set -x
-cd ${blddir} || exit 1
-cp -pr  ${product_dir}/.upsfiles .
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/clhep/${version}/clhep-${dotver}-source.tar.bz2 || exit 1
-tar xf clhep-${dotver}-source.tar.bz2 || exit 1
-cd ${blddir}/clhep/${version} || exit 1
-
-for qual_set in e14 e15 e17 c2
+for qual_set in ${qual_list}
 do
   for build_type in prof debug
   do
-    ./build_clhep.sh ${blddir} ${qual_set} ${build_type} tar >& log.${qual_set}.${build_type} || exit 1 
+    set -x
+    ./buildFW -t -b ${qual_set} ${blddir} ${build_type} clhep-${version} || \
+     { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+       exit 1 
+     }
+    set +x
   done
 done
 
