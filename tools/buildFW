@@ -1690,7 +1690,7 @@ function prep_bundle() {
   else
     manifest="${manifest}-${bundle_dot_version}"
   fi
-  manifest="${manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${build_label:+-${build_label}}${build_type:+-${build_type}}_MANIFEST.txt"
+  manifest="${manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${labeldir:+-${labeldir}}${build_type:+-${build_type}}_MANIFEST.txt"
   echo "INFO: Building ${bundle_name} ${bundle_version} (${bundle_dot_version}) -> $(basename "$manifest")"
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
@@ -1729,6 +1729,7 @@ while getopts :b:l:fFhs:tU OPT; do
       ;;
     l)
       build_label=$OPTARG
+      labeldir=`echo ${build_label} | sed -e s'/:/_/g'`
       ;;
     f)
       (( force = 1 ))
