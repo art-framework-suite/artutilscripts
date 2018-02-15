@@ -98,6 +98,12 @@ echo "# clhep and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
 echo "check_ups v6_0_7" >> ${cfgfile}
 echo "do_build cmake v3_10_1" >> ${cfgfile}
+if [ "${OS}" = "Linux" ]; then
+  echo "do_build gcc v6_3_0" >> ${cfgfile}
+  echo "do_build gcc v6_4_0" >> ${cfgfile}
+  echo "do_build gcc v7_3_0" >> ${cfgfile}
+  echo "do_build clang v5_0_1" >> ${cfgfile}
+elif [ "${OS}" = "Darwin" ]; then
 if [[ ${OSnum} < 16 ]]; then
   echo "do_build gcc v6_3_0" >> ${cfgfile}
   echo "do_build gcc v6_4_0" >> ${cfgfile}
@@ -110,6 +116,7 @@ else
   echo "do_build gcc v6_4_0" >> ${cfgfile}
   echo "do_build gcc v7_3_0" >> ${cfgfile}
   echo "do_build clang v5_0_1" >> ${cfgfile}
+fi
 fi
 echo "do_build clhep ${version} \${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
