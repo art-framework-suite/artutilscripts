@@ -307,6 +307,10 @@ case ${qual_set} in
      basequal=e15
      squal=s63
   ;;
+  s64-e15)
+     basequal=e15
+     squal=s64
+  ;;
   *)
     usage
     exit 1
