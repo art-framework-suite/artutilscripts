@@ -40,7 +40,7 @@ case ${qual_set} in
   s10-e6) 
      basequal=e6
      squal=s10
-      d14_ok=false
+     d14_ok=false
      d16_ok=false
   ;;
   s10-e7) 
@@ -311,7 +311,16 @@ case ${qual_set} in
      basequal=e15
      squal=s64
   ;;
+  s65-e15)
+     basequal=e15
+     squal=s65
+  ;;
+  s65-c2)
+     basequal=c2
+     squal=s65
+     d14_ok=false
   *)
+    echo "unexpected qualifier set ${qual_set}"
     usage
     exit 1
 esac
@@ -320,6 +329,7 @@ case ${build_type} in
   debug) ;;
   prof) ;;
   *)
+    echo "ERROR: build type must be debug or prof"
     usage
     exit 1
 esac
@@ -351,6 +361,12 @@ then
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
