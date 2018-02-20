@@ -319,6 +319,7 @@ case ${qual_set} in
      basequal=c2
      squal=s65
      d14_ok=false
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
