@@ -8,19 +8,11 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORSPACE=<workspace> NUVER=<nutools version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 
 Options:
 
   -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e6, e7, e9
-
-  build_type       debug, prof
 
 EOF
 }

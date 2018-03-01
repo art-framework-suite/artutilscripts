@@ -297,6 +297,19 @@ case ${qual_set} in
      basequal=e15
      squal=s62
   ;;
+  s64-e15)
+     basequal=e15
+     squal=s64
+  ;;
+  s65-e15)
+     basequal=e15
+     squal=s65
+  ;;
+  s65-c2)
+     basequal=c2
+     squal=s65
+     d14_ok=false
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
@@ -323,8 +336,19 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
     exit 0
+  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
