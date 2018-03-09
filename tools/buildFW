@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.04.07"
+  echo "$(basename ${0}) 3.04.08"
 }
 
 ########################################################################
@@ -1653,6 +1653,15 @@ function build_bundle() {
     this_bundle_config=${this_bundle_name}-cfg-${this_bundle_dot_version}
   fi
   local classic_bundle_config=${this_bundle_name}-buildcfg-${this_bundle_dot_version}
+  # check to see if we already have the manifest
+  for this_dir in "${scriptdirs[@]}" "${product_topdir}"; do
+    if [[ -f "${this_dir}/${this_bundle_config}" ]]; then
+      this_full_bundle_name="${this_dir}/${this_bundle_config}"
+      bundle_dir="${this_dir}"
+      break
+    fi
+  done
+  if [[ -z "${this_full_bundle_name}" ]]; then
   echo "INFO: Pull and build ${this_bundle}"
   curl --fail --silent --location --insecure \
        -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_config}  || \
@@ -1661,6 +1670,7 @@ ERROR: Pull of ${this_bundle_config} failed
 EOF
         exit 1
       }
+   fi
    # now build these products
    ( source ${bundle_dir}/${this_bundle_config} ${this_bundle_qual} || exit $? )
    local status=$?
