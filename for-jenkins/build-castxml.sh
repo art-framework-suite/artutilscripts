@@ -14,9 +14,9 @@ Environment variables (usually set by Jenkins):
 
   WORKSPACE: workspace area.
   VER:       Version of CastXML to build.
-  QUAL:      Qualifier representingClang SDK against which to build.
+  QUAL:      Qualifier representing Clang SDK against which to build.
              Currently recognized qualifiers:
-               c2
+               c2 c4
 EOF
 }
 
@@ -40,7 +40,7 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  c2)
+  c[24])
     :
     ;;
   *)
