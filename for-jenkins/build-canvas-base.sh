@@ -44,7 +44,7 @@ case ${qual_set} in
   e10) d16_ok=false ;;
   e12) d16_ok=false ;;
   e1[456]) ;;
-  c1) d14_ok=false ;;
+  c[12]) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -85,7 +85,8 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
-  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 15 ]]
+  # using this to disable unsupported El Capitan c2 builds
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build

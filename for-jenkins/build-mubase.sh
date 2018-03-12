@@ -97,6 +97,13 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
+  # using this to disable unsupported El Capitan c2 builds
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
