@@ -9,11 +9,12 @@
 want_unsupported() {
   local result
   (( result = 1 ))
-  if [[ -n "$CET_BUILD_UNSUPPORTED" ]] && \
-    { { [[ "${CET_BUILD_UNSUPPORTED}" =~ ^[-0-9]+$ ]] && \
-    (( ${CET_BUILD_UNSUPPORTED} > 0 )); } || \
-    [[ "${CET_BUILD_UNSUPPORTED,,}" =~ ^t(rue)?$ ]] || \
-    [[ "${CET_BUILD_UNSUPPORTED,,}" =~ ^y(es)?$ ]]; }; then
+  local cet_build_unsupported=$(echo "$CET_BUILD_UNSUPPORTED" | tr '[A-Z]' '[a-z]')
+  if [[ -n "$cet_build_unsupported" ]] && \
+    { { [[ "${cet_build_unsupported}" =~ ^[-0-9]+$ ]] && \
+    (( ${cet_build_unsupported} > 0 )); } || \
+    [[ "${cet_build_unsupported}" =~ ^t(rue)?$ ]] || \
+    [[ "${cet_build_unsupported}" =~ ^y(es)?$ ]]; }; then
     (( result = 0 ))
   fi
   return $result;
