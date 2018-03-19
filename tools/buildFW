@@ -530,18 +530,38 @@ function build_compilers() {
 }
 
 ########################################################################
+# want_unsupported
+#
+# Ascertain whether the CET_BUILD_UNSUPPORTED environment variable is
+# set to anything that would indicate an affirmative value.
+want_unsupported() {
+  local result
+  (( result = 1 )) # Failure i.e. "no."
+  local cet_build_unsupported=$(echo "$CET_BUILD_UNSUPPORTED" | tr '[A-Z]' '[a-z]')
+  if [[ -n "$cet_build_unsupported" ]] && \
+    { { [[ "${cet_build_unsupported}" =~ ^[-0-9]+$ ]] && \
+    (( ${cet_build_unsupported} > 0 )); } || \
+    [[ "${cet_build_unsupported}" =~ ^t(rue)?$ ]] || \
+    [[ "${cet_build_unsupported}" =~ ^y(es)?$ ]]; }; then
+    (( result = 0 )) # Success, i.e. "yes."
+  fi
+  return $result;
+}
+
+########################################################################
 # maybe_build_gcc()
 #
 # Build GCC, if this distribution requires it. Separated due to the
-# possibility of its being a requirement for succuessful build of other
+# possibility of its being a requirement for successful build of other
 # compilers (such as open source Clang).
 function maybe_build_gcc() {
   if [[ "${flvr%%+*}" == "Darwin"* ]] && \
     (( "${flvr##*+}" >= 17 )) && \
     [[ "$bqual" == e* ]] && \
     [[ "$bqual" != "e13" ]] && \
+    ! want_unsupported && \
     [[ "${bundle_name}" != "build_base" ]]; then
-    echo "INFO: GCC-based distributions are not supported on MacOS >= High Sierra." 1>&2
+    echo "INFO: GCC-based distributions of ${bundle_name} are not supported on MacOS >= High Sierra." 1>&2
     # Don't expose an incomplete manifest.
     rm -f "${manifest}"
     exit 0
