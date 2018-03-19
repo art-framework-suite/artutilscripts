@@ -4,6 +4,21 @@
 # build in $WORKSPACE/build
 # copyback directory is $WORKSPACE/copyBack
 
+# Ascertain whether the CET_BUILD_UNSUPPORTED environment variable is
+# set to anything that would indicate an affirmative value.
+want_unsupported() {
+  local result
+  (( result = 1 ))
+  if [[ -n "$CET_BUILD_UNSUPPORTED" ]] && \
+    { { [[ "${CET_BUILD_UNSUPPORTED}" =~ ^[-0-9]+$ ]] && \
+    (( ${CET_BUILD_UNSUPPORTED} > 0 )); } || \
+    [[ "${CET_BUILD_UNSUPPORTED,,}" =~ ^t(rue)?$ ]] || \
+    [[ "${CET_BUILD_UNSUPPORTED,,}" =~ ^y(es)?$ ]]; }; then
+    (( result = 0 ))
+  fi
+  return $result;
+} 
+
 usage()
 {
   cat 1>&2 <<EOF
@@ -32,22 +47,12 @@ qual_set="${2:-${QUAL}}"
 oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 build_type="${3:-${BUILDTYPE}}"
 
-d14_ok=true
-d16_ok=true
-
 labels=()
 for onequal in "${quals[@]}"; do
   case ${onequal} in
-    e6)
-      d14_ok=false
-      d16_ok=false
+    e[679]|e1[0-7]|c[0-9])
       basequal=${onequal}
       ;;
-    e[79]) d16_ok=false; basequal=${onequal} ;;
-    e10) d16_ok=false; basequal=${onequal} ;;
-    e12) d16_ok=false; basequal=${onequal} ;;
-    e1[4567]) basequal=${onequal} ;;
-    c[12]) d14_ok=false; basequal=${onequal} ;;
     *)
       labels+=${onequal}
   esac
@@ -65,35 +70,30 @@ esac
 rm -rf "${working_dir}/copyBack"
 mkdir -p "${working_dir}/copyBack" || exit 1
 
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
+# Check supported builds.
+if [[ `uname -s` == Darwin ]]; then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
+  if { [[ ${basequal} =~ ^e(9$|[1-9][0-9]) ]] && \
+    [[ ${xver} < 7 ]] && \
+    [[ ${OSnum} > 13 ]]; }; then
+    # XCode too old on this platform.
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > ${working_dir}/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > \
+      "${working_dir}/copyBack/skipping_build"
     exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > "${working_dir}/copyBack/skipping_build"
-    exit 0
-  fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > "${working_dir}/copyBack/skipping_build"
-    exit 0
-  fi
-  # using this to disable unsupported El Capitan c2 build
-  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > "${working_dir}/copyBack/skipping_build"
-    exit 0
+  elif { [[ "$basequal" == e* ]] || \
+    { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
+    if want_unsupported; then
+      echo "Building unsupported ${basequal} on `uname -s`${OSnum} due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      # Don't normally support GCC builds on MacOS.
+      msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "$msg"
+      echo "$msg" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
   fi
 fi
 
