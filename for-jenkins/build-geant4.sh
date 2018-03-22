@@ -147,8 +147,10 @@ buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 if [ -z "${localqual}" ]; then
    uqual="-l us"
+   mtqual="-l mt"
 else
    uqual="${localqual}:us"
+   mtqual="${localqual}:mt"
 fi
 
 set -x
@@ -159,6 +161,15 @@ echo
 echo "begin build"
 echo
  ${buildFW} -t -b ${basequal} ${localqual} ${blddir} ${build_type} geant4-${version} || \
+{ mv ${blddir}/*.log  $WORKSPACE/copyBack/
+  mv ${blddir}/*source* ${srcdir}/
+  mv ${blddir}/*noarch* ${srcdir}/
+  mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+  exit 1 
+}
+
+# multi threaded option
+ ${buildFW} -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
 { mv ${blddir}/*.log  $WORKSPACE/copyBack/
   mv ${blddir}/*source* ${srcdir}/
   mv ${blddir}/*noarch* ${srcdir}/
@@ -191,16 +202,3 @@ rm -rf ${blddir}
 rm -rf ${srcdir}
 
 exit 0
-
-# no qt build
-if [ "${OS}" != "Darwin" ]
-then
-   ${buildFW} -t -b ${basequal} -l qt ${blddir} ${build_type} geant4-${version} || \
-  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-    mv ${blddir}/*source* ${srcdir}/
-    mv ${blddir}/*noarch* ${srcdir}/
-    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-    exit 1 
-  }
-fi
-
