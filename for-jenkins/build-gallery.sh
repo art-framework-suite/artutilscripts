@@ -40,7 +40,8 @@ case ${qual_set} in
   e[79]) d16_ok=false ;;
   e10) d16_ok=false ;;
   e12) d16_ok=false ;;
-  e1[4567]) ;;
+  e1[456]) ;;
+  e17) d16_ok=false ;;
   c[12]) d14_ok=false ;;
   *)
     usage
