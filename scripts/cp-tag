@@ -23,58 +23,83 @@ function next_package_for() {
   local curpkg=${1}
   local tag_type=${2}
   local suite_version=${3}
+  local version_bits=($(version_bits ${suite_version}))
+  local packages=()
   case $curpkg in
     critic)
-      printf "art"
+      packages+=(art)
       ;;
     gallery)
-      local version_bits=($(version_bits ${suite_version}))
       if (( ${version_bits[0]} > 1 )) || \
         { (( ${version_bits[0]} == 1 )) && (( ${version_bits[1]} > 5 )); }; then
-        printf "canvas_root_io"
+        packages+=(canvas_root_io)
       else
-        printf "canvas"
+        packages+=(canvas)
       fi
       ;;
     art)
-      local version_bits=($(version_bits ${suite_version}))
       if (( ${version_bits[0]} < 2 )); then
-        printf "messagefacility"
+        packages+=(messagefacility)
       else
         if (( ${version_bits[0]} > 2 )) || \
           (( ${version_bits[1]} >= 9 )); then
-          printf "canvas_root_io"
-          if (( ${version_bits[0]} > 2 )); then
-            printf " hep_concurrency"
-          fi
+          packages+=(canvas_root_io)
         else
-          printf "canvas"
+          packages+=(canvas)
         fi
       fi
       ;;
     canvas_root_io)
-      printf "canvas"
+      packages+=(canvas)
       ;;
     canvas)
-      printf "messagefacility"
+      packages+=(messagefacility)
       ;;
     messagefacility)
-      printf "fhicl-cpp"
+      packages+=(fhicl-cpp)
+      local want_hep_concurrency
+      case ${tag_type} in
+        art|critic)
+          # checking against art version.
+          if (( ${version_bits[0]} > 2 )) || \
+               { (( ${version_bits[0]} == 2 )) && \
+                   (( ${version_bits[1]} >= 11 )); }; then
+            (( want_hep_concurrency = 1 ))
+          fi
+          ;;
+        gallery)
+          # Checking against gallery version.
+          if (( ${version_bits[0]} > 1 )) || \
+               { (( ${version_bits[0]} == 1 )) && \
+                   (( ${version_bits[1]} >= 8 )); }; then
+            (( want_hep_concurrency = 1 ))
+          else
+            :
+          fi
+          if (( ${want_hep_concurrency:-0} )); then
+            packages+=(hep_concurrency)
+          fi
+          ;;
+        *)
+          echo "ERROR: Unrecognized tag type \"${tag_type}\"!" 1>&2
+          exit 1
+      esac
       ;;
     fhicl-cpp)
-      printf "cetlib"
+      packages+=(cetlib)
       ;;
     cetlib)
-      local version_bits=($(version_bits ${suite_version}))
       case ${tag_type} in
         art|critic)
           # Checking against art version.
           if (( ${version_bits[0]} > 2 )) || \
-            { (( ${version_bits[0]} == 2  )) && (( ${version_bits[1]} >= 6 )); }; then
-            printf "cetlib_except"
+               { (( ${version_bits[0]} == 2  )) && \
+                   (( ${version_bits[1]} >= 6 )); }; then
+            packages+=(cetlib_except)
           elif (( ${version_bits[0]} < 1 )) || \
-            { (( ${version_bits[0]} == 1  )) && (( ${version_bits[1]} < 18 )); }; then
-            printf "cpp0x"
+                 { (( ${version_bits[0]} == 1  )) && \
+                     (( ${version_bits[1]} < 18 )); }; then
+            packages+=(cpp0x)
           else
             :
           fi
@@ -82,10 +107,12 @@ function next_package_for() {
         gallery)
           # Checking against gallery version.
           if (( ${version_bits[0]} > 1 )) || \
-            { (( ${version_bits[0]} == 1 )) && (( ${version_bits[1]} > 3 )); } || \
-            { (( ${version_bits[0]} == 1 )) && (( ${version_bits[1]} == 3 )) && \
-              (( ${version_bits[2]} > 8 )); }; then
-            printf "cetlib_except"
+               { (( ${version_bits[0]} == 1 )) && \
+                   (( ${version_bits[1]} > 3 )); } || \
+               { (( ${version_bits[0]} == 1 )) && \
+                   (( ${version_bits[1]} == 3 )) && \
+                   (( ${version_bits[2]} > 8 )); }; then
+            packages+=(cetlib_except)
           else
             :
           fi
@@ -103,6 +130,9 @@ function next_package_for() {
       echo "ERROR: unrecognized package \"${curpkg}\": don't know what's next!" 1>&2
       exit 1
   esac
+  for pkg in "${packages[@]}"; do
+    printf "${curpkg}:${pkg} "
+  done
   printf "\n"
 }
 
@@ -252,7 +282,6 @@ while [[ -n "$1" ]]; do
   shift
   ensure_gitconfig $tag_type
 
-  # No longer quite so simple.
   tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep ${pkg_version} | grep -v ${suite_name}_${pkg_version}"`
   if [[ $tag_list != $pkg_version ]]; then
     echo "ERROR: Unable to find $tag_type tag ${pkg_version}" 1>&2
@@ -268,13 +297,13 @@ while [[ -n "$1" ]]; do
   fi
   echo "Tagging ${tag_type} at ${suite_name}_${suite_version}"
   must_tag ${tag_type} ${pkg_version} "${suite_name}_${suite_version}"
-  last_pkg=${tag_type}
-  packages=($(next_package_for ${last_pkg} ${tag_type} ${suite_version}))
+  packages=($(next_package_for ${tag_type} ${tag_type} ${suite_version}))
   while (( ${#packages[@]} )); do
-    package=${packages[0]}
+    in_pkg=${packages[0]%:*}
+    package=${packages[0]#*:}
     packages=("${packages[@]:1}")
     product=$(product_for "$package")
-    pv=$(get_version ${product} ${last_pkg} "${suite_name}_${suite_version}")
+    pv=$(get_version ${product} ${in_pkg} "${suite_name}_${suite_version}")
     if [[ -n "$pv" ]]; then
       echo "Found $package tag $pv corresponding to $tag_type tag $suite_version."
     else
@@ -283,7 +312,6 @@ while [[ -n "$1" ]]; do
     fi
     ensure_gitconfig $package
     ptag "${package}" "${suite_name}_${suite_version}" "${pv}"
-    last_pkg=${package}
     packages+=($(next_package_for ${package} ${tag_type} ${suite_version}))
   done
 done
