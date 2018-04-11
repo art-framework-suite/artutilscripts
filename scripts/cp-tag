@@ -73,17 +73,15 @@ function next_package_for() {
                { (( ${version_bits[0]} == 1 )) && \
                    (( ${version_bits[1]} >= 8 )); }; then
             (( want_hep_concurrency = 1 ))
-          else
-            :
-          fi
-          if (( ${want_hep_concurrency:-0} )); then
-            packages+=(hep_concurrency)
           fi
           ;;
         *)
           echo "ERROR: Unrecognized tag type \"${tag_type}\"!" 1>&2
           exit 1
       esac
+      if (( ${want_hep_concurrency:-0} )); then
+        packages+=(hep_concurrency)
+      fi
       ;;
     fhicl-cpp)
       packages+=(cetlib)
