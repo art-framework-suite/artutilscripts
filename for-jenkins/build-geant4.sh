@@ -32,35 +32,37 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 d16_ok=true
+d14_ok=true
 
 case ${qual_set} in
   e10) 
     basequal=e10
-    basever=v4_9_3a
     d16_ok=false
     ;;
   e12) 
     basequal=e12
-    basever=v6_2_0
     d16_ok=false
     ;;
   e14)
     basequal=e14
-    basever=v6_3_0
     ;;
   e15)
     basequal=e15
-    basever=v6_4_0
     ;;
   e14-cl23)
     basequal=e14
     localqual="-l cl23"
-    basever=v6_3_0
     ;;
   e15-cl23)
     basequal=e15
+    d14_ok=false
+    d16_ok=false
     localqual="-l cl23"
-    basever=v6_4_0
+    ;;
+  c2-cl23)
+    basequal=c2
+    d14_ok=false
+    localqual="-l cl23"
     ;;
   *)
     usage
@@ -139,6 +141,13 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
+  # using this to disable unsupported El Capitan c2 builds
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
 fi
 
 pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
@@ -176,17 +185,6 @@ echo
   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
   exit 1 
 }
-
-if [ "${flvr}" != "d13" ]
-then
-   ${buildFW} -t -b ${basequal} ${uqual} ${blddir} ${build_type} geant4-${version} || \
-  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-    mv ${blddir}/*source* ${srcdir}/
-    mv ${blddir}/*noarch* ${srcdir}/
-    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-    exit 1 
-  }
-fi
 
 echo
 echo "move files"
