@@ -64,6 +64,17 @@ case ${qual_set} in
     d14_ok=false
     localqual="-l cl23"
     ;;
+  e15-cl24)
+    basequal=e15
+    d14_ok=false
+    d16_ok=false
+    localqual="-l cl24"
+    ;;
+  c2-cl24)
+    basequal=c2
+    d14_ok=false
+    localqual="-l cl24"
+    ;;
   *)
     usage
     exit 1
