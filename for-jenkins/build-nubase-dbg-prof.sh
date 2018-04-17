@@ -49,6 +49,7 @@ case ${qual_set} in
   e10) d16_ok=false ;;
   e14) ;;
   e15) ;;
+  e17) d16_ok=false ;;
   c2) d14_ok=false ;;
   *)
     echo "unrecognized qualifier ${qual_set}"
