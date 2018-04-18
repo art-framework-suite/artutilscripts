@@ -246,7 +246,7 @@ function check_install()
         echo "INFO: ups product ${myprod} ${myver} already exists"
         return 0
       elif [ -e ${product_topdir}/${myprod}/${myver}.version/NULL_ ]; then
-        # if we are installing source, ups is not availble
+        # if we are installing source, ups is not available
         echo "INFO: ups product ${myprod} ${myver} already exists"
         return 0
       else
@@ -258,7 +258,7 @@ function check_install()
         echo "INFO: ups product ${myprod} ${myver} -q ${myqual} already exists"
         return 0
       elif [ -e ${product_topdir}/${myprod}/${myver}.version/NULL_${qualdir} ]; then
-        # if we are installing source, ups is not availble
+        # if we are installing source, ups is not available
         echo "INFO: ups product ${myprod} ${myver} -q ${myqual} already exists"
         return 0
       else
