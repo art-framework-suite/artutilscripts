@@ -338,6 +338,7 @@ set_wanted_slf6() {
 set_wanted_slf7() {
   wanted=(subversion
       asciidoc
+      bzip2
       bzip2-devel
       fontconfig-devel
       freetype-devel
