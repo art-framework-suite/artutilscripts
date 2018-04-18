@@ -343,12 +343,23 @@ esac
 rm -rf $WORKSPACE/copyBack 
 mkdir -p $WORKSPACE/copyBack || exit 1
 
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+shortdotver=`echo ${dotver} | cut -f1-2 -d"."`
+dotmajver=`echo ${dotver} | cut -f1 -d"."`
+dotminver=`echo ${dotver} | cut -f2 -d"."`
+
 # check XCode
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
+  # only supporting clang for newer releases
+  if [[ ${dotmajver} == "2" ]] && [[ ${dotminver} > 21 ]] && [[ "$basequal" == e* ]]; then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
@@ -379,8 +390,6 @@ then
     exit 0
   fi
 fi
-
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the nu distribution for ${version} ${dotver} ${qual_set}"
 
