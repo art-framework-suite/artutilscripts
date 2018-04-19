@@ -82,7 +82,7 @@ then
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
   # only supporting clang for newer releases
-  if [[ ${dotmajver} == "2" ]] && [[ ${dotminver} > 21 ]] && [[ "$basequal" == e* ]]; then
+  if [[ ${dotmajver} == "2" ]] && [[ ${dotminver} > 20 ]] && [[ "$basequal" == e* ]]; then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
