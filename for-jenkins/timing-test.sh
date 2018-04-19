@@ -59,6 +59,11 @@ workingdir=${WORKSPACE}
 fi
 echo "working in ${workingdir}"
 
+# create copyBack so artifact copy does not fail on early exit
+##rm -rf ${workingdir}/copyBack 
+##mkdir -p ${workingdir}/copyBack || exit 1
+if [ ! -d ${workingdir}/copyBack]; then mkdir -p ${workingdir}/copyBack; fi
+
 if [ -z ${product_dir} ]; then
   if [ -e /cvmfs/larsoft.opensciencegrid.org/products/setup ]; then
     source /cvmfs/larsoft.opensciencegrid.org/products/setup
@@ -83,8 +88,11 @@ cd ${workingdir}
 
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/checkPrerequisites || exit 1
 chmod +x checkPrerequisites
-./checkPrerequisites
-echo
+./checkPrerequisites >& ${workingdir}/copyBack/`hostname`.check
+
+if [[ `uname -s` == Darwin ]]; then
+  system_profiler >& ${workingdir}/copyBack/`hostname`.profile
+fi
 
 package=clhep
 origpkgver=v2_4_0_4
@@ -115,6 +123,7 @@ elif [[ ${subdir} == "d17.x86_64" ]]; then
  build_clang
 elif [[ ${subdir} == "d16.x86_64" ]]; then
  build_native
+ build_gcc
  build_clang
 elif [[ ${subdir} == "d15.x86_64" ]]; then
  build_native
