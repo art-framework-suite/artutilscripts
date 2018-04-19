@@ -62,7 +62,7 @@ echo "working in ${workingdir}"
 # create copyBack so artifact copy does not fail on early exit
 ##rm -rf ${workingdir}/copyBack 
 ##mkdir -p ${workingdir}/copyBack || exit 1
-if [ ! -d ${workingdir}/copyBack]; then mkdir -p ${workingdir}/copyBack; fi
+if [ ! -d ${workingdir}/copyBack ]; then mkdir -p ${workingdir}/copyBack; fi
 
 if [ -z ${product_dir} ]; then
   if [ -e /cvmfs/larsoft.opensciencegrid.org/products/setup ]; then
