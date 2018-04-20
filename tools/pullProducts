@@ -8,14 +8,15 @@ Usage: $(basename ${0}) [-h]
 
 Options:
 
-  -f    Force pull of tarball if it already exists
+  -d    Debug network operations for tarball downloads.
+  -f    Force pull of tarball if it already exists.
   -h    This help.
   -l    Use a local manifest.  This is for development, not for production.
   -M    Download manifest only.
-  -p    Only check for existing products in product_topdir
+  -p    Only check for existing products in product_topdir.
   -r    Remove tarballs after downloading and unwinding.
   -s    Stream tarballs instead of downloading (mutually incompatible with -r).
-  -V    Print version and exit
+  -V    Print version and exit.
 
 Arguments:
 
@@ -38,7 +39,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.00.00"
+  echo "$(basename ${0}) 2.01.00"
 }
 
 calc_compression_opt()
@@ -70,6 +71,7 @@ function pull_product()
   local myprod=${1}
   local myver=${2}
   local mytar=${3}
+  local status
   if [ -z ${mytar} ]; then
     echo "ERROR tarball unspecified for ${myprod}" 1>&2
     exit 1
@@ -87,40 +89,41 @@ function pull_product()
   cd ${working_dir}
   if (( ${stream_tarballs:-0} )); then # Streaming direct to tar.
     local compopt=$(calc_compression_opt "${mytar}")
-    { curl --fail --silent --location --insecure ${mydist} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ${mydist} failed
-EOF
-        exit 1
-      }; } | { tar -C "${product_topdir}" "${compopt}" -x || \
-        { cat 1>&2 <<EOF
+    curl ${curl_silent:+--silent} ${curl_verbose:+--verbose} \
+      --fail --location --insecure ${mydist} | \
+      tar -C "${product_topdir}" "${compopt}" -x || \
+      { status=$?
+      cat 1>&2 <<EOF
 ERROR: stream untar of ${mydist} failed
 EOF
-        exit 1
-      }; }
+      exit $status
+    }
   else # Normal operation
-    curl --fail --silent --location --insecure -O ${mydist}  || \
-      { cat 1>&2 <<EOF
+    curl --fail ${curl_silent:+--silent} ${curl_verbose:+--verbose} \
+      --location --insecure -O ${mydist}  || \
+      { status=$?
+      cat 1>&2 <<EOF
 ERROR: pull of ${mydist} failed
 EOF
-      exit 1
+      exit $status
     }
     if [ ! -e ${working_dir}/${mytar} ]; then
       echo "ERROR: could not find ${working_dir}/${mytar}" 1>&2
       exit 1
     fi
     tar -C "${product_topdir}" -x -f "${mytar}" || \
-      { cat 1>&2 <<EOF
+      { status=$?
+      cat 1>&2 <<EOF
 ERROR: untar of ${working_dir/${mytar} failed
 EOF
-      exit 1
-    };
+      exit $status
+    }
     if (( ${remove_tarballs:-0} )); then
       # remove tarball
       rm -f "${mytar}"
     fi
   fi
-  return 0
+  return $status
 }
 
 ########################################################################
@@ -182,7 +185,8 @@ function install_ups()
   if (( ${want_ups_install:-0} )); then
     echo "INFO: pull ups ${tarball}"
     cd ${working_dir}
-    curl --fail --silent --location --insecure -O ${mydist}  || \
+    curl ${curl_silent:+--silent} ${curl_verbose:+--verbose} \
+      --fail --location --insecure -O ${mydist}  || \
 	    { cat 1>&2 <<EOF
 ERROR: pull of ${mydist} failed
 EOF
@@ -381,10 +385,10 @@ parse_manifest()
     if [ "${product_is_installed}" = "true" ]; then
       if (( ${force:-0} )); then
 	      echo "INFO: found ${product} ${version} but will pull again"
-        pull_product ${product} ${version} ${tarball}
+        pull_product ${product} ${version} ${tarball} || exit $?
       fi
     else
-      pull_product ${product} ${version} ${tarball}
+      pull_product ${product} ${version} ${tarball} || exit $?
     fi
   done || exit $?
 }
@@ -511,14 +515,19 @@ function list_available_manifests()
 # Global variables.
 current_os=$(uname)
 [[ "${current_os}" == Darwin ]] && (( darwin = 1 ))
-
+(( curl_silent = 1 ))
+curl_verbose=""
 
 logdir=$(/bin/pwd)
 
 print_version
 
-while getopts :fhlMprsV OPT; do
+while getopts :dfhlMprsV OPT; do
   case ${OPT} in
+    d)
+      curl_silent=""
+      (( curl_verbose = 1 ))
+      ;;
     f)
       (( force = 1 ))
       ;;
