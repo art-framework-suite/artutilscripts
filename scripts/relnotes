@@ -98,16 +98,7 @@ if (lc $package eq "art" || lc $package eq "gallery") { # Want art/gallery suite
   print_suite_notes($package, $prod_version, $suite_version, $dot_version, $series_version, $prev);
 
 } else {  # Simpler: want package release notes.
-  if ($options->{"suite-version"}) {
-    $vnum = pkg_version($package, $vnum);
-  }
-  for my $version (all_versions_since($package, $vnum)) {
-    printf "h2. %%(#%s)$package%% %s, %s%s\n",
-      nosep_version($version),
-        vpage($version),
-          tag_date($package, prod_version($version)),
-            suite_reference_string(suite_references($package, $version));
-  }
+  print_package_notes($package);
 }
 
 1;
@@ -492,6 +483,34 @@ EOF
               sprintf("* \%s\%s\n",
                       rpage($package, $pv), new_first($package, $pv, $dot_version)); } @known_packages;
   print "\n";
+
+  print <<EOF;
+
+###
+### The following are lines that should be placed in the release notes
+### pages of individual packages.
+###
+
+EOF
+  foreach(@known_packages) {
+      print_package_notes($_, $suite_version);
+  }
+  print "\n";
+}
+
+sub print_package_notes {
+  $package = shift;
+  my $adj_version = $vnum;
+  if ($options->{"suite-version"}) {
+    $adj_version = pkg_version($package, $vnum);
+  }
+  for my $version (all_versions_since($package, $adj_version)) {
+    printf "h2. %%(#%s)$package%% %s, %s%s\n",
+      nosep_version($version),
+        vpage($version),
+          tag_date($package, prod_version($version)),
+            suite_reference_string(suite_references($package, $version));
+  }
 }
 
 __END__
