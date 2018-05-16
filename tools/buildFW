@@ -208,7 +208,7 @@ function set_ncores() {
 	    exit 1;
   esac
   (( half=${result}/2 ))
-  export CETPKG_J=${half}
+  export CETPKG_J=${CETPKG_J:-${half}}
 }
 
 ########################################################################
@@ -219,6 +219,41 @@ function build_noarch() {
   local pqual=${3}
   prep_build -p -f NULL ${pname} ${pver} ${pqual}
   add_to_manifest
+}
+
+########################################################################
+# patch_ssibuildshims_ncores
+#
+# Internal use only: examine all installed ssibuildshims and ensure the
+# ncores script honors CETPKG_J.
+function patch_ssibuildshims_ncores() {
+  pushd "${product_topdir}" >/dev/null
+  find ssibuildshims -path '*/bin/ncores' 2>/dev/null | \
+    while read ncores_file; do
+    grep -q CETPKG_J "${ncores_file}" 2>/dev/null || cat > "${ncores_file}" <<\EOF
+#!/bin/bash
+
+# calculate the number of cores available on this machine
+
+(( result = ${CETPKG_J:-0} ))
+if (( result < 1 )); then
+  if [[ -f "/proc/cpuinfo" ]]; then
+    (( all_cores = `cat /proc/cpuinfo 2>/dev/null | grep -c -e '^processor'` ))
+    (( result=${all_cores}/2 ))
+  elif type -t sysctl >/dev/null 2>&1; then
+    (( all_cores = `sysctl -n hw.ncpu` ))
+    (( result=${all_cores}/2 ))
+  else
+    echo "WARNING: ncores unable to ascertain number of cores: assuming 1" 1>&2
+  fi
+fi
+if (( $result < 1 )); then result=1; fi
+printf "$result\n"
+
+exit 0;
+EOF
+  done
+  popd >/dev/null
 }
 
 ########################################################################
@@ -307,6 +342,7 @@ function prep_build() {
     echo "ERROR: Could not change directory to ${product_topdir}/${pname}/${pver}." 1>&2
     exit 1
   fi
+  patch_ssibuildshims_ncores # To honor CETPKG_J
   echo "INFO: Building ${pname} ${pver}${pquals}."
   backup_by_mtime "${logfile}"
   return 0
@@ -774,8 +810,6 @@ function do_pull_detail() {
       fullqual="${xqual}"
     fi
   fi
-  # cannot use prep_build with do_pull
-  #prep_build "${farg[@]}" ${product} ${version} ${fullqual} || return 0
   prep_pull "${farg[@]}" ${product} ${version} ${fullqual} || return 0
   cd ${product_topdir}
   dotversion=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -1090,8 +1124,6 @@ function ensure_cetbuildtools() {
     ensure_support_package -f NULL cetbuildtools "${1}"
     shift
   done
-  # set CETPKG_J for use by buildtool
-  set_ncores
 }
 
 ########################################################################
@@ -1754,10 +1786,11 @@ then
 fi
 build_git=${build_slf_extras}
 
-print_version
-
 logdir=$(/bin/pwd)
 scriptdirs=("$(find_scriptdir)" "$(find_scriptdir -l)")
+
+# Start
+print_version
 
 while getopts :b:l:fFhs:tU OPT; do
   case ${OPT} in
