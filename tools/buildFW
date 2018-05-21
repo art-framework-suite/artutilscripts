@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.04.08"
+  echo "$(basename ${0}) 3.04.09"
 }
 
 ########################################################################
@@ -1656,6 +1656,7 @@ function find_scriptdir() {
 function build_bundle() {
   local this_bundle=${1}
   local this_bundle_qual=${2:-${bqual}}
+  local this_full_bundle_name
   cd ${bundle_dir}
   # first, get the bundle manifest
   local this_bundle_name=`echo ${this_bundle} | cut -f1 -d"-"`
