@@ -55,13 +55,11 @@ version=${TVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d14_ok=true
 case ${qual_set} in
-  e6) basever=v4_9_1 ;;
-  e7) basever=v4_9_2a ;;
-  e9) basever=v4_9_3 ;;
-  e10) basever=v4_9_3a ;;
-  e12) basever=v6_2_0 ;;
-  e14) basever=v6_3_0 ;;
+  e[679]) ;;
+  e1[02457]) ;;
+  c[12]) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -75,6 +73,10 @@ case ${build_type} in
     exit 1
 esac
 
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 # check XCode
 basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
@@ -82,16 +84,23 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  if [[ "$basequal" == e* ]]; then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # using this to disable unsupported El Capitan c2 builds
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
   then
-  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-  exit 0
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the art base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the python_tools distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -106,14 +115,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -125,33 +126,23 @@ scriptdir=$(find_scriptdir)
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-set -x
-
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
+
+set -x
+
 
 cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source python_tools-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of python_tools-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
-
-# testing a new buildFW
-#cp ${scriptdir}/../buildFW ${blddir}/ || exit 1
+chmod +x buildFW
 
 cd ${blddir} || exit 1
 echo
@@ -166,6 +157,7 @@ echo
 echo
 echo "move files"
 echo
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
