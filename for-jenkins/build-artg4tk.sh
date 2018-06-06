@@ -8,6 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
+       env WORKSPACE=<workspace> GVER=<artg4tk version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
        $(basename ${0}) <version> <qual_set> <build_type>
 
 Options:
@@ -45,36 +46,64 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  e6) 
-    basequal=e6
-    gccver=v4_9_1
-    ;;
-  e7) 
-    basequal=e7
-    gccver=v4_9_2
-    ;;
+  e[679])  ;;
+  e1[024567]) ;;
+  c[12]) ;;
   *)
+    echo "ERROR: unrecognized qualifier ${qual_set}"
     usage
     exit 1
 esac
+basequal=${qual_set}
 
 case ${build_type} in
   debug) ;;
   prof) ;;
   *)
+    echo "ERROR: unrecognized build type ${build_type}"
     usage
     exit 1
 esac
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-artver=v1_15_01
 
 echo "building the artg4tk distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
+# check XCode
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e* ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # disable unsupported El Capitan c2 builds
+  if [[ ${basequal} == c* ]] && [[ ${OSnum} < 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+fi
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
-  flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  id=`lsb_release -is`
+  if [ "${id}" = "Ubuntu" ]
+  then
+    flvr=u`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  else
+    flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  fi
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
@@ -85,48 +114,25 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
-# create directories so artifact copy does not fail on early exit
-blddir=${working_dir}/build
+# create working directories
 srcdir=${working_dir}/source
+blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
-
-# only allow Yosemite (d14) build with e7
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  if [[ ${OSnum} > 13 ]] && [[ ${basequal} != e7 ]]
-  then
-  echo "${basequal} build not supported on `uname -s`${OSnum}"
-  exit 0
-  fi
-fi
+(cd "${working_dir}"; ls -l; du -sh *)
 
 set -x
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source artg4tk-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of artg4tk-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${gccver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-
 echo
 echo "begin build"
 echo
@@ -138,6 +144,8 @@ echo
 echo
 echo "move files"
 echo
+mv ${blddir}/*source* ${srcdir}/
+mv ${blddir}/*noarch*.bz2 ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
