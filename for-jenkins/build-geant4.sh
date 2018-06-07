@@ -173,7 +173,7 @@ echo
 }
 
 # QT on SL
-if [[ ${flvr} == sl* ]]; then
+if [[ ${flvr} == sl* ]] && [[ ${basequal} == e* ]]; then
  ${buildFW} -t -b ${basequal} ${qtqual} ${blddir} ${build_type} geant4-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    mv ${blddir}/*source* ${srcdir}/
