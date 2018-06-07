@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORKSPACE=<workspace> GVER=<artg4tk version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 EOF
 }
 
@@ -31,23 +31,9 @@ version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
-d16_ok=true
-d14_ok=true
-
 case ${qual_set} in
-  e10) 
-    basequal=e10
-    d16_ok=false
-    ;;
-  e12) 
-    basequal=e12
-    d16_ok=false
-    ;;
-  e14)
-    basequal=e14
-    ;;
-  e15)
-    basequal=e15
+  e1[0245]) 
+    basequal=${qual_set}
     ;;
   e14-cl23)
     basequal=e14
@@ -55,27 +41,25 @@ case ${qual_set} in
     ;;
   e15-cl23)
     basequal=e15
-    d14_ok=false
-    d16_ok=false
     localqual="-l cl23"
     ;;
   c2-cl23)
     basequal=c2
-    d14_ok=false
     localqual="-l cl23"
     ;;
   e15-cl24)
     basequal=e15
-    d14_ok=false
-    d16_ok=false
     localqual="-l cl24"
     ;;
   c2-cl24)
     basequal=c2
-    d14_ok=false
     localqual="-l cl24"
     ;;
+  c2)
+    basequal=${qual_set}
+    ;;
   *)
+    echo "ERROR: unrecognized qualifier ${qual_set}"
     usage
     exit 1
 esac
@@ -84,6 +68,7 @@ case ${build_type} in
   debug) ;;
   prof) ;;
   *)
+    echo "ERROR: unrecognized build type ${build_type}"
     usage
     exit 1
 esac
@@ -91,6 +76,31 @@ esac
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the geant4 distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
+# check XCode
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ ${basequal} == e* ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # disable unsupported El Capitan c2 builds
+  if [[ ${basequal} == c* ]] && [[ ${OSnum} < 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+fi
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -112,54 +122,17 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
-# create directories so artifact copy does not fail on early exit
-blddir=${working_dir}/build
+# create working directories
 srcdir=${working_dir}/source
+blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
-
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  # using this to disable unsupported El Capitan c2 builds
-  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-fi
+(cd "${working_dir}"; ls -l; du -sh *)
 
 pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
@@ -168,9 +141,11 @@ buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 if [ -z "${localqual}" ]; then
    uqual="-l us"
    mtqual="-l mt"
+   qtqual="-l qt"
 else
    uqual="${localqual}:us"
    mtqual="${localqual}:mt"
+   qtqual="${localqual}:qt"
 fi
 
 set -x
@@ -196,6 +171,17 @@ echo
   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
   exit 1 
 }
+
+# QT on SL
+if [[ ${flvr} == sl* ]]; then
+ ${buildFW} -t -b ${basequal} ${qtqual} ${blddir} ${build_type} geant4-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   mv ${blddir}/*source* ${srcdir}/
+   mv ${blddir}/*noarch* ${srcdir}/
+   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+   exit 1 
+ }
+fi
 
 echo
 echo "move files"
