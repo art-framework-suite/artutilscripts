@@ -501,7 +501,7 @@ EOF
 sub print_package_notes {
   $package = shift;
   my $adj_version = $vnum;
-  if ($options->{"suite-version"}) {
+  if ($options->{"suite-version"} || $options->{"series-version"}) {
     $adj_version = pkg_version($package, $vnum);
   }
   for my $version (all_versions_since($package, $adj_version)) {
