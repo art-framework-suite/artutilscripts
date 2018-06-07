@@ -9,20 +9,6 @@ usage()
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
        env WORKSPACE=<workspace> GVER=<artg4tk version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
-       $(basename ${0}) <version> <qual_set> <build_type>
-
-Options:
-
-  -h    This help.
-
-Arguments:
-
-  version
-
-  qual_set         Supported qualifier sets: e5, e6, e7
-
-  build_type       debug, prof
-
 EOF
 }
 
