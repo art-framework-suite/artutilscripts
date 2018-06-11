@@ -32,7 +32,7 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  e1[0245]) 
+  e1[02457]) 
     basequal=${qual_set}
     ;;
   e14-cl23)
