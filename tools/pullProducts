@@ -100,7 +100,7 @@ EOF
     }
   else # Normal operation
     curl --fail ${curl_silent:+--silent} ${curl_verbose:+--verbose} \
-      --location --insecure -O ${mydist}  || \
+      --location --insecure --retry 3 --retry-max-time 600 -O ${mydist}  || \
       { status=$?
       cat 1>&2 <<EOF
 ERROR: pull of ${mydist} failed
