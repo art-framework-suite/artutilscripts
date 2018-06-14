@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.05"
+  echo "$(basename ${0}) 1.02.06"
 }
 
 ########################################################################
@@ -291,6 +291,7 @@ set_wanted_slf6() {
       krb5-devel
       libICE-devel
       libSM-devel
+      libuuid-devel
       libX11-devel
       libXext-devel
       libXft-devel
@@ -361,6 +362,7 @@ set_wanted_slf7() {
       libjpeg-turbo-devel
       libpng-devel
       libstdc++-devel
+      libuuid-devel
       libX11-devel
       libXext-devel
       libXft-devel
@@ -524,3 +526,7 @@ else
 fi
 
 exit ${status}
+
+# NOTES:
+# libuuid-devel provides <uuid/uuid.h>, which is used by ifdhc v2_3_4 and later
+#
