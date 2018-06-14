@@ -39,7 +39,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.01.00"
+  echo "$(basename ${0}) 2.02.00"
 }
 
 calc_compression_opt()
