@@ -4,8 +4,6 @@
 
 working_dir=${WORKSPACE}
 version=${VERS}
-pullPackage=`type pullPackage 2>/dev/null`
-[[ -n "${pullPackage}" ]] || pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 
 if [ -z ${working_dir} ]
 then
@@ -52,23 +50,27 @@ mkdir -p ${blddir} || exit 1
 mkdir -p ${copydir} || exit 1
 
 cd ${blddir} || exit 1
-
-# Pull ups and upd
-${pullPackage} `pwd` 
-./pullPackage `pwd` ${flvr} ups-v6_0_7
-./pullPackage `pwd` noarch upd-v5_0_1
-
-# pull cmake source
-./pullPackage `pwd` source cmake-${version}
+buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+echo
+echo "writing build config"
+echo
+cfgfile=cmake-cfg-${dotver}
+echo "# just cmake" > ${cfgfile}
+echo "basequal=\${1}" >> ${cfgfile}
+echo "check_ups v6_0_7" >> ${cfgfile}
+echo "do_build cmake ${version}" >> ${cfgfile}
+echo "return 0" >> ${cfgfile}
 # now build
-source ${blddir}/setup
-echo
-echo "begin build"
-echo
+# qualifier and build_type are arbitrary
 set -x
-cd ${blddir}/cmake/${version}
-./build_cmake.sh ${blddir} tar >& "${blddir}/build_cmake-${version}.log"  || exit 1
-mv ${blddir}/cmake-${dotver}*.tar.bz2 ${copydir}/
+${buildFW} -t -b e15 ${blddir} prof cmake-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1 
+ }
 set +x
+echo
+echo "move tarball"
+echo
+mv ${blddir}/cmake-${dotver}*.bz2  $WORKSPACE/copyBack/
 
 exit 0
