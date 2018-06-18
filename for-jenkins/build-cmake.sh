@@ -25,7 +25,13 @@ echo "building cmake ${version} ${dotver}"
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
-  flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  id=`lsb_release -is`
+  if [ "${id}" = "Ubuntu" ]
+  then
+    flvr=u`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  else
+    flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  fi
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
@@ -47,16 +53,13 @@ mkdir -p ${copydir} || exit 1
 
 cd ${blddir} || exit 1
 
-# Pull and build UPS (best way to get the right binary).
-rm -rf ups upd .upsfiles .updfiles
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/ups/v5_2_0/ups-5.2.0-source.tar.bz2 || exit 1
-tar xf ups-5.2.0-source.tar.bz2 || exit $?
-( cd ups/v5_2_0 && ./build_ups.sh "${blddir}" tar >& "${blddir}/build_ups-v5_2_0.log" ) || exit $?
+# Pull ups and upd
+${pullPackage} `pwd` 
+./pullPackage `pwd` ${flvr} ups-v6_0_7
+./pullPackage `pwd` noarch upd-v5_0_1
 
 # pull cmake source
-rm -rf ${blddir}/cmake
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/packages/cmake/${version}/cmake-${dotver}-source.tar.bz2 || exit 1
-tar xf cmake-${dotver}-source.tar.bz2 || exit 1
+./pullPackage `pwd` source cmake-${version}
 # now build
 source ${blddir}/setup
 echo
