@@ -58,6 +58,9 @@ cfgfile=cmake-cfg-${dotver}
 echo "# just cmake" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
 echo "check_ups v6_0_7" >> ${cfgfile}
+if [ "${flvr}" = "slf6" ]; then
+echo "maybe_build_gcc" >> ${cfgfile}
+fi
 echo "do_build cmake ${version}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 # now build
