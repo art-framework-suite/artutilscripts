@@ -45,6 +45,7 @@ case ${qual_set} in
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
 esac
+basequal=${qual_set}
 
 case ${build_type} in
   debug|prof|"") ;;
@@ -54,16 +55,23 @@ case ${build_type} in
 esac
 
 # check XCode
-basequal=${qual_set}
 if [[ `uname -s` == Darwin ]] 
 then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
+  if [[ ${basequal} == e* ]]
   then
-  echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-  exit 0
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # disable unsupported El Capitan c2 builds
+  if [[ ${basequal} == c* ]] && [[ ${OSnum} < 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
   fi
 fi
 
@@ -84,14 +92,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
