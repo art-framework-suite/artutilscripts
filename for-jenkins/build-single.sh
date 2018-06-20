@@ -54,6 +54,10 @@ case ${build_type} in
     exit 1
 esac
 
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 # check XCode
 if [[ `uname -s` == Darwin ]] 
 then
@@ -105,12 +109,17 @@ scriptdir=$(find_scriptdir)
 
 blddir=${working_dir}/build
 
+# create working directories
+srcdir=${working_dir}/source
+blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
-rm -rf $WORKSPACE/copyBack 
+rm -rf ${srcdir}
 # now make the dfirectories
+mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 
 cd ${blddir} || exit 1
@@ -146,6 +155,7 @@ set +x
 echo
 echo "move files"
 echo
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/${product}*.bz2  $WORKSPACE/copyBack/
 
 exit 0
