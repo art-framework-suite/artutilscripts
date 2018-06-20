@@ -39,8 +39,8 @@ case ${qual_set} in
   e12) basever=v6_2_0 ;;
   e14) basever=v6_3_0 ;;
   e15) basever=v6_4_0 ;;
-  e16) basever=v7_2_0 ;;
-  c1) compiler_name=clang; basever=v5_0_0 ;;
+  e17) basever=v7_3_0 ;;
+  c2) compiler_name=clang; basever=v5_0_1 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
@@ -127,6 +127,7 @@ echo "check_ups v6_0_7" >> ${cfgfile}
 echo "do_build cmake v3_7_0" >> ${cfgfile}
 echo "do_build cmake v3_9_2" >> ${cfgfile}
 echo "do_build cmake v3_9_5" >> ${cfgfile}
+echo "do_build cmake v3_10_1" >> ${cfgfile}
 echo "do_build ${compiler_name} ${basever}" >> ${cfgfile}
 echo "do_build ${product} ${version} \${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
