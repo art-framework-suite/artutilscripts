@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.06"
+  echo "$(basename ${0}) 1.02.07"
 }
 
 ########################################################################
@@ -454,6 +454,7 @@ libxpm-dev
 libxft-dev
 libxext-dev
 subversion
+uuid-dev
 
       )
 }
