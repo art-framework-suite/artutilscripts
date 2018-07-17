@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORSPACE=<workspace> RVER=<root version> QUAL=<qualifiers> BUILDTYPE=<debug|prof> $(basename ${0})
+       env WORKSPACE=<workspace> RVER=<root version> QUAL=<qualifiers> BUILDTYPE=<debug|prof> $(basename ${0})
 Options:
 
   -h    This help.

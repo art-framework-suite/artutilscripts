@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORSPACE=<workspace> CVER=<canvas version> QUAL=<qualifier> $(basename ${0}) 
+       env WORKSPACE=<workspace> CVER=<canvas version> QUAL=<qualifier> $(basename ${0}) 
 
 EOF
 }
