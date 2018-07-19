@@ -29,30 +29,18 @@ OPTIND=1
 working_dir=${WORKSPACE}
 version=${CVER}
 qual_set="${QUAL}"
-build_type=${BUILDTYPE}
+##build_type=${BUILDTYPE}
 
 d14_ok=true
 d16_ok=true
 
 case ${qual_set} in
-  e9)
-    basequal=e9
-    basever=v4_9_3
-    d16_ok=false
-    ;;
-  e10) 
-    basequal=e10
-    basever=v4_9_3a
-    d16_ok=false
-    ;;
-  e14)
-    basequal=e14
-    basever=v6_3_0
-    ;;
-  e15)
-    basequal=e15
-    basever=v6_4_0
-    ;;
+  e[79]) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  e17) d16_ok=false ;;
+  c[12]) d14_ok=false ;;
   *)
     usage
     exit 1
@@ -69,18 +57,19 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+  if [[ "$basequal" == e* ]]; then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # using this to disable unsupported El Capitan c2 builds
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
@@ -90,7 +79,7 @@ fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the caffe distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+echo "building the caffe distribution for ${version} ${dotver} ${qual_set}"
 
 #${WORKSPACE}/artutilscripts/for-jenkins/query-resources.sh
 
@@ -107,14 +96,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -136,16 +117,8 @@ mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source caffe-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of caffe-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
 
 cd ${blddir} || exit 1
 echo
