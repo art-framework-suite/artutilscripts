@@ -30,7 +30,6 @@ working_dir=${WORKSPACE}
 version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
-canver=${CANVER}
 
 d14_ok=true
 d16_ok=true

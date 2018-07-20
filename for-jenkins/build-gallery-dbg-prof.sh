@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORKSPACE=<workspace> GVER=<gallery version> CANVER=<canvas version> QUAL=<qualifier> $(basename ${0}) 
+       env WORKSPACE=<workspace> GVER=<gallery version> QUAL=<qualifier> $(basename ${0}) 
 
 Options:
 
@@ -34,7 +34,6 @@ OPTIND=1
 working_dir=${WORKSPACE}
 version=${GVER}
 qual_set="${QUAL}"
-canver=${CANVER}
 
 d14_ok=true
 d16_ok=true
