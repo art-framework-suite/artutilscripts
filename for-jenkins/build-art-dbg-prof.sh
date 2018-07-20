@@ -144,22 +144,27 @@ echo
 for build_type in prof debug
 do
 if [ ${canver} = "none" ]; then
-${pullProducts} ${blddir} source art-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of art-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
-${buildFW} -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
+  ${pullProducts} ${blddir} source art-${version} || \
+	{ cat 1>&2 <<EOF
+  ERROR: pull of art-${version} failed
+  EOF
+          exit 1
+	}
+  mv ${blddir}/*source* ${srcdir}/
+  ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     exit 1 
+   }
 else
-${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
- }
+  ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${canver} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+     exit 1 
+   }
+  ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     exit 1 
+   }
 fi
 ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} art-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/

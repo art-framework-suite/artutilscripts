@@ -170,6 +170,11 @@ ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} artbase-${version} || \
    exit 1 
  }
 else
+  ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${canver} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+     exit 1 
+   }
   ${buildFW} -t -b ${qual_set} ${blddir} ${build_type} canvas_base-${canver} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
