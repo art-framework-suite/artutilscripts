@@ -54,17 +54,11 @@ case ${pyver} in
     exit 1
 esac
 
-d14_ok=true
-d16_ok=true
 basequal=${qual_set}
 
 case ${qual_set} in
-  e[79]) d16_ok=false ;;
-  e10) d16_ok=false ;;
-  e12) d16_ok=false ;;
-  e1[456]) ;;
-  e17) d16_ok=false ;;
-  c[12]) d14_ok=false ;;
+  e15) basever=v6_4_0;;
+  e17) basever=v7_3_0 ;;
   *)
     usage
     exit 1
@@ -81,30 +75,6 @@ then
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
   if [[ "$basequal" == e* ]]; then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  # using this to disable unsupported El Capitan c2 builds
-  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
-  then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
@@ -156,8 +126,9 @@ echo
 cfgfile=opencv-cfg-${dotver}
 echo "# opencv and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v5_2_0" >> ${cfgfile}
+echo "check_ups v6_0_7" >> ${cfgfile}
 echo "do_build cmake v3_7_1" >> ${cfgfile}
+echo "do_build cmake v3_10_1" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
