@@ -2,6 +2,28 @@
 
 # build python and sqlite
 
+usage()
+{
+  cat 1>&2 <<EOF
+Usage: $(basename ${0}) [-h]
+       env WORSPACE=<workspace> OVER=<opencv version> PYVER=<python version> QUAL=<qualifier> $(basename ${0}) 
+EOF
+}
+
+while getopts :h OPT; do
+  case ${OPT} in
+    h)
+      usage
+      exit 1
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
 working_dir=${WORKSPACE}
 version=${OVER}
 pyver=${PYVER}
@@ -10,11 +32,13 @@ qual_set="${QUAL}"
 if [ -z ${working_dir} ]
 then
   echo "ERROR: the working directory is undefined"
+  usage
   exit 1
 fi
 if [ -z ${pyver} ]
 then
   echo "ERROR: the python version is undefined"
+  usage
   exit 1
 fi
 
@@ -23,6 +47,7 @@ case ${pyver} in
  v2_7_13b ) sqver=v3_16_02_00a ;;
  v2_7_13c ) sqver=v3_17_00_00 ;;
  v2_7_13d ) sqver=v3_16_02_00a ;;
+ v2_7_14b ) sqver=v3_20_01_00 ;;
  v3_5_3 ) sqver=v3_16_02_00a ;;
  * )
     echo "ERROR: unrecognized python version ${pyver}"
@@ -34,12 +59,14 @@ d16_ok=true
 basequal=${qual_set}
 
 case ${qual_set} in
-  e10) basever=v4_9_3a 
-       d16_ok=false
-      ;;
-  e14) basever=v6_3_0 ;;
+  e[79]) d16_ok=false ;;
+  e10) d16_ok=false ;;
+  e12) d16_ok=false ;;
+  e1[456]) ;;
+  e17) d16_ok=false ;;
+  c[12]) d14_ok=false ;;
   *)
-    echo "ERROR: unrecognized qualifier ${qual_set}"
+    usage
     exit 1
 esac
 
@@ -53,6 +80,11 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
+  if [[ "$basequal" == e* ]]; then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
   if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
@@ -65,6 +97,13 @@ then
     exit 0
   fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # using this to disable unsupported El Capitan c2 builds
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
