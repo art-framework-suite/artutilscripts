@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.05.02"
+  echo "$(basename ${0}) 3.05.03"
 }
 
 ########################################################################
@@ -1760,7 +1760,7 @@ function prep_bundle() {
     manifest="${manifest}${primary_compiler_id:+_${primary_compiler_id}}"
     local dotversion
     case $primary_compiler_id in
-      ""|"apple_clang")
+      gcc|""|apple_clang)
         dotversion=$gcc_version
         ;;
       clang)
