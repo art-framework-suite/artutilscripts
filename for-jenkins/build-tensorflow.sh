@@ -39,6 +39,8 @@ case ${qual_set} in
        d16_ok=false
       ;;
   e14) basever=v6_3_0 ;;
+  e15) basever=v6_4_0 ;;
+  e17) basever=v7_3_0 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
@@ -123,8 +125,8 @@ echo "do_build cmake v3_9_0" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build protobuf v3_3_1 \${basequal}" >> ${cfgfile}
-echo "do_build tensorflow ${version} \${basequal}:${pyqual}" >> ${cfgfile}
+echo "do_build protobuf v3_5_2 \${basequal}" >> ${cfgfile}
+echo "do_build tensorflow ${version} \${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 echo
