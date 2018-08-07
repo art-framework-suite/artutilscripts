@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.05.01"
+  echo "$(basename ${0}) 3.05.04"
 }
 
 ########################################################################
@@ -1623,6 +1623,11 @@ set_extra_qualifiers() {
       l_gcc_version=v8_1_0
       l_primary_compiler_id=gcc
       ;;
+    e19)
+      l_gccqual=gcc820
+      l_gcc_version=v8_2_0
+      l_primary_compiler_id=gcc
+      ;;
     c1)
       l_gccqual=${l_bqual}
       l_gcc_version=v7_2_0
@@ -1645,6 +1650,12 @@ set_extra_qualifiers() {
       l_gccqual=${l_bqual}
       l_gcc_version=v6_4_0
       l_clang_version=v6_0_0
+      l_primary_compiler_id=clang
+      ;;
+    c5)
+      l_gccqual=${l_bqual}
+      l_gcc_version=v8_2_0
+      l_clang_version=v6_0_1
       l_primary_compiler_id=clang
       ;;
     *)
@@ -1749,7 +1760,7 @@ function prep_bundle() {
     manifest="${manifest}${primary_compiler_id:+_${primary_compiler_id}}"
     local dotversion
     case $primary_compiler_id in
-      ""|"apple_clang")
+      gcc|""|apple_clang)
         dotversion=$gcc_version
         ;;
       clang)
