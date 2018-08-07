@@ -24,6 +24,7 @@ case ${pyver} in
  v2_7_13b ) sqver=v3_16_02_00a ;;
  v2_7_13c ) sqver=v3_17_00_00 ;;
  v2_7_13d ) sqver=v3_16_02_00a ;;
+ v2_7_14b ) sqver=v3_20_01_00 ;;
  v3_5_3 ) sqver=v3_16_02_00a ;;
  * )
     echo "ERROR: unrecognized python version ${pyver}"
