@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORKSPACE=<workspace> PVER=<pandora version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 
 Options:
 
@@ -18,7 +18,7 @@ Arguments:
 
   version
 
-  qual_set         Supported qualifier sets: e14, e14-nu
+  qual_set         Supported qualifier sets
 
   build_type       debug, prof
 
@@ -47,7 +47,6 @@ build_type=${BUILDTYPE}
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 qual_set=`echo ${quals} | sed -e 's/-/:/g'`
 
-d14_ok=true
 d16_ok=true
 basequal=${qual_set}
 
@@ -60,6 +59,9 @@ case ${qual_set} in
       ;;
   e14) basever=v6_3_0 ;;
   e14:nu) basever=v6_3_0 ;;
+  e15) basever=v6_4_0;;
+  e17) basever=v7_3_0 ;;
+  c2) basever=v5_0_1 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
@@ -83,18 +85,13 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+  if [[ "$basequal" == e* ]]; then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  # disable unsupported El Capitan c2 builds
+  if [[ ${OSnum} < 16 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
