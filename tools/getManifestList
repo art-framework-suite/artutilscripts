@@ -14,7 +14,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.01"
+  echo "$(basename ${0}) 1.02.02"
 }
 
 print_available_bundles()
@@ -72,6 +72,7 @@ print_available_manifests()
                    | sed -e 's/Darwin64bit+14/d14/' \
                    | sed -e 's/Darwin64bit+15/d15/' \
                    | sed -e 's/Darwin64bit+16/d16/' \
+                   | sed -e 's/Darwin64bit+17/d17/' \
                    | sed -e 's/Linux64bit+2.6-2.5/slf5/' \
                    | sed -e 's/Linux64bit+2.6-2.12/slf6/' \
                    | sed -e 's/Linux64bit+3.10-2.17/slf7/' \
