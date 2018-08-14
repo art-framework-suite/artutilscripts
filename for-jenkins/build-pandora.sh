@@ -102,12 +102,12 @@ fi
 echo "building pandora ${version} ${basequal}:${build_type}"
 
 # check to see which product directory we can use
-ls /cvmfs/fermilab.opensciencegrid.org/products >& /dev/null
+ls /cvmfs/larsoft.opensciencegrid.org/products >& /dev/null
 cvmfs_status=$?
 ls /grid/fermiapp/products/larsoft >& /dev/null
 grid_status=$?
 if [[ ${cvmfs_status} == 0 ]]; then
-  product_dir=/cvmfs/fermilab.opensciencegrid.org/products/larsoft
+  product_dir=/cvmfs/larsoft.opensciencegrid.org/products
 elif [[ ${grid_status} == 0 ]]; then
   product_dir=/grid/fermiapp/products/larsoft
 else
