@@ -9,7 +9,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORKSPACE=<workspace> MUVER=<mudist version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 EOF
 }
 
@@ -34,7 +34,6 @@ build_type=${BUILDTYPE}
 
 d14_ok=true
 d16_ok=true
-build_us=true
 
 case ${qual_set} in
   s10-e6) 
@@ -211,7 +210,6 @@ case ${qual_set} in
   e10) 
      basequal=e10
      squal=s42
-     build_us=false
      d16_ok=false
   ;;
   s43-e10) 
@@ -329,6 +327,34 @@ case ${qual_set} in
      squal=s66
      d14_ok=false
   ;;
+  s67-e17)
+     basequal=e17
+     squal=s67
+     d16_ok=false
+  ;;
+  s67-e15)
+     basequal=e15
+     squal=s67
+  ;;
+  s67-c2)
+     basequal=c2
+     squal=s67
+     d14_ok=false
+  ;;
+  s69-e17)
+     basequal=e17
+     squal=s69
+     d16_ok=false
+  ;;
+  s69-e15)
+     basequal=e15
+     squal=s69
+  ;;
+  s69-c2)
+     basequal=c2
+     squal=s69
+     d14_ok=false
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
@@ -354,22 +380,12 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
-  then
+  if [[ "$basequal" == e* ]]; then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
+  # only supporting clang for newer releases
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
@@ -402,14 +418,6 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
@@ -447,16 +455,6 @@ ${buildFW} -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} |
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
-if [[ "${build_us}" == "true" ]]; then
-  ${buildFW} -t -b ${basequal} -l us ${blddir} ${build_type} mubase-${version} || \
-   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-     exit 1 
-   }
-  ${buildFW} -t -b ${basequal} -s ${squal} -l us ${blddir} ${build_type} mu-${version} || \
-   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-     exit 1 
-   }
-fi
 
 echo
 echo "move files"
