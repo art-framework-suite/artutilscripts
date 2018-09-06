@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORKSPACE=<workspace> GVER=<gallery version> QUAL=<qualifier> BUILDTYPE=<prof|debug> $(basename ${0}) 
 EOF
 }
 
@@ -70,22 +70,6 @@ then
     echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
     exit 0
   fi
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
   if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
@@ -121,18 +105,11 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
+echo
 echo "build flavor is ${flvr}"
 echo ""
 
