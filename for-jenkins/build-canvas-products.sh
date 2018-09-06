@@ -51,7 +51,7 @@ build_type="${3:-${BUILDTYPE}}"
 labels=()
 for onequal in "${quals[@]}"; do
   case ${onequal} in
-    e[679]|e1[0-7]|c[0-9])
+    e[679]|e1[0-9]|c[0-9])
       basequal=${onequal}
       ;;
     *)
