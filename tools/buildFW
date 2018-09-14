@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.05.05"
+  echo "$(basename ${0}) 3.05.06"
 }
 
 ########################################################################
@@ -1658,6 +1658,12 @@ set_extra_qualifiers() {
       l_gccqual=${l_bqual}
       l_gcc_version=v8_2_0
       l_clang_version=v6_0_1
+      l_primary_compiler_id=clang
+      ;;
+    c6)
+      l_gccqual=${l_bqual}
+      l_gcc_version=v8_2_0
+      l_clang_version=v7_0_0rc3
       l_primary_compiler_id=clang
       ;;
     *)
