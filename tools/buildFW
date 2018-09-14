@@ -89,8 +89,8 @@
 #
 #   * check_ups <ups-version> -- Ensure the specified version of UPS.
 #
-#   * version_greater <version> <version-ref> -- returns 1 if $1 > $2
-#     (vN_N_N), 0 otherwise.
+#   * version_greater <version> <version-ref> -- returns success if $1 > $2
+#     (vN_N_N).
 #
 #   * do_build -- Build a package (calls prep_build internally).
 #
