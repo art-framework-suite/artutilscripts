@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.05.05"
+  echo "$(basename ${0}) 3.05.06"
 }
 
 ########################################################################
@@ -857,14 +857,25 @@ EOF
     fi
     mydist=http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
     ##mydist=http://oink.fnal.gov/distro/packages/${product}/${mytar}
+    local mytar_alt=${mytar/sl7/slf7}
+    local mydist_alt=${mydist/sl7/slf7}
     curl --fail --silent --location --insecure -O ${mydist}  || \
+    curl --fail --silent --location --insecure -O ${mydist_alt}  || \
     { cat 1>&2 <<EOF
 ERROR: Pull of ${mydist} failed
 EOF
       exit 1
     }
-    tar xf ${mytar} || exit 1
-##    printf "%-20s %-15s %-60s %-25s %-20s\n" "${product}" "${version}" "${mytar:-notar}" "-f ${curr_flvr:-${flvr}}" "${fullqual}" >>"${manifest}"
+    if [ -e ${product_topdir}/${mytar} ] ; then
+      cd ${product_topdir}
+      tar xf ${product_topdir}/${mytar} || return 0
+    elif [ -e ${product_topdir}/${mytar_alt} ] ; then
+      cd ${product_topdir}
+      tar xf ${product_topdir}/${mytar_alt} || return 0
+    else
+      echo "INFO: could not find ${product_topdir}/${mytar}"
+      return 0
+    fi
    )
    return 0
 }
