@@ -189,7 +189,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.05.08"
+  echo "$(basename ${0}) 3.05.09"
 }
 
 ########################################################################
@@ -1700,7 +1700,6 @@ set_extra_qualifiers() {
 # need to do this immediately the script starts executing, before we
 # change directories.
 function find_scriptdir() {
-  local sdir
   local resolve_link
   while getopts :l OPT; do
     case $OPT in
@@ -1714,12 +1713,16 @@ function find_scriptdir() {
   done
   shift $(( OPTIND - 1 ))
   OPTIND=1
+  local sdir="$(dirname "${BASH_SOURCE}")"
   if (( ${resolve_link:-0} )) && [[ -L "${BASH_SOURCE}" ]]; then
-    sdir=$(readlink "${BASH_SOURCE}")
-  else
-    sdir="${BASH_SOURCE}"
+    local extra_dir="$(dirname "$(readlink "${BASH_SOURCE}")")"
+    if [[ "${extra_dir}" == /* ]]; then
+      sdir="${extra_dir}"
+    else
+      sdir="${sdir}/${extra_dir}"
+    fi
   fi
-  ( cd "$(dirname "${sdir}")" && /bin/pwd )
+  (cd "$(dirname "${sdir}")" && pwd -P)
 }
 
 ########################################################################
