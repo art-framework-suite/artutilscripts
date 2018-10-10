@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.07"
+  echo "$(basename ${0}) 1.02.08"
 }
 
 ########################################################################
@@ -399,13 +399,15 @@ libncurses5-dev
 libssl-dev
 libcurl4-openssl-dev
 libexpat1-dev
-libtk8.6 libtcl8.6
+libtk8.6
+libtcl8.6
 gettext
 autoconf
 dpkg-dev
 lsb-core
 libbz2-dev
 libgdbm-dev
+libgdbm-compat-dev
 liblzma-dev
 libreadline-dev
 libgl1-mesa-dev
@@ -437,13 +439,15 @@ libssl-dev
 libcurl4-openssl-dev
 libkrb5-dev
 libexpat1-dev
-libtk8.6 libtcl8.6
+libtk8.6
+libtcl8.6
 gettext
 autoconf
 dpkg-dev
 lsb-core
 libbz2-dev
 libgdbm-dev
+libgdbm-compat-dev
 liblzma-dev
 libreadline-dev
 libgl1-mesa-dev
@@ -455,7 +459,46 @@ libxft-dev
 libxext-dev
 subversion
 uuid-dev
+      )
+}
 
+########################################################################
+# set_wanted_u18
+#
+set_wanted_u18() {
+  wanted=(tcl-dev
+tk-dev
+cvs
+git
+g++
+libc6-dev-i386
+zlib1g-dev
+texinfo
+libncurses5-dev
+libssl-dev
+libcurl4-openssl-dev
+libkrb5-dev
+libexpat1-dev
+libtk8.6
+libtcl8.6
+gettext
+autoconf
+dpkg-dev
+lsb-core
+libbz2-dev
+libgdbm-dev
+libgdbm-compat-dev
+liblzma-dev
+libreadline-dev
+libgl1-mesa-dev
+libglu1-mesa-dev
+libX11-dev
+libxmu-dev
+libxpm-dev
+libxft-dev
+libxext-dev
+subversion
+uuid-dev
       )
 }
 
@@ -505,6 +548,10 @@ case ${OS} in
       ;;
     u16)
       set_wanted_u16
+      check_apt
+      ;;
+    u18)
+      set_wanted_u18
       check_apt
       ;;
     osx*)

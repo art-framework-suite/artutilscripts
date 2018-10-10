@@ -23,7 +23,7 @@ Arguments:
   product_topdir   Top directory for relocatable-UPS products area.
   
   OS               Supported os distributions: 
-                   slf5, slf6, slf7, d14, d15, d16, d17, d18, u14, u16
+                   slf5, slf6, slf7, d14, d15, d16, d17, d18, u14, u16, u18
  
   bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
@@ -39,7 +39,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.02.01"
+  echo "$(basename ${0}) 2.02.02"
 }
 
 calc_compression_opt()
@@ -497,13 +497,14 @@ function list_available_manifests()
                      | sed -e 's/Darwin64bit+16/d16/' \
                      | sed -e 's/Darwin64bit+17/d17/' \
                      | sed -e 's/Darwin64bit+18/d18/' \
-                     | sed -e 's/Linux64bit+2.6-2.5/slf5/' \
-                     | sed -e 's/Linux64bit+2.6-2.12/slf6/' \
-                     | sed -e 's/Linux64bit+3.10-2.17/slf7/' \
-		     | sed -e 's/Linux64bit+3.13-2.19/u14/' \
-		     | sed -e 's/Linux64bit+3.16-2.19/u14/' \
-		     | sed -e 's/Linux64bit+3.19-2.19/u14/' \
-		     | sed -e 's/Linux64bit+4.4-2.23/u16/'`
+                     | sed -e 's/Linux64bit+2\.6-2\.5/slf5/' \
+                     | sed -e 's/Linux64bit+2\.6-2\.12/slf6/' \
+                     | sed -e 's/Linux64bit+3\.10-2\.17/slf7/' \
+		                 | sed -e 's/Linux64bit+3\.13-2\.19/u14/' \
+		                 | sed -e 's/Linux64bit+3\.16-2\.19/u14/' \
+		                 | sed -e 's/Linux64bit+3\.19-2\.19/u14/' \
+		                 | sed -e 's/Linux64bit+4\.4-2\.23/u16/' \
+                     | sed -e 's/Linux64bit+4\.15-2\.27/u18/'`
       local platform=`echo ${short_name} | cut -f1 -d "-"`
       local quals=`echo ${short_name} | sed -e s"/${platform}-//" \
                         	| sed -e 's/source//' \
@@ -650,6 +651,7 @@ case ${install_os} in
   d18)  manifest_os="Darwin64bit+18";;    
   u14)  manifest_os="Linux64bit+3.13-2.19";;    
   u16)  manifest_os="Linux64bit+4.4-2.23";;
+  u18)  manifest_os="Linux64bit+4.15-2.27";;
   source)
      manifest_os=${install_os}
      install_source

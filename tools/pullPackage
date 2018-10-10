@@ -34,7 +34,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 1.08.01"
+  echo "$(basename ${0}) 1.08.02"
 }
 
 function pull_detail() {
@@ -197,6 +197,9 @@ function check_install()
    elif  [ "${myarch}" = "u16" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Linux64bit+4.4-2.23"
+   elif  [ "${myarch}" = "u18" ] && [ "${myplat}" = "x86_64" ]
+   then
+     myflvr="-f Linux64bit+4.15-2.27"
    elif  [ "${myarch}" = "d12" ] && [ "${myplat}" = "x86_64" ]
    then
      myflvr="-f Darwin+12"
