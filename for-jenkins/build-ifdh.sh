@@ -78,7 +78,6 @@ case ${qual_set} in
      d14_ok=false
   ;;
   *)
-  *)
     echo "unexpected qualifier set ${qual_set}"
     usage
     exit 1
