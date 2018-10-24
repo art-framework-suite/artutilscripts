@@ -7,110 +7,77 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-
-Options:
-
-  -h    This help.
+       env WORKSPACE=<workspace> VERSION=<ifdh version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 
 EOF
 }
+
+while getopts :h OPT; do
+  case ${OPT} in
+    h)
+      usage
+      exit 1
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
 
 working_dir=${WORKSPACE}
 version=${VERSION}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
+d14_ok=true
+d16_ok=true
+
 case ${qual_set} in
-  s25-e9) 
-     basequal=e9
-     squal=s25
-     artver=v1_18_02
-     basever=v4_9_3
+  s67-e17)
+     basequal=e17
+     squal=s67
+     d16_ok=false
   ;;
-  s24-e9) 
-     basequal=e9
-     squal=s24
-     artver=v1_17_04
-     basever=v4_9_3
+  s67-e15)
+     basequal=e15
+     squal=s67
   ;;
-  s23-e9) 
-     basequal=e9
-     squal=s23
-     artver=v1_18_01
-     basever=v4_9_3
+  s67-c2)
+     basequal=c2
+     squal=s67
+     d14_ok=false
   ;;
-  s22-e9) 
-     basequal=e9
-     squal=s22
-     artver=v1_18_00
-     basever=v4_9_3
+  s69-e17)
+     basequal=e17
+     squal=s69
+     d16_ok=false
   ;;
-  s21-e9) 
-     basequal=e9
-     squal=s21
-     artver=v1_17_03
-     basever=v4_9_3
+  s69-e15)
+     basequal=e15
+     squal=s69
   ;;
-  s20-e9) 
-     basequal=e9
-     squal=s20
-     artver=v1_17_02
-     basever=v4_9_3
+  s69-c2)
+     basequal=c2
+     squal=s69
+     d14_ok=false
   ;;
-  s18-e9) 
-     basequal=e9
-     squal=s18
-     artver=v1_16_02
-     basever=v4_9_3
+  s70-e17)
+     basequal=e17
+     squal=s70
+     d16_ok=false
   ;;
-  s15-e7) 
-     basequal=e7
-     squal=s15
-     artver=v1_15_02
-     basever=v4_9_2a
+  s70-e15)
+     basequal=e15
+     squal=s70
   ;;
-  s14-e7) 
-     basequal=e7
-     squal=s14
-     artver=v1_15_01
-     basever=v4_9_2a
+  s70-c2)
+     basequal=c2
+     squal=s70
+     d14_ok=false
   ;;
-  s13-e7) 
-     basequal=e7
-     squal=s13
-     artver=v1_15_00
-     basever=v4_9_2a
-  ;;
-  s12-e7) 
-     basequal=e7
-     squal=s12
-     artver=v1_14_03
-      basever=v4_9_2a
- ;;
-  s11-e7) 
-     basequal=e7
-     squal=s11
-     artver=v1_14_02
-     basever=v4_9_2a
-  ;;
-  s11-e6) 
-     basequal=e6
-     squal=s11
-     artver=v1_14_02
-     basever=v4_9_2a
-  ;;
-  s7-e7) 
-     basequal=e7
-     squal=s7
-     artver=v1_13_01
-     basever=v4_9_2a
-  ;;
-  s4-e6) 
-     basequal=e6
-     squal=s4
-     artver=v1_11_02
-     basever=v4_9_1
-  ;;
+  *)
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
@@ -126,7 +93,41 @@ case ${build_type} in
     exit 1
 esac
 
+# create copyBack so artifact copy does not fail on early exit
+rm -rf $WORKSPACE/copyBack 
+mkdir -p $WORKSPACE/copyBack || exit 1
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+shortdotver=`echo ${dotver} | cut -f1-2 -d"."`
+dotmajver=`echo ${dotver} | cut -f1 -d"."`
+dotminver=`echo ${dotver} | cut -f2 -d"."`
+
+# check XCode
+if [[ `uname -s` == Darwin ]] 
+then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if [[ "$basequal" == e* ]]; then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # only supporting clang for newer releases
+  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+  # using this to disable unsupported El Capitan c2 builds
+  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
+  then
+    echo "${basequal} build not supported on `uname -s`${OSnum}"
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    exit 0
+  fi
+fi
 
 echo "building the ifdh distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
@@ -155,46 +156,20 @@ echo ""
 
 set -x
 
-srcdir=${working_dir}/source
 blddir=${working_dir}/build
+srcdir=${working_dir}/source
 # start with clean directories
 rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/pullProducts || exit 1
-chmod +x pullProducts
-# source code tarballs MUST be pulled first
-./pullProducts ${blddir} source build_base-${basever} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of build_base-${basever} source failed
-EOF
-        exit 1
-      }
-./pullProducts ${blddir} source art-${artver} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of art-${artver} failed
-EOF
-        exit 1
-      }
-./pullProducts ${blddir} source ifdh-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of ifdh-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
 
 cd ${blddir} || exit 1
-# pulling binaries is allowed to fail
-./pullProducts ${blddir} ${flvr} build_base-${basever} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} art-${artver} ${basequal} ${build_type} 
-./pullProducts ${blddir} ${flvr} ifdh-${version} ${squal}-${basequal} ${build_type} 
 echo
 echo "begin build"
 echo
@@ -208,6 +183,7 @@ set +x
 echo
 echo "move files"
 echo
+mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
 mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
