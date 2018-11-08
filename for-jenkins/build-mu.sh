@@ -355,6 +355,20 @@ case ${qual_set} in
      squal=s69
      d14_ok=false
   ;;
+  s72-e17)
+     basequal=e17
+     squal=s72
+     d16_ok=false
+  ;;
+  s72-e15)
+     basequal=e15
+     squal=s72
+  ;;
+  s72-c2)
+     basequal=c2
+     squal=s72
+     d14_ok=false
+  ;;
   *)
     echo "unexpected qualifier set ${qual_set}"
     usage
