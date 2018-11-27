@@ -10,7 +10,7 @@ usage()
     echo "     -b <build_num> - e.g. 35 (default lastSuccessfulBuild). Mutually exclusive with -w."
     echo "     -E <cert> - Provide a certificate to be passed through to curl for all operations."
     echo "     -f <filter_regex> - filter results by (bash) regex."
-    echo "     -t <build_type> - where build_type is all, debug, prof, or none."
+    echo "     -t <build_type> - where build_type is all, debug, prof, or none (default debug & prof) -- repeatable."
     echo "     -m <machine_type> - where machine_type is one of the types recognized by Jenkins:"
     echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11 OSX-10.12 OSX-10.13 OSX-10.14. Option is repeatable."
     echo "     -N - no clobber - do not overwrite existing file."
@@ -52,6 +52,8 @@ while getopts :b:E:f:t:m:Nn:q:hVw OPT; do
       case ${OPTARG} in
         debug|opt|prof|none)
           build_array+=(${OPTARG}) ;;
+        all)
+          build_array+=(debug opt prof) ;;
         *)
           echo "ERROR: unrecognized build type ${OPTARG}" 1>&2
           exit 1
@@ -150,6 +152,10 @@ if ((${#os_array[@]} == 0)); then
   # element of os_array.
   have_swarm=($(printf "1\n%.0s" "${os_array[@]}"))
 fi
+
+# Remove duplicates.
+os_array=(`printf "%s\n" "${os_array[@]}" | sort -u`)
+build_array=(`printf "%s\n" "${build_array[@]}" | sort -u`)
 
 echo "INFO: copy ${project}"
 echo "           ${os_array[@]}"
