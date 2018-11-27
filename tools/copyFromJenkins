@@ -27,7 +27,7 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 2.00.02"
+  echo "$(basename ${0}) 2.00.03"
 }
 
 build_num=lastSuccessfulBuild
