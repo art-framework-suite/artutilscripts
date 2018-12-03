@@ -20,6 +20,15 @@ want_unsupported() {
   return $result;
 } 
 
+have_label() {
+  for label in "${labels[@]}"; do
+    for wanted in "$@"; do
+      [[ "${label}" == "${wanted}" ]] && return 0
+    done
+  done
+  return 1
+}
+
 usage()
 {
   cat 1>&2 <<EOF
