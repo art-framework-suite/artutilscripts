@@ -139,6 +139,7 @@ elif [[ "${flvr}" == slf6 ]] && have_label py3; then
     msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
     echo "${msg}"
     echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+    exit 0
   fi
 fi
 
