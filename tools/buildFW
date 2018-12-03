@@ -1805,7 +1805,7 @@ function prep_bundle() {
     manifest="${manifest}-${bundle_dot_version}"
   fi
   manifest="${manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${labeldir:+-${labeldir}}${build_type:+-${build_type}}_MANIFEST.txt"
-  echo "INFO: Building ${bundle_name} ${bundle_version} (${bundle_dot_version}) -> $(basename "$manifest")"
+  echo "INFO: Building ${bundle_name} ${build_label:+(${build_label}) }${bundle_version} (${bundle_dot_version}) -> $(basename "$manifest")"
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
   pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
