@@ -20,9 +20,6 @@ want_unsupported() {
   return $result;
 } 
 
-find_flavor() {
-}
-
 usage()
 {
   cat 1>&2 <<EOF
