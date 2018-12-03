@@ -20,6 +20,9 @@ want_unsupported() {
   return $result;
 } 
 
+find_flavor() {
+}
+
 usage()
 {
   cat 1>&2 <<EOF
@@ -71,6 +74,33 @@ esac
 rm -rf "${working_dir}/copyBack"
 mkdir -p "${working_dir}/copyBack" || exit 1
 
+# Find platform flavor.
+OS=`uname`
+if [ "${OS}" = "Linux" ]
+then
+  id=`lsb_release -is`
+  if [ "${id}" = "Ubuntu" ]
+  then
+    flvr=u`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  else
+    flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
+  fi
+elif [ "${OS}" = "Darwin" ]
+then
+  flvr=d`uname -r | cut -f1 -d"."`
+  # set locale
+  echo
+  locale
+  echo
+  export LANG=C
+  export LC_ALL=$LANG
+  locale
+  echo
+else
+  echo "ERROR: unrecognized operating system ${OS}"
+  exit 1
+fi
+
 # Check supported builds.
 if [[ `uname -s` == Darwin ]]; then
   OSnum=`uname -r | cut -f1 -d"."`
@@ -96,37 +126,20 @@ if [[ `uname -s` == Darwin ]]; then
       exit 0
     fi
   fi
+elif [[ "${flvr}" == slf6 ]] && have_label py3; then
+  if want_unsupported; then
+    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+  else
+    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+    echo "${msg}"
+    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+  fi
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 echo "building the canvas_base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
 
-OS=`uname`
-if [ "${OS}" = "Linux" ]
-then
-  id=`lsb_release -is`
-  if [ "${id}" = "Ubuntu" ]
-  then
-    flvr=u`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
-  else
-    flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
-  fi
-elif [ "${OS}" = "Darwin" ]
-then
-  flvr=d`uname -r | cut -f1 -d"."`
-  # set locale
-  echo
-  locale
-  echo
-  export LANG=C
-  export LC_ALL=$LANG
-  locale
-  echo
-else 
-  echo "ERROR: unrecognized operating system ${OS}"
-  exit 1
-fi
 echo "build flavor is ${flvr}"
 echo ""
 
