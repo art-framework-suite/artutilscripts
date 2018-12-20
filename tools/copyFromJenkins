@@ -8,7 +8,8 @@ usage()
     echo " options:"
     echo "     -h this help."
     echo "     -b <build_num> - e.g. 35 (default lastSuccessfulBuild). Mutually exclusive with -w."
-    echo "     -E <cert> - Provide a certificate to be passed through to curl for all operations."
+    echo "     -E <cert> - Provide certificate file name to be passed through to curl for all operations."
+    echo "     -K <key> - Provide private file name to be passed through to curl for all operations."
     echo "     -f <filter_regex> - filter results by (bash) regex."
     echo "     -t <build_type> - where build_type is all, debug, prof, or none (default debug & prof) -- repeatable."
     echo "     -m <machine_type> - where machine_type is one of the types recognized by Jenkins:"
@@ -16,7 +17,7 @@ usage()
     echo "     -N - no clobber - do not overwrite existing file."
     echo "     -n <node_name> - fully qualified name such as buildservice007.fnal.gov (repeatable)."
     echo "     -q <quals> - specify qualifiers if they are used in the build matrix (e.g., artdaq) (repeatable)."
-    echo "     -w - pull from workspace rather than artifacts area (see -E). Mutually exclusive with -b."
+    echo "     -w - pull from workspace rather than artifacts area (need -E and -K). Mutually exclusive with -b."
     echo "     -V - print version and exit."
     echo ""
     echo "    NOTE: this script pulls the last successful build by default (see -b, -w for alternatives)."
@@ -36,7 +37,7 @@ declare -a build_array
 declare -a qual_array
 declare -a os_array
 
-while getopts :b:E:f:t:m:Nn:q:hVw OPT; do
+while getopts :b:E:K:f:t:m:Nn:q:hVw OPT; do
   case ${OPT} in
     b)
       build_num=$OPTARG
@@ -44,6 +45,8 @@ while getopts :b:E:f:t:m:Nn:q:hVw OPT; do
       ;;
     E)
       cert_arg=(-E "${OPTARG}")
+      ;;
+    K) key_arg=(--key "${OPTARG}")
       ;;
     f)
       filter_regex="$OPTARG"
@@ -185,7 +188,7 @@ for OS in "${os_array[@]}"; do
       fi
       echo
       echo ${url}
-      cmd_args=("${cert_arg[@]}" -F "web=/dev/null;type=text/html" "${url}")
+      cmd_args=("${cert_arg[@]}" "${key_arg[@]}" -F "web=/dev/null;type=text/html" "${url}")
 	    artifacts=(`curl "${cmd_args[@]}" \
 	  | sed -e 's/<\/a>/<\/a>\n/g' \
 	  | sed -e 's/<a href/\n <a href/g' \
@@ -197,7 +200,7 @@ for OS in "${os_array[@]}"; do
 	    for artifact in "${artifacts[@]}"; do
         [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
 	      echo "copy ${url}/${artifact}"
-        cmd_args=("${cert_arg[@]}" -O "${url}/${artifact}")
+        cmd_args=("${cert_arg[@]}" "${key_arg[@]}" -O "${url}/${artifact}")
         ! { (( ${no_clobber:-0} )) && [[ -f "${artifact}" ]] ; } && \
 	        curl "${cmd_args[@]}"
 	    done # Artifacts
