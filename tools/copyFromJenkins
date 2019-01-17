@@ -176,7 +176,7 @@ if (( ${with_certs:-0} )); then
   base_cmd_args+=("${cert_arg[@]}" "${key_arg[@]}")
   CRUMB=$(curl "${base_cmd_args[@]}" \
     "https://buildmaster.fnal.gov/buildmaster/crumbIssuer/api/xml?xpath=concat(//crumbRequestField,%22:%22,//crumb)")
-  base_cmd_args+=(-XPOST -H"${CRUMB}")
+  base_cmd_args+=(-H"${CRUMB}")
 fi
 
 (( os_count = 0 ))
@@ -203,7 +203,7 @@ for OS in "${os_array[@]}"; do
       fi
       echo
       echo ${url}
-      cmd_args+=("${base_cmd_args[@]}" "${url}")
+      cmd_args=("${base_cmd_args[@]}" "${url}")
 	    artifacts=(`curl "${cmd_args[@]}" | sed -e 's/</\n</g' | grep -e '>view$' \
 	  | sed -e 's/^<a href="\(.*\)\/\*view.*$/\1/'`)
 
