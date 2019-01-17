@@ -32,10 +32,9 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 2.00.03"
+  echo "$(basename ${0}) 3.00.00"
 }
 
-build_num=lastSuccessfulBuild
 declare -a have_swarm
 declare -a build_array
 declare -a qual_array
@@ -49,8 +48,10 @@ while getopts :b:E:K:f:t:m:Nn:q:hVw OPT; do
       ;;
     E)
       cert_arg=(-E "${OPTARG}")
+      (( with_certs = 1 ))
       ;;
     K) key_arg=(--key "${OPTARG}")
+      (( with_certs = 1 ))
       ;;
     f)
       filter_regex="$OPTARG"
@@ -127,9 +128,11 @@ if ((want_workspace)) && (( want_build_num)); then
   echo "ERROR: -b and -w are mutually exclusive" 1>&2
   exit 1
 elif ((want_workspace)); then
-  arena=ws
+  arena="ws"
+elif ((want_build_num)); then
+  arena="artifact"
 else
-  arena="${build_num}/artifact"
+  arena="lastSuccessfulBuild/artifact"
 fi
 
 
@@ -168,6 +171,14 @@ echo "INFO: copy ${project}"
 echo "           ${os_array[@]}"
 echo "           ${build_array[@]}"
 
+base_cmd_args=(-k)
+if (( ${with_certs:-0} )); then
+  base_cmd_args+=("${cert_arg[@]}" "${key_arg[@]}")
+  CRUMB=$(curl "${base_cmd_args[@]}" \
+    "https://buildmaster.fnal.gov/buildmaster/crumbIssuer/api/xml?xpath=concat(//crumbRequestField,%22:%22,//crumb)")
+  base_cmd_args+=(-XPOST -H"${CRUMB}")
+fi
+
 (( os_count = 0 ))
 for OS in "${os_array[@]}"; do
   want_swarm=${have_swarm[$((os_count++))]}
@@ -186,25 +197,20 @@ for OS in "${os_array[@]}"; do
       fi
 
       if (( want_swarm )); then
-	      url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/copyBack/"
+	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/copyBack/"
       else
-	      url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=${OS}/${arena}/copyBack/"
+	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=${OS}/${arena}/copyBack/"
       fi
       echo
       echo ${url}
-      cmd_args=("${cert_arg[@]}" "${key_arg[@]}" -F "web=/dev/null;type=text/html" "${url}")
-	    artifacts=(`curl "${cmd_args[@]}" \
-	  | sed -e 's/<\/a>/<\/a>\n/g' \
-	  | sed -e 's/<a href/\n <a href/g' \
-	  | grep view | grep -v \/view \
-	  | sed -e 's/<a href=\"//' \
-	  | sed -e 's/\">view<\/a>//' \
-	  | sed -e 's/\/\*view\*\///'`)
+      cmd_args+=("${base_cmd_args[@]}" "${url}")
+	    artifacts=(`curl "${cmd_args[@]}" | sed -e 's/</\n</g' | grep -e '>view$' \
+	  | sed -e 's/^<a href="\(.*\)\/\*view.*$/\1/'`)
 
 	    for artifact in "${artifacts[@]}"; do
         [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
-	      echo "copy ${url}/${artifact}"
-        cmd_args=("${cert_arg[@]}" "${key_arg[@]}" -O "${url}/${artifact}")
+        echo "copy ${url}/${artifact}"
+        cmd_args=("${base_cmd_args[@]}" -O "${url}/${artifact}")
         ! { (( ${no_clobber:-0} )) && [[ -f "${artifact}" ]] ; } && \
 	        curl "${cmd_args[@]}"
 	    done # Artifacts
