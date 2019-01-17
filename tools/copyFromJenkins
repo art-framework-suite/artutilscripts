@@ -186,9 +186,9 @@ for OS in "${os_array[@]}"; do
       fi
 
       if (( want_swarm )); then
-	      url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/copyBack/"
+	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/copyBack/"
       else
-	      url="https://buildmaster.fnal.gov/job/${project}/${btype}${qtype}label1=${OS}/${arena}/copyBack/"
+	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}/${btype}${qtype}label1=${OS}/${arena}/copyBack/"
       fi
       echo
       echo ${url}
