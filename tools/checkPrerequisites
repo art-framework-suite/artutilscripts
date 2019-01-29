@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.08"
+  echo "$(basename ${0}) 1.02.09"
 }
 
 ########################################################################
@@ -309,6 +309,7 @@ set_wanted_slf6() {
       pango-devel
       perl-DBD-SQLite
       qt-devel
+      xz-devel
       swig
       texinfo
       util-linux-ng
@@ -357,6 +358,7 @@ set_wanted_slf7() {
       texinfo
       tcl-devel
       tk-devel
+      xz-devel
       xmlto
       zlib-devel
       libcurl-devel
