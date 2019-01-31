@@ -40,12 +40,17 @@ function next_package_for() {
     art)
       if (( ${version_bits[0]} < 2 )); then
         packages+=(messagefacility)
-      else
-        if (( ${version_bits[0]} > 2 )) || \
-          (( ${version_bits[1]} >= 9 )); then
+      elif (( ${version_bits[0]} == 2 )); then
+        if (( ${version_bits[1]} >= 9 )); then
           packages+=(canvas_root_io)
         else
           packages+=(canvas)
+        fi
+      elif (( ${version_bits[0]} == 3 )); then
+        if (( ${version_bits[1]} > 1 )); then
+          packages+=(canvas)
+        else
+          packages+=(canvas_root_io)
         fi
       fi
       ;;
@@ -201,9 +206,10 @@ function get_version() {
   local wanted_pkg=${1}
   local in_pkg=${2}
   local tag=${3}
-  wget --no-check-certificate -q -O - "https://cdcvs.fnal.gov/redmine/projects/${in_pkg}/repository/raw/ups/product_deps?rev=${tag}" | \
-    grep    -e '^[ 	]*'"${wanted_pkg}"'[ 	]\{1,\}' | \
-    sed -e 's/^[ 	]*'"${wanted_pkg}"'[ 	]\{1,\}\(v[^ 	]*\).*$/\1/'
+  local url="https://cdcvs.fnal.gov/redmine/projects/${in_pkg}/repository/raw/ups/product_deps?rev=${tag}"
+  wget --no-check-certificate -q -O - $url | \
+    grep -e '^\s*'"${wanted_pkg}"'\s\+' | \
+    sed -e 's/^\s*'"${wanted_pkg}"'\s\+\(v[^\s]*\).*$/\1/'
 }
 
 prog=${0##*/}
