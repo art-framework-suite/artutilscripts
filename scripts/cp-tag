@@ -208,8 +208,7 @@ function get_version() {
   local tag=${3}
   local url="https://cdcvs.fnal.gov/redmine/projects/${in_pkg}/repository/raw/ups/product_deps?rev=${tag}"
   wget --no-check-certificate -q -O - $url | \
-    grep -e '^\s*'"${wanted_pkg}"'\s\+' | \
-    sed -e 's/^\s*'"${wanted_pkg}"'\s\+\(v[^\s]*\).*$/\1/'
+    sed -nEe 's/^[ 	]*'"${wanted_pkg}"'[ 	]+(v[^ 	]*).*$/\1/p'
 }
 
 prog=${0##*/}
