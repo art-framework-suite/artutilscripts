@@ -81,7 +81,8 @@ if (lc $package eq "art" || lc $package eq "gallery") { # Want art/gallery suite
     if (by_version($dot_version, "2.06.00") < 0) {
         rm_known_package("cetlib_except");
     }
-    if (by_version($dot_version, "2.09.00") < 0) {
+    if (by_version($dot_version, "2.09.00") < 0 ||
+        by_version($dot_version, "3.02.00") >= 0) {
         rm_known_package("canvas_root_io");
     }
   } elsif ($package eq "gallery") {
