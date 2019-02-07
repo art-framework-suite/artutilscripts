@@ -300,7 +300,7 @@ while [[ -n "$1" ]]; do
   esac
 
   # Get the tag list and find the one we want.
-  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep ${pkg_version} | grep -v SUITE_${pkg_version}"`
+  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep '^'${pkg_version}'$'"`
   if [[ $tag_list != $pkg_version ]]; then
     echo "ERROR: Unable to find $tag_type tag ${pkg_version}" 1>&2
     exit 1
