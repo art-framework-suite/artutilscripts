@@ -22,32 +22,37 @@ function version_bits() {
 function next_package_for() {
   local curpkg=${1}
   local tag_type=${2}
-  local suite_version=${3}
-  local version_bits=($(version_bits ${suite_version}))
   local packages=()
   case $curpkg in
     critic)
+      if (( ${suite_version_bits[0]} > 1 )); then
+        packages+=(gallery art_root_io)
+      else
+        packages+=(art)
+      fi
+      ;;
+    art_root_io)
       packages+=(art)
       ;;
     gallery)
-      if (( ${version_bits[0]} > 1 )) || \
-        { (( ${version_bits[0]} == 1 )) && (( ${version_bits[1]} > 5 )); }; then
+      if (( ${suite_version_bits[0]} > 1 )) || \
+        { (( ${suite_version_bits[0]} == 1 )) && (( ${suite_version_bits[1]} > 5 )); }; then
         packages+=(canvas_root_io)
       else
         packages+=(canvas)
       fi
       ;;
     art)
-      if (( ${version_bits[0]} < 2 )); then
+      if (( ${suite_version_bits[0]} < 2 )); then
         packages+=(messagefacility)
-      elif (( ${version_bits[0]} == 2 )); then
-        if (( ${version_bits[1]} >= 9 )); then
+      elif (( ${suite_version_bits[0]} == 2 )); then
+        if (( ${suite_version_bits[1]} >= 9 )); then
           packages+=(canvas_root_io)
         else
           packages+=(canvas)
         fi
-      elif (( ${version_bits[0]} == 3 )); then
-        if (( ${version_bits[1]} > 1 )); then
+      elif (( ${suite_version_bits[0]} == 3 )); then
+        if (( ${suite_version_bits[1]} > 1 )); then
           packages+=(canvas)
         else
           packages+=(canvas_root_io)
@@ -66,17 +71,17 @@ function next_package_for() {
       case ${tag_type} in
         art|critic)
           # checking against art version.
-          if (( ${version_bits[0]} > 2 )) || \
-               { (( ${version_bits[0]} == 2 )) && \
-                   (( ${version_bits[1]} >= 11 )); }; then
+          if (( ${suite_version_bits[0]} > 2 )) || \
+               { (( ${suite_version_bits[0]} == 2 )) && \
+                   (( ${suite_version_bits[1]} >= 11 )); }; then
             (( want_hep_concurrency = 1 ))
           fi
           ;;
         gallery)
           # Checking against gallery version.
-          if (( ${version_bits[0]} > 1 )) || \
-               { (( ${version_bits[0]} == 1 )) && \
-                   (( ${version_bits[1]} >= 8 )); }; then
+          if (( ${suite_version_bits[0]} > 1 )) || \
+               { (( ${suite_version_bits[0]} == 1 )) && \
+                   (( ${suite_version_bits[1]} >= 8 )); }; then
             (( want_hep_concurrency = 1 ))
           fi
           ;;
@@ -95,13 +100,13 @@ function next_package_for() {
       case ${tag_type} in
         art|critic)
           # Checking against art version.
-          if (( ${version_bits[0]} > 2 )) || \
-               { (( ${version_bits[0]} == 2  )) && \
-                   (( ${version_bits[1]} >= 6 )); }; then
+          if (( ${suite_version_bits[0]} > 2 )) || \
+               { (( ${suite_version_bits[0]} == 2  )) && \
+                   (( ${suite_version_bits[1]} >= 6 )); }; then
             packages+=(cetlib_except)
-          elif (( ${version_bits[0]} < 1 )) || \
-                 { (( ${version_bits[0]} == 1  )) && \
-                     (( ${version_bits[1]} < 18 )); }; then
+          elif (( ${suite_version_bits[0]} < 1 )) || \
+                 { (( ${suite_version_bits[0]} == 1  )) && \
+                     (( ${suite_version_bits[1]} < 18 )); }; then
             packages+=(cpp0x)
           else
             :
@@ -109,12 +114,12 @@ function next_package_for() {
           ;;
         gallery)
           # Checking against gallery version.
-          if (( ${version_bits[0]} > 1 )) || \
-               { (( ${version_bits[0]} == 1 )) && \
-                   (( ${version_bits[1]} > 3 )); } || \
-               { (( ${version_bits[0]} == 1 )) && \
-                   (( ${version_bits[1]} == 3 )) && \
-                   (( ${version_bits[2]} > 8 )); }; then
+          if (( ${suite_version_bits[0]} > 1 )) || \
+               { (( ${suite_version_bits[0]} == 1 )) && \
+                   (( ${suite_version_bits[1]} > 3 )); } || \
+               { (( ${suite_version_bits[0]} == 1 )) && \
+                   (( ${suite_version_bits[1]} == 3 )) && \
+                   (( ${suite_version_bits[2]} > 8 )); }; then
             packages+=(cetlib_except)
           else
             :
@@ -208,8 +213,7 @@ function get_version() {
   local tag=${3}
   local url="https://cdcvs.fnal.gov/redmine/projects/${in_pkg}/repository/raw/ups/product_deps?rev=${tag}"
   wget --no-check-certificate -q -O - $url | \
-    grep -e '^\s*'"${wanted_pkg}"'\s\+' | \
-    sed -e 's/^\s*'"${wanted_pkg}"'\s\+\(v[^\s]*\).*$/\1/'
+    sed -nEe 's/^[ 	]*'"${wanted_pkg}"'[ 	]+(v[^ 	]*).*$/\1/p'
 }
 
 prog=${0##*/}
@@ -264,44 +268,57 @@ if [[ -z "$tag_type" ]]; then
    tag_type=art
 fi
 
-case $tag_type in
-  art|critic)
-    suite_name=ART_SUITE
-    ;;
-  gallery)
-    suite_name=GALLERY_SUITE
-   ;;
-  * )
-    echo "ERROR: Unrecognized tag type $tag_type" 1>&2
-    usage
-    exit 1
-    ;;
-esac
-
 # Tag message.
 tag_msg='$tag_type suite cross-package tag'
 
 while [[ -n "$1" ]]; do
   pkg_version=$1
+  pkg_version_bits=($(version_bits ${pkg_version}))
   shift
   ensure_gitconfig $tag_type
 
-  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep ${pkg_version} | grep -v ${suite_name}_${pkg_version}"`
+  # Decide on the suite name for the tag.
+  case $tag_type in
+    art)
+      suite_name=ART_SUITE
+      ;;
+    critic)
+      if (( ${pkg_version_bits[0]} > 1 )); then
+        suite_name=CRITIC_SUITE
+      else
+        suite_name=ART_SUITE
+      fi
+      ;;
+    gallery)
+      suite_name=GALLERY_SUITE
+      ;;
+    * )
+      echo "ERROR: Unrecognized tag type $tag_type" 1>&2
+      usage
+      exit 1
+      ;;
+  esac
+
+  # Get the tag list and find the one we want.
+  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep '^'${pkg_version}'$'"`
   if [[ $tag_list != $pkg_version ]]; then
     echo "ERROR: Unable to find $tag_type tag ${pkg_version}" 1>&2
     exit 1
   fi
-  # Critic is a special case, we need to check ups/product_deps for the
+  # Critic is a special case: we may need to check ups/product_deps for the
   # art release.
-  if [[ $tag_type == "critic" ]]; then
+  if [[ $tag_type == "critic" ]] && (( ${pkg_version_bits[0]} < 2 )); then
     echo "Checking critic for art version ..."
     suite_version=$(get_version art critic ${pkg_version})
   else
     suite_version=${pkg_version}
   fi
+  suite_version_bits=($(version_bits ${suite_version}))
+
+  # Go down the dependency stack and tag each package.
   echo "Tagging ${tag_type} at ${suite_name}_${suite_version}"
   must_tag ${tag_type} ${pkg_version} "${suite_name}_${suite_version}"
-  packages=($(next_package_for ${tag_type} ${tag_type} ${suite_version}))
+  packages=($(next_package_for ${tag_type} ${tag_type}))
   while (( ${#packages[@]} )); do
     in_pkg=${packages[0]%:*}
     package=${packages[0]#*:}
@@ -316,6 +333,6 @@ while [[ -n "$1" ]]; do
     fi
     ensure_gitconfig $package
     ptag "${package}" "${suite_name}_${suite_version}" "${pv}"
-    packages+=($(next_package_for ${package} ${tag_type} ${suite_version}))
+    packages+=($(next_package_for ${package} ${tag_type}))
   done
 done
