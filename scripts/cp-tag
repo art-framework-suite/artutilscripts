@@ -25,7 +25,7 @@ function next_package_for() {
   local packages=()
   case $curpkg in
     critic)
-      if (( ${suite_version_bits[0]} > 1 )); then
+      if (( ${top_pkg_version_bits[0]} > 1 )); then
         packages+=(gallery art_root_io)
       else
         packages+=(art)
@@ -216,6 +216,17 @@ function get_version() {
     sed -nEe 's/^[ 	]*'"${wanted_pkg}"'[ 	]+(v[^ 	]*).*$/\1/p'
 }
 
+function get_parent_version() {
+  local wanted_parent="${1}"
+  local pv
+  for pv in "${parent_versions[@]}"; do
+    if [[ "${pv%,*}" == "${wanted_parent}" ]]; then
+      echo "${pv#*,}"
+      return
+    fi
+  done
+}
+
 prog=${0##*/}
 
 function usage() {
@@ -272,8 +283,8 @@ fi
 tag_msg='$tag_type suite cross-package tag'
 
 while [[ -n "$1" ]]; do
-  pkg_version=$1
-  pkg_version_bits=($(version_bits ${pkg_version}))
+  top_pkg_version=$1
+  top_pkg_version_bits=($(version_bits ${top_pkg_version}))
   shift
   ensure_gitconfig $tag_type
 
@@ -283,7 +294,7 @@ while [[ -n "$1" ]]; do
       suite_name=ART_SUITE
       ;;
     critic)
-      if (( ${pkg_version_bits[0]} > 1 )); then
+      if (( ${top_pkg_version_bits[0]} > 1 )); then
         suite_name=CRITIC_SUITE
       else
         suite_name=ART_SUITE
@@ -300,39 +311,43 @@ while [[ -n "$1" ]]; do
   esac
 
   # Get the tag list and find the one we want.
-  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep '^'${pkg_version}'$'"`
-  if [[ $tag_list != $pkg_version ]]; then
-    echo "ERROR: Unable to find $tag_type tag ${pkg_version}" 1>&2
+  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep '^'${top_pkg_version}'$'"`
+  if [[ $tag_list != $top_pkg_version ]]; then
+    echo "ERROR: Unable to find $tag_type tag ${top_pkg_version}" 1>&2
     exit 1
   fi
   # Critic is a special case: we may need to check ups/product_deps for the
   # art release.
-  if [[ $tag_type == "critic" ]] && (( ${pkg_version_bits[0]} < 2 )); then
+  if [[ $tag_type == "critic" ]] && (( ${top_pkg_version_bits[0]} < 2 )); then
     echo "Checking critic for art version ..."
-    suite_version=$(get_version art critic ${pkg_version})
+    suite_version=$(get_version art critic ${top_pkg_version})
   else
-    suite_version=${pkg_version}
+    suite_version=${top_pkg_version}
   fi
   suite_version_bits=($(version_bits ${suite_version}))
 
   # Go down the dependency stack and tag each package.
   echo "Tagging ${tag_type} at ${suite_name}_${suite_version}"
-  must_tag ${tag_type} ${pkg_version} "${suite_name}_${suite_version}"
+  must_tag ${tag_type} ${top_pkg_version} "${suite_name}_${suite_version}"
   packages=($(next_package_for ${tag_type} ${tag_type}))
+  parent_versions=(${tag_type},${top_pkg_version})
   while (( ${#packages[@]} )); do
     in_pkg=${packages[0]%:*}
+    [[ "${in_pkg}" == "${last_in_pkg}" ]] || parent_pkg_version=$(get_parent_version "${in_pkg}")
     package=${packages[0]#*:}
     packages=("${packages[@]:1}")
     product=$(product_for "$package")
-    pv=$(get_version ${product} ${in_pkg} "${suite_name}_${suite_version}")
+    pv=$(get_version ${product} ${in_pkg} "${parent_pkg_version}")
+    parent_versions=("${package},${pv}" "${parent_versions[@]}")
     if [[ -n "$pv" ]]; then
-      echo "Found $package tag $pv corresponding to $tag_type tag $suite_version."
+      echo "Found ${package} tag ${pv} corresponding to ${tag_type} tag ${top_pkg_version} from ${in_pkg} ${parent_pkg_version}."
     else
-      echo "Could not find tag for package $package corresponding to $tag_type tag $suite_version." 1>&2
-      continue
+      echo "Could not find tag ${parent_pkg_version} for package ${package} corresponding to ${tag_type} tag ${top_pkg_version} from ${in_pkg} ${parent_pkg_version}." 1>&2
+      break
     fi
     ensure_gitconfig $package
     ptag "${package}" "${suite_name}_${suite_version}" "${pv}"
     packages+=($(next_package_for ${package} ${tag_type}))
+    last_in_pkg=${in_pkg}
   done
 done
