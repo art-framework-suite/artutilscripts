@@ -1,12 +1,20 @@
 #!/usr/bin/perl -w
 ########################################################################
-# relnotes
+# release-notes
 #
 # Produce skeleton Wiki release notes for a version.
 #
 # Requires MANAGER role on all packages to be interrogated (including art).
 #
-# Takes at least one version argument,
+# It is not necessary for the script to special-case the list of
+# supported packages for a given package version.  This script
+# accesses the remote git repository on cdcvs.fnal.gov and looks at
+# the ups/product_deps file for the specified package and version.  It
+# then recursively traverses the set of dependencies, going through
+# all ups/product_deps files, until it encounters a dependency that is
+# not in the master list of "known_packages", as defined below.  The
+# recursion terminates once there no longer is package that is in the
+# known_packages list.
 ########################################################################
 use strict;
 
