@@ -362,6 +362,7 @@ sub print_series_prolog {
 h1. _${package}_ series ${this_series}
 
 * [[Series $this_series#features|New features]]
+* [[Series $this_series#platform|Platform/compiler support changes]]
 * [[Series $this_series#breaking|Breaking changes]]
 * [[Series $this_series#releases|Releases]]
 
@@ -382,6 +383,8 @@ sub print_series_headers {
 h3(#features){background:blue}. %{color:white}&nbsp;New features%
 
 h4. %{color:blue}Feature 1...%
+
+h3(#platform){background:green}. %{color:white}&nbsp;Platform/compiler support changes%
 
 h3(#breaking){background:red}. %{color:white}&nbsp;Breaking changes%
 
@@ -632,7 +635,7 @@ repository.  In the above example, the ART_SUITE_v2_09_00 tag was
 available, and thus it is reported as a list item underneath the
 header.
 
-=item B<[] release-notes --series-notes art 2.09.00>
+=item B<[] release-notes --suite-notes art 2.09.00>
 
 =for comment
 NB: There is a necessary space that precedes the print out below.  This
@@ -720,7 +723,7 @@ provides a verbatim printout.
   * _art_ suites: [[art:Release Notes#20900|2.09.00]], [[art:Release Notes#20901|2.09.01]]
   * _gallery_ suites: [[gallery:Release Notes#10600|1.06.00]], [[gallery:Release Notes#10601|1.06.01]]
 
-=item B<[] release-notes --suite-notes art 2.09.00>
+=item B<[] release-notes --series-notes art 2.09.00>
 
 =for comment
 NB: There is a necessary space that precedes the print out below.  This
@@ -740,6 +743,7 @@ provides a verbatim printout.
   h1. _art_ series 2.09
 
   * [[Series 2.09#features|New features]]
+  * [[Series 2.09#platform|Platform/compiler support changes]]
   * [[Series 2.09#breaking|Breaking changes]]
   * [[Series 2.09#releases|Releases]]
 
@@ -748,6 +752,8 @@ provides a verbatim printout.
   h3(#features){background:blue}. %{color:white}&nbsp;New features%
 
   h4. %{color:blue}Feature 1...%
+
+  h3(#platform){background:green}. %{color:white}&nbsp;Platform/compiler support changes%
 
   h3(#breaking){background:red}. %{color:white}&nbsp;Breaking changes%
 
