@@ -148,7 +148,10 @@ sub by_version {
 
 sub new_first {
   my ($package, $pv, $dot_version) = @_;
-  my @versions = references_for_one_suite($package, $pv);
+  my @versions =references_for_one_suite($package, $pv);
+  if (scalar @versions == 0) {
+    return "";
+  }
   my $first_version = $versions[0];
   if ($first_version eq $dot_version) {
     return " (%{color:green}new version%)";
@@ -253,7 +256,7 @@ sub rpage {
   my $lpkg = lc $package;
   my $rversion = nosep_version(${version});
   my $dot_version = dot_version(${version});
-  return "[[$lpkg:Release Notes#${rversion}|${dot_version}]]";
+  return "[[$lpkg:Release Notes#${rversion}|$lpkg ${dot_version}]]";
 }
 
 sub package_name {
@@ -481,7 +484,7 @@ EOF
 
 sub print_package_notes {
   my ($package, $version) = @_;
-  printf "h2(#%s). $package %s, %s\n",
+  printf "h2(#%s). $package %s (%s)\n",
       nosep_version($version),
       vpage($version),
       tag_date($package, prod_version($version));
@@ -681,12 +684,12 @@ provides a verbatim printout.
 
   h3{background:green}. %{color:white}&nbsp;Dependent packages%
 
-  * [[canvas:Release Notes#30100|3.01.00]] (%{color:green}new version%)
-  * [[canvas_root_io:Release Notes#10000|1.00.00]] (%{color:green}new version%)
-  * [[cetlib:Release Notes#30102|3.01.02]] (%{color:green}new version%)
-  * [[cetlib_except:Release Notes#10104|1.01.04]] (%{color:green}new version%)
-  * [[fhicl-cpp:Release Notes#40602|4.06.02]] (%{color:green}new version%)
-  * [[messagefacility:Release Notes#20102|2.01.02]] (%{color:green}new version%)
+  * [[canvas:Release Notes#30100|canvas 3.01.00]] (%{color:green}new version%)
+  * [[canvas_root_io:Release Notes#10000|canvas_root_io 1.00.00]] (%{color:green}new version%)
+  * [[cetlib:Release Notes#30102|cetlib 3.01.02]] (%{color:green}new version%)
+  * [[cetlib_except:Release Notes#10104|cetlib_except 1.01.04]] (%{color:green}new version%)
+  * [[fhicl-cpp:Release Notes#40602|fhicl-cpp 4.06.02]] (%{color:green}new version%)
+  * [[messagefacility:Release Notes#20102|messagefacility 2.01.02]] (%{color:green}new version%)
 
   ###
   ### The following are lines that should be placed in the release notes
