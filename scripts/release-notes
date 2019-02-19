@@ -485,8 +485,8 @@ sub print_package_notes {
 
   my %suites = references_for_all_suites($package, $version);
   print "\n" if (scalar %suites);
-  while (my ($suite, $versions) = each %suites) {
-    print "* _${suite}_ suites:",suite_reference_string($suite, @$versions),"\n";
+  for my $suite_name (sort keys %suites) {
+    print "* _${suite_name}_ suites:",suite_reference_string($suite_name, @{$suites{$suite_name}}),"\n";
   }
   print "\n";
 }
