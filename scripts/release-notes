@@ -44,12 +44,12 @@ pod2usage(-exitval => 1, -verbose => 3) if $options->{help};
 
 help_packages() if $options->{"help-packages"};
 
-if ((scalar @ARGV) != 2) {
-  print STDERR "ERROR: Expected exactly two non-option arguments.\n";
+if ((scalar @ARGV) < 2) {
+  print STDERR "Error: Expected at least two non-option arguments.\n";
   pod2usage(-exitval => 2);
 }
 
-my ($pkg, $version) = @ARGV;
+my ($pkg, @versions) = @ARGV;
 
 my $only_package_notes = (!$options->{"series-notes"}) && (!$options->{"suite-notes"});
 
@@ -59,12 +59,14 @@ unless (system("ssh -q -o BatchMode=yes -o ConnectTimeout=5 p-$pkg\@cdcvs.fnal.g
     print STDERR "       or the appropriate permissions have not been setup.  Do you have a valid kerberos ticket?\n";
 }
 
-my $required_products = {};
-required_packages($pkg, $version, $required_products);
+foreach my $version (@versions) {
+    my $required_products = {};
+    required_packages($pkg, $version, $required_products);
 
-print_series_notes($pkg, $version) if ($options->{"series-notes"});
-print_suite_notes($pkg, $version, $required_products) if ($options->{"suite-notes"});
-print_package_notes($pkg, $version) if ($only_package_notes);
+    print_series_notes($pkg, $version) if ($options->{"series-notes"});
+    print_suite_notes($pkg, $version, $required_products) if ($options->{"suite-notes"});
+    print_package_notes($pkg, $version) if ($only_package_notes);
+}
 
 exit;
 
@@ -251,6 +253,14 @@ sub previous_version {
   return "not found";
 }
 
+sub suite_notes_page {
+  my ($package, $version) = @_;
+  my $lpkg = lc $package;
+  my $rversion = nosep_version(${version});
+  my $dot_version = dot_version(${version});
+  return "[[$lpkg:Release Notes ${rversion}|${dot_version}]]";
+}
+
 sub rpage {
   my ($package, $version) = @_;
   my $lpkg = lc $package;
@@ -320,7 +330,7 @@ sub suite_reference_string {
   my ($suite, @versions) = @_;
   return (scalar @versions) ?
     sprintf(' %s',
-            join(", ", map { if (!$_) { (); } else { rpage($suite, $_); } } sort by_version map { dot_version($_); } @versions)) :
+            join(", ", map { if (!$_) { (); } else { suite_notes_page($suite, $_); } } sort by_version map { dot_version($_); } @versions)) :
               '';
 }
 
