@@ -4,144 +4,58 @@
 #
 # cross-package tagger for art, critic, and gallery
 #
-# Requires MANAGER role on all packages to be tagged (including ART).
-#
+# Requires MANAGER role on all packages to be tagged (including art).
 #
 # Takes at least one version argument.
+#
+# This script does not require the tree of UPS dependencies to be
+# specified.  The 'supported_packages' array lists all supported
+# packages that are suitable for a cross-package tag, and the script
+# recurses through the UPS product dependencies from the
+# ups/product_deps files on the remote repositories at cdcvs.fnal.gov.
+#
+# A 'tagged_packages' variable is filled after each package tag
+# application to avoid duplicate tagging attempts.
 ########################################################################
+
 function version_bits() {
   local version=${1}
   echo "$version" | sed -e 's&^v\([0-9]\{1,\}\)_\([0-9]\{1,\}\)_\([0-9]\{1,\}\)\(.*\)$&10#\1 10#\2 10#\3 10#\4&'
 }
 
-# Given a package, what should I be looking for as the next package to
-# tag?
-#
 # Note that some packages have alternatives depending on what version of
 # the package is being examined.
-function next_package_for() {
-  local curpkg=${1}
-  local tag_type=${2}
-  local packages=()
-  case $curpkg in
-    critic)
-      if (( ${suite_version_bits[0]} > 1 )); then
-        packages+=(gallery art_root_io)
-      else
-        packages+=(art)
-      fi
+
+supported_packages=(art art_root_io gallery hep_concurrency cetlib cetlib_except cpp0x fhicl-cpp messagefacility canvas canvas_root_io critic)
+tagged_packages=()
+
+function package_for() {
+  local product=$1
+  case $product in
+      fhiclcpp)
+        echo "fhicl-cpp"
       ;;
-    art_root_io)
-      packages+=(art)
-      ;;
-    gallery)
-      if (( ${suite_version_bits[0]} > 1 )) || \
-        { (( ${suite_version_bits[0]} == 1 )) && (( ${suite_version_bits[1]} > 5 )); }; then
-        packages+=(canvas_root_io)
-      else
-        packages+=(canvas)
-      fi
-      ;;
-    art)
-      if (( ${suite_version_bits[0]} < 2 )); then
-        packages+=(messagefacility)
-      elif (( ${suite_version_bits[0]} == 2 )); then
-        if (( ${suite_version_bits[1]} >= 9 )); then
-          packages+=(canvas_root_io)
-        else
-          packages+=(canvas)
-        fi
-      elif (( ${suite_version_bits[0]} == 3 )); then
-        if (( ${suite_version_bits[1]} > 1 )); then
-          packages+=(canvas)
-        else
-          packages+=(canvas_root_io)
-        fi
-      fi
-      ;;
-    canvas_root_io)
-      packages+=(canvas)
-      ;;
-    canvas)
-      packages+=(messagefacility)
-      ;;
-    messagefacility)
-      packages+=(fhicl-cpp)
-      local want_hep_concurrency
-      case ${tag_type} in
-        art|critic)
-          # checking against art version.
-          if (( ${suite_version_bits[0]} > 2 )) || \
-               { (( ${suite_version_bits[0]} == 2 )) && \
-                   (( ${suite_version_bits[1]} >= 11 )); }; then
-            (( want_hep_concurrency = 1 ))
-          fi
-          ;;
-        gallery)
-          # Checking against gallery version.
-          if (( ${suite_version_bits[0]} > 1 )) || \
-               { (( ${suite_version_bits[0]} == 1 )) && \
-                   (( ${suite_version_bits[1]} >= 8 )); }; then
-            (( want_hep_concurrency = 1 ))
-          fi
-          ;;
-        *)
-          echo "ERROR: Unrecognized tag type \"${tag_type}\"!" 1>&2
-          exit 1
-      esac
-      if (( ${want_hep_concurrency:-0} )); then
-        packages+=(hep_concurrency)
-      fi
-      ;;
-    fhicl-cpp)
-      packages+=(cetlib)
-      ;;
-    cetlib)
-      case ${tag_type} in
-        art|critic)
-          # Checking against art version.
-          if (( ${suite_version_bits[0]} > 2 )) || \
-               { (( ${suite_version_bits[0]} == 2  )) && \
-                   (( ${suite_version_bits[1]} >= 6 )); }; then
-            packages+=(cetlib_except)
-          elif (( ${suite_version_bits[0]} < 1 )) || \
-                 { (( ${suite_version_bits[0]} == 1  )) && \
-                     (( ${suite_version_bits[1]} < 18 )); }; then
-            packages+=(cpp0x)
-          else
-            :
-          fi
-          ;;
-        gallery)
-          # Checking against gallery version.
-          if (( ${suite_version_bits[0]} > 1 )) || \
-               { (( ${suite_version_bits[0]} == 1 )) && \
-                   (( ${suite_version_bits[1]} > 3 )); } || \
-               { (( ${suite_version_bits[0]} == 1 )) && \
-                   (( ${suite_version_bits[1]} == 3 )) && \
-                   (( ${suite_version_bits[2]} > 8 )); }; then
-            packages+=(cetlib_except)
-          else
-            :
-          fi
-          ;;
-        *)
-          echo "ERROR: Unrecognized tag type \"${tag_type}\"!" 1>&2
-          exit 1
-      esac
-      ;;
-    cpp0x|cetlib_except|hep_concurrency)
-      # Leaves.
-      :
-      ;;
-    *)
-      echo "ERROR: unrecognized package \"${curpkg}\": don't know what's next!" 1>&2
-      exit 1
+      *)
+        echo "$product"
   esac
-  for pkg in "${packages[@]}"; do
-    printf "${curpkg}:${pkg} "
-  done
-  printf "\n"
+}
+
+function supported_package {
+    local pkg=$(package_for $1)
+    for p in "${supported_packages[@]}"
+    do
+        [[ "$p" == "$pkg" ]] && return
+    done
+    false
+}
+
+function already_tagged_package {
+    local pkg=$(package_for $1)
+    for p in "${tagged_packages[@]}"
+    do
+        [[ "$p" == "$pkg" ]] && return
+    done
+    false
 }
 
 function ensure_gitconfig() {
@@ -166,14 +80,6 @@ EOF
     fi
 }
 
-function ptag() {
-    local package=$1
-    local tag=$2
-    local pv=$3
-    printf "Tagging version $pv of $package with cross-package tag $tag: "
-    ssh p-${package}@cdcvs.fnal.gov "cd '/cvs/projects/${package}' && `maybe_tag \"$tag\" \"${package}\" \"$pv\"`"
-}
-
 function must_tag() {
   local package=${1}
   local pkg_version=${2}
@@ -194,17 +100,30 @@ function must_tag() {
         exit 1
     esac
   fi
-}
+  tagged_packages+=($package)
 
-function product_for() {
-  local package=$1
-  case $package in
-      fhicl-cpp)
-        echo "fhiclcpp"
-      ;;
-      *)
-        echo "$package"
-  esac
+  # Now recurse through dependencies as specified in the ups/product_deps file
+  products=`ssh p-${package}@cdcvs.fnal.gov "cd /cvs/projects/${package}; git cat-file -p ${pkg_version}:ups/product_deps | grep -v '^[[:space:]]*\$' | sed -n '/^product[[:space:]]\\+.*/,/^end_product_list[[:space:]]*\$/{//b;p}'"`
+
+  IFS=$'\n'
+  regex="^[[:space:]]*([[:alnum:]_]+)[[:space:]]+(v[[:alnum:]_]+).*"
+  for p in $products; do
+      if [[ $p =~ $regex ]]
+      then
+          product=${BASH_REMATCH[1]}
+          package=$(package_for $product)
+          $(already_tagged_package $package) && continue
+
+          version=${BASH_REMATCH[2]}
+          if supported_package $package
+          then
+              echo "Tagging version $version of $package with cross-package tag $tag"
+              must_tag $package $version $tag
+          fi
+      fi
+  done
+  unset IFS
+
 }
 
 function get_version() {
@@ -212,8 +131,7 @@ function get_version() {
   local in_pkg=${2}
   local tag=${3}
   local url="https://cdcvs.fnal.gov/redmine/projects/${in_pkg}/repository/raw/ups/product_deps?rev=${tag}"
-  wget --no-check-certificate -q -O - $url | \
-    sed -nEe 's/^[ 	]*'"${wanted_pkg}"'[ 	]+(v[^ 	]*).*$/\1/p'
+  ssh p-${in_pkg}@cdcvs.fnal.gov "cd /cvs/projects/${in_pkg}; git cat-file -p ${tag}:ups/product_deps | sed -nEe 's/^[[:space:]]*'\"${wanted_pkg}\"'[[:space:]]+(v[[:alnum:]_]+).*$/\1/p'"
 }
 
 prog=${0##*/}
@@ -272,8 +190,9 @@ fi
 tag_msg='$tag_type suite cross-package tag'
 
 while [[ -n "$1" ]]; do
-  pkg_version=$1
-  pkg_version_bits=($(version_bits ${pkg_version}))
+  tagged_packages=()
+  top_pkg_version=$1
+  top_pkg_version_bits=($(version_bits ${top_pkg_version}))
   shift
   ensure_gitconfig $tag_type
 
@@ -283,7 +202,7 @@ while [[ -n "$1" ]]; do
       suite_name=ART_SUITE
       ;;
     critic)
-      if (( ${pkg_version_bits[0]} > 1 )); then
+      if (( ${top_pkg_version_bits[0]} > 1 )); then
         suite_name=CRITIC_SUITE
       else
         suite_name=ART_SUITE
@@ -300,39 +219,23 @@ while [[ -n "$1" ]]; do
   esac
 
   # Get the tag list and find the one we want.
-  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep '^'${pkg_version}'$'"`
-  if [[ $tag_list != $pkg_version ]]; then
-    echo "ERROR: Unable to find $tag_type tag ${pkg_version}" 1>&2
+  tag_list=`ssh p-${tag_type}@cdcvs.fnal.gov "cd /cvs/projects/${tag_type} && git tag | grep '^'${top_pkg_version}'$'"`
+  if [[ $tag_list != $top_pkg_version ]]; then
+    echo "ERROR: Unable to find $tag_type tag ${top_pkg_version}" 1>&2
     exit 1
   fi
   # Critic is a special case: we may need to check ups/product_deps for the
   # art release.
-  if [[ $tag_type == "critic" ]] && (( ${pkg_version_bits[0]} < 2 )); then
+  echo
+  if [[ $tag_type == "critic" ]] && (( ${top_pkg_version_bits[0]} < 2 )); then
     echo "Checking critic for art version ..."
-    suite_version=$(get_version art critic ${pkg_version})
+    suite_version=$(get_version art critic ${top_pkg_version})
   else
-    suite_version=${pkg_version}
+    suite_version=${top_pkg_version}
   fi
   suite_version_bits=($(version_bits ${suite_version}))
 
-  # Go down the dependency stack and tag each package.
+  # Recurse through the dependency stack and tag each package.
   echo "Tagging ${tag_type} at ${suite_name}_${suite_version}"
-  must_tag ${tag_type} ${pkg_version} "${suite_name}_${suite_version}"
-  packages=($(next_package_for ${tag_type} ${tag_type}))
-  while (( ${#packages[@]} )); do
-    in_pkg=${packages[0]%:*}
-    package=${packages[0]#*:}
-    packages=("${packages[@]:1}")
-    product=$(product_for "$package")
-    pv=$(get_version ${product} ${in_pkg} "${suite_name}_${suite_version}")
-    if [[ -n "$pv" ]]; then
-      echo "Found $package tag $pv corresponding to $tag_type tag $suite_version."
-    else
-      echo "Could not find tag for package $package corresponding to $tag_type tag $suite_version." 1>&2
-      continue
-    fi
-    ensure_gitconfig $package
-    ptag "${package}" "${suite_name}_${suite_version}" "${pv}"
-    packages+=($(next_package_for ${package} ${tag_type}))
-  done
+  must_tag ${tag_type} ${top_pkg_version} "${suite_name}_${suite_version}"
 done
