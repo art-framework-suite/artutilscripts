@@ -397,6 +397,16 @@ case ${qual_set} in
      squal=s74
      d14_ok=false
   ;;
+  s78-e17)
+     basequal=e17
+     squal=s78
+     d16_ok=false
+  ;;
+  s78-c2)
+     basequal=c2
+     squal=s78
+     d14_ok=false
+  ;;
   s79-e15)
      basequal=e15
      squal=s79
