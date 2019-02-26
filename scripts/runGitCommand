@@ -26,6 +26,9 @@ then
     exit 1
 fi
 
+shift
+[[ "$#" == "0" ]] && options="" || options="${@}"
+
 thisdir=$PWD
 
 # find the directories
@@ -44,14 +47,14 @@ done
 
 for REP in $pkglist
 do
-   echo 
-   echo "${REP}: git ${gitcmd}"
+   echo
+   echo "${REP}: git ${gitcmd} ${options}"
    cd ${thisdir}/${REP} || exit 1
-   git ${gitcmd} 
+   git ${gitcmd} ${options}
    okflow=$?
    if [ ! ${okflow} ]
    then
-      echo "${REP} git ${gitcmd} failure: ${okflow}"
+      echo "${REP} git ${gitcmd} ${option} failure: ${okflow}"
       exit 1
    fi
 done
