@@ -126,7 +126,7 @@ echo "begin build"
 echo
 cd ${blddir} || exit 1
 set -x
-./buildFW -t -b ${qual_set} ${blddir} prof lxml-${version} || \
+./buildFW -t -b ${qual_set} -l ${pyqual} ${blddir} prof lxml-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
