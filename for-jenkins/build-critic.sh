@@ -184,6 +184,47 @@ echo
    exit 1 
  }
 
+# find art, gallery, and canvas versions
+artver=`ls art-cfg* | cut -f3 -d"-" | sed -e 's/\./_/g'`
+canver=`ls canvas_base-cfg* | cut -f3 -d"-" | sed -e 's/\./_/g'`
+galver=`ls gallery-cfg* | cut -f3 -d"-" | sed -e 's/\./_/g'`
+
+# generate canvas manifests
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "canvas_base-v${canver}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+   exit 1 
+ }
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "canvas_product_stack-v${canver}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+   exit 1 
+ }
+# generate art manifests
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "art-v${artver}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+   exit 1 
+ }
+# generate gallery manifests
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "gallery-v${galver}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+   exit 1 
+ }
+
 echo
 echo "move files"
 echo
