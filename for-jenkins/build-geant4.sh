@@ -8,7 +8,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORKSPACE=<workspace> GVER=<artg4tk version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
+       env WORKSPACE=<workspace> GVER=<geant4 version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 EOF
 }
 
@@ -32,30 +32,7 @@ qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
-  e1[02457]) 
-    basequal=${qual_set}
-    ;;
-  e14-cl23)
-    basequal=e14
-    localqual="-l cl23"
-    ;;
-  e15-cl23)
-    basequal=e15
-    localqual="-l cl23"
-    ;;
-  c2-cl23)
-    basequal=c2
-    localqual="-l cl23"
-    ;;
-  e15-cl24)
-    basequal=e15
-    localqual="-l cl24"
-    ;;
-  c2-cl24)
-    basequal=c2
-    localqual="-l cl24"
-    ;;
-  c2)
+  e[679]|e1[0-9]|c[0-9])
     basequal=${qual_set}
     ;;
   *)
