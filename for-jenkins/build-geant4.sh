@@ -9,6 +9,7 @@ usage()
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
        env WORKSPACE=<workspace> GVER=<geant4 version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
+       Optional LQUAL=none will disable qt and mt builds
 EOF
 }
 
@@ -29,6 +30,7 @@ OPTIND=1
 working_dir=${WORKSPACE}
 version=${GVER}
 qual_set="${QUAL}"
+lqual="${LQUAL}"
 build_type=${BUILDTYPE}
 
 case ${qual_set} in
@@ -115,14 +117,16 @@ pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
 pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
 buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
-if [ -z "${localqual}" ]; then
+if [ -z "${lqual}" ]; then
    uqual="-l us"
    mtqual="-l mt"
    qtqual="-l qt"
+elif [[ "${lqual}" == "none" ]]; then
+   localqual=""
 else
-   uqual="${localqual}:us"
-   mtqual="${localqual}:mt"
-   qtqual="${localqual}:qt"
+   uqual="${lqual}:us"
+   mtqual="${lqual}:mt"
+   qtqual="${lqual}:qt"
 fi
 
 set -x
@@ -140,24 +144,26 @@ echo
   exit 1 
 }
 
-# multi threaded option
- ${buildFW} -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
-{ mv ${blddir}/*.log  $WORKSPACE/copyBack/
-  mv ${blddir}/*source* ${srcdir}/
-  mv ${blddir}/*noarch* ${srcdir}/
-  mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-  exit 1 
-}
+if [[ "${lqual}" != "none" ]]; then
+  # multi threaded option
+   ${buildFW} -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
+    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+    exit 1 
+  }
 
-# QT on SL
-if [[ ${flvr} == sl* ]] && [[ ${basequal} == e* ]]; then
- ${buildFW} -t -b ${basequal} ${qtqual} ${blddir} ${build_type} geant4-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   mv ${blddir}/*source* ${srcdir}/
-   mv ${blddir}/*noarch* ${srcdir}/
-   mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-   exit 1 
- }
+  # QT on SL
+  if [[ ${flvr} == sl* ]] && [[ ${basequal} == e* ]]; then
+   ${buildFW} -t -b ${basequal} ${qtqual} ${blddir} ${build_type} geant4-${version} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     mv ${blddir}/*source* ${srcdir}/
+     mv ${blddir}/*noarch* ${srcdir}/
+     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+     exit 1 
+   }
+  fi
 fi
 
 echo
