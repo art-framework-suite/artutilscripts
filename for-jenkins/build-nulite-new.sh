@@ -64,6 +64,9 @@ for onequal in "${quals[@]}"; do
     e[679]|e1[0-9]|c[0-9])
       basequal=${onequal}
       ;;
+    s7[0-9]|s8[0-9])
+      squal=${onequal}
+      ;;
     *)
       labels+=${onequal}
   esac
@@ -178,6 +181,13 @@ echo
 (( ${#labels[@]} > 0 )) && lopt=-l
 "${buildFW}" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "nulite_base-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+   exit 1 
+ }
+"${buildFW}" -t -b "${basequal}" -s ${squal} \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "nulite-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
@@ -188,6 +198,7 @@ echo
 echo "move files"
 echo
 mv "${blddir}/"*source* "${srcdir}/"
+mv ${blddir}/g*noarch* ${srcdir}/
 mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
 mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
 echo
