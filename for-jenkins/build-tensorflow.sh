@@ -121,8 +121,9 @@ echo
 cfgfile=tensorflow-cfg-${dotver}
 echo "# tensorflow and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v5_2_0" >> ${cfgfile}
-echo "do_build cmake v3_9_0" >> ${cfgfile}
+echo "check_ups v6_0_7" >> ${cfgfile}
+echo "do_build cmake v3_9_2" >> ${cfgfile}
+echo "do_build cmake v3_10_1" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
