@@ -30,6 +30,7 @@ working_dir=${WORKSPACE}
 version=${CVER}
 qual_set="${QUAL}"
 ##build_type=${BUILDTYPE}
+pylabel="${LABEL}"
 
 d14_ok=true
 d16_ok=true
@@ -105,6 +106,10 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
+if [[ ${pylabel} != "" ]]; then
+  label="-l ${pylabel}"
+fi
+
 set -x
 
 srcdir=${working_dir}/source
@@ -126,7 +131,7 @@ echo "begin build"
 echo
 for build_type in prof debug
 do
-./buildFW -t -b ${qual_set} ${blddir} ${build_type} caffe-${version} || \
+./buildFW -t -b ${qual_set} ${label} ${blddir} ${build_type} caffe-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
