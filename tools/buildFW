@@ -75,6 +75,8 @@
 #
 # * Expect to have access to the following useful functions:
 #
+#   * btopt -- translate the current build_type to -d, -p or -o.
+#
 #   * maybe_build_gcc -- Build GCC, if appropriate.
 #
 #   * maybe_build_other_compilers -- Build other compilers as
@@ -92,6 +94,12 @@
 #   * version_greater <version> <version-ref> -- returns success if $1 > $2
 #     (vN_N_N).
 #
+#   * sorted_versions <version>+ -- prints arguments in ascending
+#     version order.
+#
+#   * latest_version <version>+ -- returns the highest-numbered version
+#     of the list provided
+#
 #   * do_build -- Build a package (calls prep_build internally).
 #
 #   * build_bundle -- Build the named nested bundle.
@@ -107,9 +115,10 @@
 #   * build_noarch -- Build a noarch package i.e. attempt to pull and
 #     unwind only.
 #
-#   * build_cet -- Build a package with cetbuildtools.
+#   * build_cet -- Build a package with cetbuildtools / cetmodules.
 #
-#   * build_cet_null -- Build a noarch package with cetbuildtools.
+#   * build_cet_null -- Build a noarch package with cetbuildtools
+#     (synonym for build_cet -f NULL).
 #
 # For each product to be built, there must be a defined function
 # build_<product>. This function should be defined in the file
@@ -189,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 3.05.10"
+  echo "$(basename ${0}) 4.00.00"
 }
 
 ########################################################################
@@ -209,6 +218,117 @@ function set_ncores() {
   esac
   (( half=${result}/2 ))
   export CETPKG_J=${CETPKG_J:-${half}}
+}
+
+function btopt() {
+  local btopt
+  case ${build_type} in
+    "-")
+      build_type=""
+      ;;
+    debug)
+      btopt=-d
+      ;;
+    opt)
+      btopt=-o
+      ;;
+    prof)
+      btopt=-p
+      ;;
+    *)
+      echo "ERROR: Unrecognized build type \"${build_type}\"." 1>&2
+      exit 1
+  esac
+  echo ${btopt}
+}
+
+function sorted_versions() {
+  eval local versions=("${@}")
+  perl -e 'use strict;
+# Sort order:
+#
+# alpha[[-_]NN] (alpha releases);
+# beta[[-_]NN] (beta releases);
+# rc[[-_]NN] or pre[[-_]NN] (prereleases);
+# <empty>;
+# p[-_]NN or patch[[-_]NN] (patch releases);
+# Anything else.
+sub parse_version_extra {
+  my $vInfo = shift;
+  # Swallow optional _ or - separator to 4th field.
+  $vInfo->{micro}=~ m&^(\d+)[-_]?((.*?)[-_]?(\d*))$&o;
+  $vInfo->{micro} = ${1};
+  my ($extra, $etext, $enum) = (${2} || "", ${3} || "", ${4} || -1);
+  if (not $etext) {
+    $vInfo->{extra_type} = 0;
+  } elsif ($etext eq "patch" or ($enum >= 0 and $etext eq "p")) {
+    $vInfo->{extra_type} = 1;
+  } elsif ($etext eq "rc" or
+           $etext eq "pre") {
+    $vInfo->{extra_type} = -1;
+    $etext = "pre";
+  } elsif ($etext eq "beta") {
+    $vInfo->{extra_type} = -2;
+  } elsif ($etext eq "alpha") {
+    $vInfo->{extra_type} = -3;
+  } else {
+    $vInfo->{extra_type} = 2;
+  }
+  $vInfo->{extra_num} = $enum;
+  $vInfo->{extra_text} = $etext;
+}
+
+sub parse_version_string {
+  my $dv = shift || "";
+  $dv =~ s&^\s*\"([^"]+)\".*$&${1}&o;
+  $dv =~ s&^v&&o;
+  my $result = {};
+  if ($dv) {
+    @{$result}{qw(major minor micro)} = split /[_.]/, $dv, 3;
+    parse_version_extra($result);
+  } else {
+    @{$result}{qw(major minor micro extra_type extra_text extra_num)} =
+      (-1, -1, -1, 0, "", -1);
+  }
+  return $result;
+}
+
+sub by_version {
+  # Requires dot versions.
+  my $vInfoA = parse_version_string($a || shift);
+  my $vInfoB = parse_version_string($b || shift);
+  return
+    $vInfoA->{major} <=> $vInfoB->{major} ||
+      $vInfoA->{minor} <=> $vInfoB->{minor} ||
+        $vInfoA->{micro} <=> $vInfoB->{micro} ||
+          $vInfoA->{extra_type} <=> $vInfoB->{extra_type} ||
+            $vInfoA->{extra_text} cmp $vInfoB->{extra_text} ||
+              $vInfoA->{extra_num} <=> $vInfoB->{extra_num};
+}
+
+1;
+
+print join(" ", sort by_version @ARGV), "\n";
+' "${versions[@]}"
+}
+
+########################################################################
+# version_greater
+#
+# Compare two UPS version strings and return success if the first is
+# greater.
+function version_greater() {
+  eval local sorted_versions=($(sorted_versions "${@}"))
+  [[ "${sorted_versions[0]}" != "${1}" ]]
+}
+
+########################################################################
+# latest_version
+#
+# Print the highest version number of the ones provided.
+function latest_version() {
+  eval local sorted_versions=($(sorted_versions "${@}"))
+  echo ${sorted_versions[-1]}
 }
 
 ########################################################################
@@ -300,7 +420,7 @@ function prep_build() {
   fi
   [[ -n "${2}" ]] && shift
   pdotver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
-  logfile=${logdir}/build_${pname}-${pver}-${flvr}${tarquals:+-${tarquals}}.log
+  logfile=${logdir}/build_${pname}-${pver}-${curr_flvr:-${flvr}}${tarquals:+-${tarquals}}.log
   if [[ "${curr_flvr}" == "NULL" ]]; then
     pkgtar=${pname}-${pdotver}-noarch${tarquals:+-${tarquals}}.tar.bz2
   else
@@ -316,7 +436,7 @@ function prep_build() {
     fi
   else
     if (( ${no_binary_download:-0} )) && ! (( ${pull_only:-0} )); then
-      echo "INFO: Will not attempt to download ${pname} ${pver}${pquals} from SciSoft."
+      echo "INFO: Will not attempt to download binary package for ${pname}${pver:+ ${pver}}${pquals} from SciSoft."
     else
       pull_product ${pname} ${pver} ${pkgtar}
     fi
@@ -355,7 +475,14 @@ function prep_build() {
 # Take a colon-separated list of qualifiers and print them rearranged in
 # alphabetical order.
 function sort_quals() {
-  printf "${1}" | tr ':' '\n' | sort | tr '\n' ':' | sed -e 's/:$//'
+  local OFS=$IFS
+  IFS=:
+  local quals=(${1})
+  IFS=$'\n'
+  local sorted=($(sort <<<"${quals[*]}"))
+  IFS=:
+  echo "${sorted[*]}"
+  IFS=$OFS
 }
 
 ########################################################################
@@ -399,13 +526,20 @@ function passfail() {
   if (( ${status} == 0)); then # Success!
     (( ${no_manifest:-0} )) || add_to_manifest
   else
-    cat 1>&2 <<EOF
-Build of ${pname} ${pver}${pquals} failed with status ${status} -- please examine:
+    echo "Build of ${pname} ${pver}${pquals} failed with status ${status}." 1>&2
+    if [[ -s "${logfile}" ]]; then
+      cat 1>&2 <<EOF
+Please examine:
 
   ${logfile}
 
 and correct deficiencies before attempting to restart the build.
 EOF
+    else
+      cat 1>&2 <<EOF
+Pre-build failure: see messages above for failure indication.
+EOF
+    fi
     exit ${status}
   fi
 }
@@ -418,10 +552,6 @@ function add_to_manifest() {
   if [[ -n "${maketar}" ]]; then
     dotpver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
     local tarfile=$({ ls -1t "${product_topdir}/${pname}-${dotpver}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
-#    if [ "${pname}" = "genie_phyopt" ] || [ "${pname}" = "genie_xsec" ]
-#    then
-#      local tarfile=$({ ls -1t "${product_topdir}/${pname}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
-#    fi
     if [[ -f "${tarfile}" ]]; then
       tarfile=$(basename "${tarfile}")
     else
@@ -490,16 +620,18 @@ function maybe_report_time() {
   local end=$(date +%s)
   local dur h m s
   (( dur = end - start ))
-  if (( dur > 1 )); then
+  printf "INFO: Dealt with $product $version in "
+  if (( dur > 0 )); then
     (( h = dur / 3600 ))
     (( dur -= h * 3600 ))
     (( m = dur / 60 ))
     (( s = dur - m * 60 ))
-    printf "INFO: Dealt with $product $version in "
     if (( h > 0 )); then
       printf "${h}:"
     fi
-    printf "%02d:%02d\n" ${m} ${s}
+    printf "%02d:%02d.\n" ${m} ${s}
+  else
+    echo "<1s."
   fi
 }
 
@@ -697,7 +829,7 @@ function prep_pull() {
     tarquals=""
   fi
   [[ -n "${2}" ]] && shift
-  logfile=${logdir}/build_${pname}-${pver}-${flvr}${tarquals:+-${tarquals}}.log
+  logfile=${logdir}/build_${pname}-${pver}-${curr_flvr:-${flvr}}${tarquals:+-${tarquals}}.log
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
     if (( ${force:-0} )); then
       echo "INFO: Product ${pname} ${pver}${pquals} exists and will be rebuilt."
@@ -797,19 +929,8 @@ function do_pull_detail() {
   local product=${1}; shift
   local version=${1}; shift
   local xqual=${1}
-  local fullqual
-  if [ -z ${xqual} ]; then
-    qualdir=""
-    fullqual=""
-  else
-    if (( ${no_build_type:-0} == 0 )); then
-      qualdir="-${xqual}-${build_type}"
-      fullqual="${xqual}:${build_type}"
-    else
-      qualdir="-${xqual}"
-      fullqual="${xqual}"
-    fi
-  fi
+  local qualdir="${xqual:+-${xqual}}${build_type:+${xqual:+-}${build_type}}"
+  local fullqual="${xqual}${build_type:+${xqual:+:}${build_type}}"
   prep_pull "${farg[@]}" ${product} ${version} ${fullqual} || return 0
   cd ${product_topdir}
   dotversion=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
@@ -856,7 +977,6 @@ EOF
       fi
     fi
     mydist=http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
-    ##mydist=http://oink.fnal.gov/distro/packages/${product}/${mytar}
     local mytar_alt=${mytar/sl7/slf7}
     local mydist_alt=${mydist/sl7/slf7}
     curl --fail --silent --location --insecure -O ${mydist}  || \
@@ -884,122 +1004,32 @@ EOF
 # bootstrap_cet
 #
 # Get the source for a cet package and unwind it.
+#
+# Sets global variables cet_sourcedir and cet_builddir for use downstream
 function bootstrap_cet() {
   local cetprod=$1
   local cetver=$2
   local project=${3:-${cetprod}}
-  (( $(ls -1A "${product_topdir}/${cetprod}/${cetver}/src" 2>/dev/null | wc -l) == 0 )) || return 0;
-  echo "INFO: Bootstrapping ${cetprod} ${cetver} from project ${project}."
-  mkdir -p "${product_topdir}/${cetprod}/${cetver}" || \
-   { echo "ERROR: Could not create product directory for ${cetprod} ${cetver}" 1>&2; exit 1; }
-  cd "${product_topdir}/${cetprod}/${cetver}" || \
-   { echo "ERROR: Could not change to product directory for ${cetprod} ${cetver}" 1>&2; exit 1; }
-  mkdir -p src tar || \
-   { echo "ERROR: Could create necessary directories in ${cetprod}/${cetver}" 1>&2; exit 1; }
-  cd tar
+  local buildFW_stem="${product_topdir}/${cetprod}/${cetver}-buildFW"
+  cet_sourcedir="${buildFW_stem}/src"
+  cet_builddir="${buildFW_stem}/build"
+  local tardir="${buildFW_stem}/tar"
+  (( $(ls -1A "${cet_sourcedir}" 2>/dev/null | wc -l) == 0 )) || return 0;
+  echo "INFO: Bootstrapping source for ${cetprod} ${cetver} from FNAL Redmine project ${project}."
+  mkdir -p "${cet_sourcedir}" "${tardir}" || \
+   { echo "ERROR: Could create necessary directories in ${buildFW_stem}" 1>&2; return 1; }
+  cd "${tardir}"
   curl --fail --silent --location --insecure \
    "http://cdcvs.fnal.gov/cgi-bin/git_archive.cgi/cvs/projects/${project}.${cetver}.tbz2" \
    > "${cetprod}.${cetver}.tbz2" || \
-   { echo "ERROR: Unable to obtain source from Redmine for ${cetprod} ${cetver}" 1>&2; exit 1; }
-  cd ../src
-  tar xf "../tar/${cetprod}.${cetver}.tbz2" || \
-   { echo "ERROR: Unable to unpack source archive ${product_topdir}/${cetprod}/${cetver}/tar/${cetprod}.${cetver}.tbz2" 1>&2
-     ( cd .. && rm -rf src )
-     exit 1;
+    { echo "ERROR: Unable to obtain source from Redmine for ${cetprod} ${cetver}" 1>&2
+    rm -f "${cetprod}.${cetver}.tbz2"; return 1; }
+  cd "${cet_sourcedir}"
+  tar xf "${tardir}/${cetprod}.${cetver}.tbz2" || \
+   { echo "ERROR: Unable to unpack source archive ${tardir}/${cetprod}.${cetver}.tbz2" 1>&2
+     ( cd / && rm -rf "${cet_sourcedir}" )
+     return 1;
    }
-}
-
-########################################################################
-# build_with_cmake_detail
-#
-# Actually ensure the presence of a particular support package (wrapped
-# to ensure good pass-fail semantics).
-function build_with_cmake_detail() {
-  while getopts :f:q:v: OPT; do
-    case $OPT in
-      f)
-        local farg=(-f "$OPTARG")
-        ;;
-      q)
-        local full_quals="${OPTARG}"
-        ;;
-      v)
-        local cmake_ver="${OPTARG}"
-        ;;
-      *)
-        echo "Unrecognized option $OPT" 1>&2
-        echo "usage: ${FUNCNAME} [-f ARG] [-q ARG] [-v ARG] [--] ARGS..." 1>&2
-        exit 2
-    esac
-  done
-  shift $(( OPTIND - 1 ))
-  OPTIND=1
-  local cetprod=${1}; shift
-  local cetver=${1}; shift
-  local compext=.bz2
-  bootstrap_cet ${cetprod} ${cetver} || return $?
-  prep_build "${farg[@]}" ${cetprod} ${cetver} ${full_quals} || return 0
-  local sourcedir="${product_topdir}/${pname}/${pver}/src"
-  local builddir="${product_topdir}/${pname}/${pver}/build/"
-  if [[ -z "${cmake_ver}" ]]; then
-    cmake_ver=v3_2_1
-    cat 1>&2 <<EOF
-WARNING: CMake version not specified to build_with_cmake:
-         default (${cmake_ver}) may not work.
-         Specify with build_with_cmake -v @CMAKE_VERSION@ in your
-         buildcfg file.
-EOF
-  fi
-  if ups exist cmake ${cmake_ver} >/dev/null 2>&1; then
-    setup cmake ${cmake_ver}
-  else
-   echo "ERROR: Unable to setup cmake ${cmake_ver}"
-   return 1
-  fi
-  mkdir -p "${builddir}" || \
-   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; return 1; }
-  echo "INFO: Installing ${cetprod} ${cetver}."
-  ( cd ${builddir} && \
-    cmake -DCMAKE_INSTALL_PREFIX="${product_topdir}" "${@}" "${sourcedir}" || \
-      exit $?
-    make install || exit $?
-    if [[ -n "${maketar}" ]]; then
-      make package && \
-       mv "${pname}-"*.tar${compext} "${product_topdir}"
-    fi
-  ) > "${logfile}" 2>&1
-}
-
-########################################################################
-# build_with_cmake
-#
-# build a package with cmake directly
-# e.g., cosmosis_ups
-function build_with_cmake() {
-  while getopts :f:q:v: OPT; do
-    case $OPT in
-      f)
-       local farg=(-f "$OPTARG")
-       ;;
-      q)
-       local qarg=(-q "$OPTARG")
-       ;;
-      v)
-       local varg=(-v "$OPTARG")
-       ;;
-      *)
-        echo "usage: ${FUNCNAME} [-f ARG] [-q ARG] [-v ARG] [--] ARGS..."
-        exit 2
-    esac
-  done
-  shift $(( OPTIND - 1 ))
-  OPTIND=1
-  local cetprod=${1}
-  local cetver=${2}
-  in_manifest ${cetprod} ${cetver} && return
-  local start=$(date +%s)
-  build_with_cmake_detail "${farg[@]}" "${qarg[@]}" "${varg[@]}" "${@}"; passfail
-  maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
 ########################################################################
@@ -1030,20 +1060,24 @@ function ensure_support_package_detail() {
   else
     compext=.bz2
   fi
-  bootstrap_cet ${cetprod} ${cetver} || return $?
+  local product_stem="${product_topdir}/${cetprod}/${cetver}"
+  mkdir -p "${product_stem}" || \
+    { echo "ERROR: Could not create product directory ${product_stem} for ${cetprod} ${cetver}" 1>&2; exit 1; }
   prep_build -p "${farg[@]}" ${cetprod} ${cetver} || return 0
-  local sourcedir="${product_topdir}/${pname}/${pver}/src"
-  local builddir="${product_topdir}/${pname}/${pver}/build/"
-  mkdir -p "${builddir}" || \
-   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; return 1; }
+  bootstrap_cet ${cetprod} ${cetver} || return $?
+  mkdir -p "${cet_builddir}" || \
+   { echo "ERROR: Unable to make build directory ${cet_builddir}" 1>&2; return 1; }
   echo "INFO: Installing ${cetprod} ${cetver}."
-  ( cd ${builddir} && \
-    . ${sourcedir}/ups/setup_for_development || exit $?
-    cmake -DCMAKE_INSTALL_PREFIX="${product_topdir}" "${sourcedir}" || exit $?
+  ( cd ${cet_builddir} || exit $?
+    [[ -f "${cet_sourcedir}/ups/setup_for_development" ]] && \
+      { . "${cet_sourcedir}/ups/setup_for_development" || exit $?; }
+    cmake -DCMAKE_INSTALL_PREFIX="${product_topdir}" "${cet_sourcedir}" || exit $?
     make install || exit $?
     if [[ -n "${maketar}" ]]; then
       make package && \
        mv "${pname}-"*.tar${compext} "${product_topdir}"
+    else
+      : # Needed to avoid tripping the fail detector.
     fi
   ) > "${logfile}" 2>&1
 }
@@ -1083,7 +1117,7 @@ function ensure_support_package() {
     fi
   else
    if (( ${no_binary_download:-0} )); then
-     echo "INFO: Will not attempt to download ${cetprod} ${cetver} from SciSoft."
+     echo "INFO: Will not attempt to download binary package for ${cetprod} ${cetver} from SciSoft."
    else
      pull_product ${cetprod} ${cetver} ${cettar}
    fi
@@ -1114,7 +1148,7 @@ function ensure_cetpkgsupport() {
   ensure_support_package -f NULL cetpkgsupport ${cetpkgver}
   if version_greater "${current_cetpkgsupport}" ${cetpkgver}; then
     # Current cetpkgsupport is later than the one we want to declare current.
-    echo "WARNING: not declaring old cetpkgsupport ${cetpkgver} current.x"
+    echo "WARNING: not declaring old cetpkgsupport ${cetpkgver} current."
     echo "         Execute ups declare -c cetpkgsupport ${cetpkgver} manually."
     return
   elif ! version_greater ${cetpkgver} "${current_cetpkgsupport}"; then
@@ -1132,11 +1166,81 @@ function ensure_cetpkgsupport() {
 #
 # Make sure we have the specified version(s) of cetbuildtools available.
 function ensure_cetbuildtools() {
-  local version
   while [[ -n "${1}" ]]; do
     ensure_support_package -f NULL cetbuildtools "${1}"
     shift
   done
+}
+
+function build_cmake_package() {
+  local cbt
+  local compext=.bz2
+  case ${build_type} in
+    debug)
+      cbt=Debug
+      ;;
+    opt)
+      cbt=Release
+      ;;
+    *)
+      cbt=RelWithDebInfo
+  esac
+  ( cd "${cet_builddir}" || exit $?
+    setup cmake ${buildFW_cmake_version} || exit $?
+    [[ -n "${buildFW_cetmodules_version}" ]] && { setup cetmodules ${buildFW_cetmodules_version} || exit $?; }
+    cmake -DCMAKE_BUILD_TYPE=${cbt} -DCMAKE_INSTALL_PREFIX="${product_topdir}" \
+      "${cmake_args[@]}" "${cet_sourcedir}" "$@" || exit $?
+    make -j${CETPKG_J} || exit $?
+    (( ${notest:-0} == 0 )) && { ctest -j${CETPKG_J} || exit $?; }
+    make -j${CETPKG_J} install || exit $?
+    if [[ -n "${maketar}" ]]; then
+      make -j${CETPKG_J} package && \
+       mv "${pname}-"*.tar${compext} "${product_topdir}"
+    else
+      : # Needed to avoid tripping the fail detector.
+    fi
+  ) > ${logfile} 2>&1
+}
+
+function build_cetmodules_package() {
+  eval local buildFW_cetmodules_version=($(ups list -a cetmodules -K VERSION))
+  buildFW_cetmodules_version=$(latest_version "${buildFW_cetmodules_version[@]}")
+  if [[ -z "${buildFW_cetmodules_version}" ]]; then
+    echo "ERROR: Attempting to build a cetmodules package without an available UPS package for cetmodules." 1>&2
+    exit 1
+  fi
+  build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
+}
+
+function build_cetbuildtools_package() {
+  local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
+                            ${cet_sourcedir}/ups/product_deps 2>/dev/null)
+  [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
+
+  local bti
+  local testarg
+  if [[ -n "${maketar}" ]]; then
+    if (( ${notest:-0} == 0 )); then
+      bti=-A
+      testarg=-R
+    else
+      bti=-ip
+    fi
+  else
+    bti=-i
+    if (( ${notest:-0} == 0 )); then
+      testarg=-R
+    fi
+  fi
+  ( cd "${cet_builddir}"
+    source "${cet_sourcedir}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
+    buildtool -c -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
+    if [[ -n "${maketar}" ]]; then
+       mv "${pname}-"*.tar.bz2 "${product_topdir}"
+    else
+      : # Needed to avoid tripping the fail detector.
+    fi
+  ) > ${logfile} 2>&1
 }
 
 ########################################################################
@@ -1145,81 +1249,20 @@ function ensure_cetbuildtools() {
 # Actually build a CET package (wrapped to ensure good pass-fail
 # semantics).
 function build_cet_detail() {
-  while getopts :p:n OPT; do
-    case $OPT in
-      n)
-        (( notest=1 ))
-        ;;
-      p)
-        local project="$OPTARG"
-        ;;
-      *)
-        echo "usage: ${0##*/} [-p <project>] [--] product version basequal"
-        exit 2
-    esac
-  done
-  shift $(( OPTIND - 1 ))
-  OPTIND=1
-  
-  local cetprod=$1
-  local cetver=$2
-  local basequal=$3
-  local quals
-  if [[ -z "${3}" ]] || [[ "${3}" == "-nq-" ]]; then
-    basequal=""
-    quals=""
-  else
-    quals=${3//+/}:${build_type}
-  fi
-  bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
-
-  ##ensure_cetpkgsupport || return $?
-  local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
-                            ${product_topdir}/${cetprod}/${cetver}/src/ups/product_deps 2>/dev/null)
-  [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
-  prep_build ${cetprod} ${cetver} ${quals} || return 0
-
-  local sourcedir="${product_topdir}/${pname}/${pver}/src"
-  local builddir="${product_topdir}/${pname}/${pver}/build-${flvr}${tarquals:+-${tarquals}}"
-  mkdir -p "${builddir}" || \
-   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; exit 1; }
-  local bti
-  local testarg
-  if [[ -n "${maketar}" ]]; then
-    if (( ${notest:-0} == 0 )); then
-      bti=-A
-      testarg=-R
-    else
-      bti=-ip
-      unset testarg
-    fi
-  else
-    bti=-i
-    if (( ${notest:-0} == 0 )); then
-      testarg=-R
-    else
-      unset testarg
-    fi
-  fi
-  ( cd "${builddir}"
-    source "${sourcedir}/ups/setup_for_development" ${basequal} ${btopt} || exit $?
-    buildtool -c -I ${product_topdir} ${bti} ${testarg} || exit $?
-    if [[ -n "${maketar}" ]]; then
-       mv "${pname}-"*.tar.bz2 "${product_topdir}"
-    else
-      :
-    fi
-  ) > ${logfile} 2>&1
-}
-
-########################################################################
-# build_cet
-#
-# Build a package known to use the CET CMake build system.
-function build_cet() {
   unset curr_flvr
-  while getopts :f:p:n OPT; do
+  local notest
+  local project
+  local cmake_args
+  local buildFW_cmake_version
+  local full_quals
+  while getopts :C:D:f:np:q:v: OPT; do
     case $OPT in
+      C)
+        IFS=, cmake_args+=(${OPTARG})
+        ;;
+      D)
+        cmake_args+=("-D${OPTARG}")
+        ;;
       f)
         curr_flvr="$OPTARG"
         ;;
@@ -1227,200 +1270,152 @@ function build_cet() {
         (( notest=1 ))
         ;;
       p)
-        local project="$OPTARG"
+        project="$OPTARG"
+        ;;
+      q)
+        full_quals="${OPTARG}"
+        ;;
+      v)
+        buildFW_cmake_version="${OPTARG}"
         ;;
       *)
-        echo "INTERNAL ERROR: usage: build_cet called with args $@" 1>&2
-        echo "usage: ${0##*/} [-p <project>] [-n] [-f NULL] [--] product version basequal"
+        cat 1>&2 <<EOF
+INTERNAL ERROR: usage: build_cet called with args bad opt "$OPT"
+usage: ${0##*/} [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
+                 [-p <project>] [-m] [-n] [-f NULL] [--] \
+                 product version basequal
+EOF
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
   OPTIND=1
 
-  local cetprod=$1
-  local cetver=$2
+  local cetprod=$1; shift
+  local cetver=$1; shift
+  local basequal
   local quals
-  if [[ -z "${3}" ]] || [[ "${3}" == "-nq-" ]]; then
-    quals=""
-    pquals=""
-    tarquals=""
-  else
-    local noplusquals=${3//+/}:${build_type}
+  if [[ -n "${full_quals}" ]]; then
+    local noplusquals=${full_quals//+/}
+    # Note that the clause below cannot be in a separate function
+    # because we are setting build_type and restricting it to this call
+    # stack.
+    { local q; local qarr; local qarr2; local OFS=$IFS; IFS=:; qarr=($noplusquals); for q in "${qarr[@]}"; do if [[ "$q" =~ (debug|opt|prof) ]]; then local build_type=$q; break; else qarr2+=($q); fi; done; basequal="${qarr2[*]}"; IFS=$OFS; }
     tarquals=$(tar_qualstring "${noplusquals}")
     quals=" -q +${tarquals//-/:+}"
     pquals=" -q ${tarquals//-/:}"
-  fi
-  shift
-  local start=$(date +%s)
-  local cdotver=`echo ${cetver} | sed -e 's/_/./g' | sed -e 's/^v//'`
-  if [[ "${curr_flvr}" == "NULL" ]]; then
-    pkgtar=${cetprod}-${cdotver}-noarch${tarquals:+-${tarquals}}.tar.bz2
   else
-    pkgtar=${cetprod}-${cdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
-  fi
-  # check and pull
-  if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
-    if [[ -n "${maketar}" ]]; then
-      pull_product ${cetprod} ${cetver} ${pkgtar}
-    elif (( ${force:-0} )); then
-      pull_product ${cetprod} ${cetver} ${pkgtar}
+    basequal=$1; shift
+    if [[ -z "${basequal}" ]] || [[ "${basequal}" == "-nq-" ]]; then
+      basequal=""
+      quals=""
+      pquals=""
+      tarquals=""
     else
-      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
-      pname=${cetprod}; pver=${cetver}; pquals=${pquals}; add_to_manifest
-      return 1
-    fi
-  else
-    if (( ${no_binary_download:-0} )); then
-      echo "INFO: Will not attempt to download ${cetprod} ${cetver} ${quals} from SciSoft."
-    else
-      pull_product ${cetprod} ${cetver} ${pkgtar}
+      local noplusquals=${basequal//+/}${build_type:+${basequal:+:}${build_type}}
+      tarquals=$(tar_qualstring "${noplusquals}")
+      quals=" -q +${tarquals//-/:+}"
+      pquals=" -q ${tarquals//-/:}"
     fi
   fi
-  # check again
-  if ups exist ${cetprod} ${cetver} ${quals} >/dev/null 2>&1; then
-    if (( ${force:-0} )); then
-      echo "INFO: Product ${cetprod} ${cetver} exists and will be rebuilt."
-    else
-      echo "INFO: Product ${cetprod} ${cetver} exists: use -f to force rebuild."
-      pname=${cetprod}; pver=${cetver}; pquals=${pquals}; add_to_manifest
+
+  local product_stem="${product_topdir}/${cetprod}/${cetver}"
+  mkdir -p "${product_stem}" || \
+    { echo "ERROR: Could not create product directory ${product_stem} for ${cetprod} ${cetver}" 1>&2; exit 1; }
+  prep_build ${curr_flvr:+-f ${curr_flvr}} ${cetprod} ${cetver} ${noplusquals} || return 0
+  bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
+  mkdir -p "${cet_builddir}" || \
+   { echo "ERROR: Unable to make build directory ${cet_builddir}" 1>&2; return 1; }
+  if [[ -z "${buildFW_cmake_version}" ]]; then
+    eval buildFW_cmake_version=($(ups list -a cmake -K VERSION))
+    buildFW_cmake_version=$(latest_version "${buildFW_cmake_version[@]}")
+    if [[ -z "${buildFW_cmake_version}" ]]; then
+      echo "ERROR: Attempting to build a cmake-using package without an available UPS package for cmake." 1>&2
       return 1
     fi
   fi
-  echo "calling build_cet_detail ${notest:+-n} ${project:+-p ${project}} ${cetprod} $@"
-  build_cet_detail ${notest:+-n} ${project:+-p ${project}} ${cetprod} "$@"; passfail
-  unset notest
-  maybe_report_time ${start} ${cetprod} ${cetver}
+  local build_system
+  if [[ -f "${cet_sourcedir}/CMakeLists.txt" ]]; then
+    build_system=$(sed -ne 's&^[[:space:]]*find_\(ups_product\|package\)[[:space:]]*([[:space:]]*\(cetbuildtools\|cetmodules\).*$&\2&ip' "${cet_sourcedir}/CMakeLists.txt" 2>/dev/null | head -1)
+    [[ -n "${build_system}" ]] || build_system=cmake
+  else
+    echo "ERROR: build_cet() only supports CMake-based builds: CMakeLists.txt missing for product $cetprod $cetver" 1>&2
+    return 1
+  fi
+  case ${build_system} in
+    cetmodules|cetbuildtools|cmake)
+      build_${build_system}_package "${@}"
+      return $?
+      ;;
+    *)
+      echo "INTERNAL ERROR: build_cet_detail() detected unsupported build_system ${build_system}." 1>&2
+      return 1
+  esac
 }
 
 ########################################################################
-# build_cet_null_detail
+# build_cet
 #
-# Actually build a CET package (wrapped to ensure good pass-fail
-# semantics).
-function build_cet_null_detail() {
-  while getopts :p:n OPT; do
-    case $OPT in
-      n)
-        (( notest=1 ))
-        ;;
-      p)
-        local project="$OPTARG"
-        ;;
-      *)
-        echo "usage: ${0##*/} [-p <project>] [--] product version basequal"
-        exit 2
-    esac
-  done
-  shift $(( OPTIND - 1 ))
-  OPTIND=1
-  
-  local cetprod=$1
-  local cetver=$2
-  local basequal=$3
-  bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
+# Build a package known to use the CET CMake build system.
+#
+# Options:
+#
+#   -C<comma-separated-build-args>
+#   -D<CMake-definition>
+#     Arguments are passed to underlying build tool (buildtool or CMake).
+#
+#   -f <flavor>
+#     Override the UPS flavor setting (e.g. with NULL).
+#
+#   -n
+#     No tests.
+#
+#   -p <project>
+#     Use <project> instead of the UPS product name.
+#
+#   -q <full_quals>
+#     Included for compatibility with the old build_with_cmake(). Note
+#     that if this argument is provided, the non-option argument
+#     basequal should be omitted.
+#
+#   -v <cmake-version>
+#     Use CMake cmake-version (not valid for cetbuildtools builds).
+#
+# Non-option arguments
+#
+#   cetprod
+#     UPS product name.
+#
+#   cetver
+#     UPS product version.
+#
+#   basequal
+#     Colon-separated qualifiers, not including the build type. Should
+#     be omitted if -q is provided (see above) for compatibility with
+#     old build_with_cmake() implementation.
+#
+#   Remaining non-option arguments are passed direct to the build
+#   system.
+function build_cet() {
+  local start=$(date +%s)
+  build_cet_detail "${@}"; passfail
+  maybe_report_time ${start} ${pname} ${pver}
+}
 
-  ##ensure_cetpkgsupport || return $?
-  local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
-                            ${product_topdir}/${cetprod}/${cetver}/src/ups/product_deps 2>/dev/null)
-  [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
-  prep_build -f NULL ${cetprod} ${cetver} ${basequal} || return 0
-
-  local sourcedir="${product_topdir}/${pname}/${pver}/src"
-  local builddir="${product_topdir}/${pname}/${pver}/build-NULL${tarquals:+-${tarquals}}"
-  mkdir -p "${builddir}" || \
-   { echo "ERROR: Unable to make build directory ${builddir}" 1>&2; exit 1; }
-  local bti
-  local testarg
-  if [[ -n "${maketar}" ]]; then
-    if (( ${notest:-0} == 0 )); then
-      bti=-A
-      testarg=-R
-    else
-      bti=-ip
-      unset testarg
-    fi
-  else
-    bti=-i
-    if (( ${notest:-0} == 0 )); then
-      testarg=-R
-    else
-      unset testarg
-    fi
-  fi
-  ( cd "${builddir}"
-    source "${sourcedir}/ups/setup_for_development" ${basequal} || exit $?
-    # can't use buildtool at this time
-    cmake -DCMAKE_INSTALL_PREFIX=${product_topdir} "${CETPKG_SOURCE}" || exit $?
-    make install -j ${CETPKG_J} || exit $?
-    if [[ -n ${testarg} ]]; then
-      ctest -j ${CETPKG_J} || exit $?
-    fi
-    make package || exit $?
-    if [[ -n "${maketar}" ]]; then
-       mv "${pname}-"*.tar.bz2 "${product_topdir}"
-    else
-      :
-    fi
-  ) > ${logfile} 2>&1
+########################################################################
+# build_with_cmake
+#
+# Obsolete: call build_cet().
+function build_with_cmake() {
+  build_cet "$@"
 }
 
 ########################################################################
 # build_cet_null
 #
-# Build a package known to use the CET CMake build system.
+# Obsolete: call build_cet() with -f NULL added to the options.
 function build_cet_null() {
-  while getopts :p:n OPT; do
-    case $OPT in
-      n)
-        (( notest=1 ))
-        ;;
-      p)
-        local project="$OPTARG"
-        ;;
-      *)
-        echo "usage: ${0##*/} [-p <project>] [--] product version basequal"
-        exit 2
-    esac
-  done
-  shift $(( OPTIND - 1 ))
-  OPTIND=1
-
-  local cetprod=$1
-  local cetver=$2
-  local start=$(date +%s)
-  build_cet_null_detail ${notest:+-n} ${project:+-p ${project}} "$@"; passfail
-  unset notest
-  maybe_report_time ${start} ${cetprod} ${cetver}
-}
-
-########################################################################
-# version_greater
-#
-# Compare two UPS version strings and return success if the first is
-# greater.
-function version_greater() {
-  perl -e 'use strict;
-$ARGV[0] =~ s&^\s*"([^"]+)"\s*$&${1}&;
-$ARGV[1] =~ s&^\s*"([^"]+)"\s*$&${1}&;
-my @v1 = ( $ARGV[0] =~ m&^v(\d+)(?:_(\d+)(?:_(\d+))?)?(.*)& );
-my @v2 = ( $ARGV[1] =~ m&^v(\d+)(?:_(\d+)(?:_(\d+))?)?(.*)& );
-my $result;
-if (defined $v1[0] and defined $v2[0] and $v1[0] == $v2[0]) {
-  if (defined $v1[1] and defined $v2[1] and $v1[1] == $v2[1]) {
-    if (defined $v1[2] and defined $v2[2] and $v1[2] == $v2[2]) {
-      $result = ($v1[3] and (!$v2[3] or $v1[3] gt $v2[3]))?1:0;
-    } else {
-      $result = (defined $v1[2] and (!defined $v2[2] or $v1[2] > $v2[2]))?1:0;
-    }
-  } else {
-    $result = (defined $v1[1] and (!defined $v2[1] or $v1[1] > $v2[1]))?1:0;
-  }
-} else {
-  $result = (defined $v1[0] and (!defined $v2[0] or $v1[0] > $v2[0]))?1:0
-}
-exit(($result == 1)? 0 : 1);
-' "$@"
+  build_cet -f NULL "$@"
 }
 
 ########################################################################
@@ -1915,24 +1910,6 @@ EOF
 fi
 
 build_type="${2}"
-case ${build_type} in
-  "-")
-     build_type=""
-     ;;
-  debug)
-    btopt=-d
-    ;;
-  opt)
-    btopt=-o
-    ;;
-  prof)
-    btopt=-p
-    ;;
-  *)
-    echo "ERROR: Unrecognized build type \"${build_type}\"." 1>&2
-    exit 1
-esac
-
 bundlename="${3}"
 bundle_name=`echo ${bundlename} | cut -f1 -d"-"`
 bundle_version=`echo ${bundlename} | cut -f2 -d"-"`
@@ -2008,9 +1985,12 @@ echo "INFO: Build will use ${CETPKG_J} cores"
 
 echo "INFO: Assembling bundle \"$bundle\"."
 
-source ${full_bundle_name} ${bqual} || exit $?
-
-echo "INFO: Bundle \"$bundle\" complete."
-
+if source ${full_bundle_name} ${bqual}; then
+  echo "INFO: Bundle \"$bundle\" complete."
+else
+  (( status = $? ))
+  echo "ERROR: Bundle \"${bundle}\" failed with return value ${status}"
+  exit $status
+fi
 
 exit $?
