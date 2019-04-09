@@ -155,9 +155,7 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
-pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
-pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
-buildFW="${working_dir}/artutilscripts/tools/buildFW"
+#buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
@@ -172,11 +170,14 @@ mkdir -p ${blddir} || exit 1
 
 cd ${blddir} || exit 1
 
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
+
 echo
 echo "begin build"
 echo
 (( ${#labels[@]} > 0 )) && lopt=-l
-"${buildFW}" -t -b "${basequal}" \
+"./buildFW" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "critic-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
@@ -191,7 +192,7 @@ galver=`ls gallery-cfg* | cut -f3 -d"-" | sed -e 's/\./_/g'`
 
 # generate canvas manifests
 (( ${#labels[@]} > 0 )) && lopt=-l
-"${buildFW}" -t -b "${basequal}" \
+"./buildFW" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "canvas_base-v${canver}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
@@ -199,7 +200,7 @@ galver=`ls gallery-cfg* | cut -f3 -d"-" | sed -e 's/\./_/g'`
    exit 1 
  }
 (( ${#labels[@]} > 0 )) && lopt=-l
-"${buildFW}" -t -b "${basequal}" \
+"./buildFW" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "canvas_product_stack-v${canver}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
@@ -208,7 +209,7 @@ galver=`ls gallery-cfg* | cut -f3 -d"-" | sed -e 's/\./_/g'`
  }
 # generate art manifests
 (( ${#labels[@]} > 0 )) && lopt=-l
-"${buildFW}" -t -b "${basequal}" \
+"./buildFW" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "art-v${artver}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
@@ -217,7 +218,7 @@ galver=`ls gallery-cfg* | cut -f3 -d"-" | sed -e 's/\./_/g'`
  }
 # generate gallery manifests
 (( ${#labels[@]} > 0 )) && lopt=-l
-"${buildFW}" -t -b "${basequal}" \
+"./buildFW" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "gallery-v${galver}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
