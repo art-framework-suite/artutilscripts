@@ -113,9 +113,7 @@ mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 (cd "${working_dir}"; ls -l; du -sh *)
 
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
-pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
-buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+##buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 if [ -z "${lqual}" ]; then
    uqual="-l us"
@@ -133,10 +131,14 @@ set -x
 
 # now start the build
 cd ${blddir} || exit 1
+
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
+
 echo
 echo "begin build"
 echo
- ${buildFW} -t -b ${basequal} ${localqual} ${blddir} ${build_type} geant4-${version} || \
+ ./buildFW -t -b ${basequal} ${localqual} ${blddir} ${build_type} geant4-${version} || \
 { mv ${blddir}/*.log  $WORKSPACE/copyBack/
   mv ${blddir}/*source* ${srcdir}/
   mv ${blddir}/*noarch* ${srcdir}/
@@ -146,7 +148,7 @@ echo
 
 if [[ "${lqual}" != "none" ]]; then
   # multi threaded option
-   ${buildFW} -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
+   ./buildFW -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*noarch* ${srcdir}/
@@ -156,7 +158,7 @@ if [[ "${lqual}" != "none" ]]; then
 
   # QT on SL
   if [[ ${flvr} == sl* ]] && [[ ${basequal} == e* ]]; then
-   ${buildFW} -t -b ${basequal} ${qtqual} ${blddir} ${build_type} geant4-${version} || \
+   ./buildFW -t -b ${basequal} ${qtqual} ${blddir} ${build_type} geant4-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      mv ${blddir}/*source* ${srcdir}/
      mv ${blddir}/*noarch* ${srcdir}/
