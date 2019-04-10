@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.00.00"
+  echo "$(basename ${0}) 4.00.01"
 }
 
 ########################################################################
@@ -328,7 +328,8 @@ function version_greater() {
 # Print the highest version number of the ones provided.
 function latest_version() {
   eval local sorted_versions=($(sorted_versions "${@}"))
-  echo ${sorted_versions[-1]}
+  (( ${#sorted_versions[@]} > 0 )) && \
+    echo ${sorted_versions[${#sorted_versions[@]}-1]}
 }
 
 ########################################################################
@@ -1234,7 +1235,7 @@ function build_cetbuildtools_package() {
   fi
   ( cd "${cet_builddir}"
     source "${cet_sourcedir}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
-    buildtool -c -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
+    buildtool -cv -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
     if [[ -n "${maketar}" ]]; then
        mv "${pname}-"*.tar.bz2 "${product_topdir}"
     else
@@ -1252,7 +1253,7 @@ function build_cet_detail() {
   unset curr_flvr
   local notest
   local project
-  local cmake_args
+  local cmake_args=()
   local buildFW_cmake_version
   local full_quals
   while getopts :C:D:f:np:q:v: OPT; do
@@ -1300,7 +1301,7 @@ EOF
     # Note that the clause below cannot be in a separate function
     # because we are setting build_type and restricting it to this call
     # stack.
-    { local q; local qarr; local qarr2; local OFS=$IFS; IFS=:; qarr=($noplusquals); for q in "${qarr[@]}"; do if [[ "$q" =~ (debug|opt|prof) ]]; then local build_type=$q; break; else qarr2+=($q); fi; done; basequal="${qarr2[*]}"; IFS=$OFS; }
+    { local q; local qarr; local qarr2=(); local OFS=$IFS; IFS=:; qarr=($noplusquals); for q in "${qarr[@]}"; do if [[ "$q" =~ (debug|opt|prof) ]]; then local build_type=$q; break; else qarr2+=($q); fi; done; basequal="${qarr2[*]}"; IFS=$OFS; }
     tarquals=$(tar_qualstring "${noplusquals}")
     quals=" -q +${tarquals//-/:+}"
     pquals=" -q ${tarquals//-/:}"
@@ -1336,7 +1337,7 @@ EOF
   fi
   local build_system
   if [[ -f "${cet_sourcedir}/CMakeLists.txt" ]]; then
-    build_system=$(sed -ne 's&^[[:space:]]*find_\(ups_product\|package\)[[:space:]]*([[:space:]]*\(cetbuildtools\|cetmodules\).*$&\2&ip' "${cet_sourcedir}/CMakeLists.txt" 2>/dev/null | head -1)
+    build_system=$(sed -nEe 's&^[[:space:]]*[Ff][Ii][Nn][Dd]_([Uu][Pp][Ss]_[Pp][Rr][Oo][Dd][Uu][Cc][Tt]|[Pp][Aa][Cc][Kk][Aa][Gg][Ee])[[:space:]]*\([[:space:]]*(cetbuildtools|cetmodules).*$&\2&p' "${cet_sourcedir}/CMakeLists.txt" 2>/dev/null | head -1)
     [[ -n "${build_system}" ]] || build_system=cmake
   else
     echo "ERROR: build_cet() only supports CMake-based builds: CMakeLists.txt missing for product $cetprod $cetver" 1>&2
