@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.00.01"
+  echo "$(basename ${0}) 4.00.02"
 }
 
 ########################################################################
@@ -1338,13 +1338,28 @@ EOF
   local build_system
   if [[ -f "${cet_sourcedir}/CMakeLists.txt" ]]; then
     build_system=$(sed -nEe 's&^[[:space:]]*[Ff][Ii][Nn][Dd]_([Uu][Pp][Ss]_[Pp][Rr][Oo][Dd][Uu][Cc][Tt]|[Pp][Aa][Cc][Kk][Aa][Gg][Ee])[[:space:]]*\([[:space:]]*(cetbuildtools|cetmodules).*$&\2&p' "${cet_sourcedir}/CMakeLists.txt" 2>/dev/null | head -1)
+    [[ -n "${build_system}" ]] || \
+      build_system=$(sed -nEe '\&ENV\{CETBUILDTOOLS_DIR\}\/Modules& i cetbuildtools-legacy' "${cet_sourcedir}/CMakeLists.txt" 2>/dev/null | head -1)
     [[ -n "${build_system}" ]] || build_system=cmake
   else
     echo "ERROR: build_cet() only supports CMake-based builds: CMakeLists.txt missing for product $cetprod $cetver" 1>&2
     return 1
   fi
+  echo "INFO: Executing ${build_system} build of ${cetprod} ${cetver}${noplusquals:+ -q ${noplusquals}} using CMake."
   case ${build_system} in
-    cetmodules|cetbuildtools|cmake)
+    cetbuildtools-legacy)
+      cat 1>&1 <<EOF
+WARNING: $cetprod $cetver uses an archaic method for utilizing cetbuildtools.
+         Please replace the manual manipulation of CMAKE_MODULE_PATH with:
+           find_package(cetbuildtools REQUIRED)
+         for future versions of $cetprod.
+EOF
+      build_system=${build_system%-*}
+      # Would drop through using ;& for BASH >=4, but we're stuck
+      # supporting macOS for now so we must duplicate code.
+      build_${build_system}_package "${@}"
+      ;;
+    cetbuildtools|cetmodules|cmake)
       build_${build_system}_package "${@}"
       return $?
       ;;
