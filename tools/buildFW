@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.00.02"
+  echo "$(basename ${0}) 4.00.03"
 }
 
 ########################################################################
@@ -429,7 +429,10 @@ function prep_build() {
   fi
   # check and pull
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
-    if [[ -n "${maketar}" ]] || (( ${force:-0} )) || (( ${pull_only:-0} )); then
+    if [[ -z "${pkgtar}" ]] && \
+      { [[ -n "${maketar}" ]] || \
+      (( ${force:-0} )) || \
+      (( ${pull_only:-0} )); }; then
       pull_product ${pname} ${pver} ${pkgtar}
     else
       echo "INFO: Product ${pname} ${pver}${pquals} exists: use -f to force rebuild."
