@@ -1,15 +1,40 @@
 #!/bin/bash
 
-# pull source code in $WORKSPACE/source
+# This script recommended when building with art v3_02_00 and higher
 # build in $WORKSPACE/build
 # copyback directory is $WORKSPACE/copyBack
+
+# Ascertain whether the CET_BUILD_UNSUPPORTED environment variable is
+# set to anything that would indicate an affirmative value.
+want_unsupported() {
+  local result
+  (( result = 1 ))
+  local cet_build_unsupported=$(echo "$CET_BUILD_UNSUPPORTED" | tr '[A-Z]' '[a-z]')
+  if [[ -n "$cet_build_unsupported" ]] && \
+    { { [[ "${cet_build_unsupported}" =~ ^[-0-9]+$ ]] && \
+    (( ${cet_build_unsupported} > 0 )); } || \
+    [[ "${cet_build_unsupported}" =~ ^t(rue)?$ ]] || \
+    [[ "${cet_build_unsupported}" =~ ^y(es)?$ ]]; }; then
+    (( result = 0 ))
+  fi
+  return $result;
+} 
+
+have_label() {
+  for label in "${labels[@]}"; do
+    for wanted in "$@"; do
+      [[ "${label}" == "${wanted}" ]] && return 0
+    done
+  done
+  return 1
+}
 
 usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORKSPACE=<workspace> NUVER=<nutools version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
-
+       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORKSPACE=<workspace> NUVER=<nulite version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
 EOF
 }
 
@@ -27,157 +52,39 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-working_dir=${WORKSPACE}
-version=${NUVER}
-qual_set="${QUAL}"
-build_type=${BUILDTYPE}
+working_dir="${WORKSPACE:-$(pwd)}"
+version="${1:-${NUVER}}"
+qual_set="${2:-${QUAL}}"
+oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
+build_type="${3:-${BUILDTYPE}}"
 
-d14_ok=true
-d16_ok=true
-
-case ${qual_set} in
-  s67-e17)
-     basequal=e17
-     squal=s67
-     d16_ok=false
-  ;;
-  s67-e15)
-     basequal=e15
-     squal=s67
-  ;;
-  s67-c2)
-     basequal=c2
-     squal=s67
-     d14_ok=false
-  ;;
-  s68-e17)
-     basequal=e17
-     squal=s68
-     d16_ok=false
-  ;;
-  s68-e15)
-     basequal=e15
-     squal=s68
-  ;;
-  s68-c2)
-     basequal=c2
-     squal=s68
-     d14_ok=false
-  ;;
-  s69-e17)
-     basequal=e17
-     squal=s69
-     d16_ok=false
-  ;;
-  s69-e15)
-     basequal=e15
-     squal=s69
-  ;;
-  s69-c2)
-     basequal=c2
-     squal=s69
-     d14_ok=false
-  ;;
-  s70-e17)
-     basequal=e17
-     squal=s70
-     d16_ok=false
-  ;;
-  s70-e15)
-     basequal=e15
-     squal=s70
-  ;;
-  s70-c2)
-     basequal=c2
-     squal=s70
-     d14_ok=false
-  ;;
-  s71-e17)
-     basequal=e17
-     squal=s71
-     d16_ok=false
-  ;;
-  s71-c2)
-     basequal=c2
-     squal=s71
-     d14_ok=false
-  ;;
-  s75-e17)
-     basequal=e17
-     squal=s75
-     d16_ok=false
-  ;;
-  s75-c2)
-     basequal=c2
-     squal=s75
-     d14_ok=false
-  ;;
-  s78-e17)
-     basequal=e17
-     squal=s78
-     d16_ok=false
-  ;;
-  s78-c2)
-     basequal=c2
-     squal=s78
-     d14_ok=false
-  ;;
-  *)
-    echo "unexpected qualifier set ${qual_set}"
-    usage
-    exit 1
-esac
+labels=()
+for onequal in "${quals[@]}"; do
+  case ${onequal} in
+    e[679]|e1[0-9]|c[0-9])
+      basequal=${onequal}
+      ;;
+    s7[0-9]|s8[0-9])
+      squal=${onequal}
+      ;;
+    *)
+      labels+=${onequal}
+  esac
+done
 
 case ${build_type} in
-  debug) ;;
-  prof) ;;
+  debug) qflag="-d" ;;
+  prof) qflag="-p" ;;
   *)
-    echo "ERROR: build type must be debug or prof"
     usage
     exit 1
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
-mkdir -p $WORKSPACE/copyBack || exit 1
+rm -rf "${working_dir}/copyBack"
+mkdir -p "${working_dir}/copyBack" || exit 1
 
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-shortdotver=`echo ${dotver} | cut -f1-2 -d"."`
-dotmajver=`echo ${dotver} | cut -f1 -d"."`
-dotminver=`echo ${dotver} | cut -f2 -d"."`
-
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ "$basequal" == e* ]]; then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  # only supporting clang for newer releases
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  # using this to disable unsupported El Capitan c2 builds
-  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-fi
-
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-shortdotver=`echo ${dotver} | cut -f1-2 -d"."`
-
-echo "building the nu distribution for ${version} ${dotver} ${qual_set} ${build_type}"
-
+# Find platform flavor.
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
@@ -191,10 +98,59 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+  # set locale
+  echo
+  locale
+  echo
+  export LANG=C
+  export LC_ALL=$LANG
+  locale
+  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
+
+# Check supported builds.
+if [[ `uname -s` == Darwin ]]; then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if { [[ ${basequal} =~ ^e(9$|[1-9][0-9]) ]] && \
+    [[ ${xver} < 7 ]] && \
+    [[ ${OSnum} > 13 ]]; }; then
+    # XCode too old on this platform.
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > \
+      "${working_dir}/copyBack/skipping_build"
+    exit 0
+  elif { [[ "$basequal" == e* ]] || \
+    { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
+    if want_unsupported; then
+      echo "Building unsupported ${basequal} on `uname -s`${OSnum} due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      # Don't normally support GCC builds on MacOS.
+      msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "$msg"
+      echo "$msg" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
+  fi
+elif [[ "${flvr}" == slf6 ]] && have_label py3; then
+  if want_unsupported; then
+    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+  else
+    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+    echo "${msg}"
+    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+    exit 0
+  fi
+fi
+
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+
+echo "building the nulite distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+
 echo "build flavor is ${flvr}"
 echo ""
 
@@ -202,43 +158,53 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
-blddir=${working_dir}/build
+pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
+pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
+buildFW="${working_dir}/artutilscripts/tools/buildFW"
+
 srcdir=${working_dir}/source
+blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
-chmod +x buildFW
 
-cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
-./buildFW -t -b ${basequal} ${blddir} ${build_type} nulite_base-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "nulite_base-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
    exit 1 
  }
-./buildFW -t -b ${basequal} -s ${squal} ${blddir} ${build_type} nulite-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+"${buildFW}" -t -b "${basequal}" -s ${squal} \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "nulite-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
    exit 1 
  }
 
 echo
 echo "move files"
 echo
-mv ${blddir}/*source* ${srcdir}/
+mv "${blddir}/"*source* "${srcdir}/"
 mv ${blddir}/g*noarch* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
 echo
 echo "cleanup"
 echo
-rm -rf ${blddir}
-rm -rf ${srcdir}
+rm -rf "${blddir}"
+rm -rf "${srcdir}"
 
 exit 0
