@@ -1,8 +1,33 @@
 #!/bin/bash
 
-# pull source code in $WORKSPACE/source
-# build in $WORKSPACE/build
-# copyback directory is $WORKSPACE/copyBack
+# pull source code in ${working_dir}/source
+# build in ${working_dir}/build
+# copyback directory is ${working_dir}/copyBack
+
+# Ascertain whether the CET_BUILD_UNSUPPORTED environment variable is
+# set to anything that would indicate an affirmative value.
+want_unsupported() {
+  local result
+  (( result = 1 ))
+  local cet_build_unsupported=$(echo "$CET_BUILD_UNSUPPORTED" | tr '[A-Z]' '[a-z]')
+  if [[ -n "$cet_build_unsupported" ]] && \
+    { { [[ "${cet_build_unsupported}" =~ ^[-0-9]+$ ]] && \
+    (( ${cet_build_unsupported} > 0 )); } || \
+    [[ "${cet_build_unsupported}" =~ ^t(rue)?$ ]] || \
+    [[ "${cet_build_unsupported}" =~ ^y(es)?$ ]]; }; then
+    (( result = 0 ))
+  fi
+  return $result;
+} 
+
+have_label() {
+  for label in "${labels[@]}"; do
+    for wanted in "$@"; do
+      [[ "${label}" == "${wanted}" ]] && return 0
+    done
+  done
+  return 1
+}
 
 usage()
 {
@@ -27,59 +52,26 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-working_dir=${WORKSPACE}
-version=${CVER}
-qual_set="${QUAL}"
 
-d14_ok=true
-d16_ok=true
-basequal=${qual_set}
+working_dir="${WORKSPACE:-$(pwd)}"
+version="${1:-${CVER}}"
+qual_set="${2:-${QUAL}}"
+oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 
-case ${qual_set} in
-  e10) basever=v4_9_3a
-       d16_ok=false
-       ;;
-  e12) basever=v6_2_0
-       d16_ok=false
-       ;;
-  e14) basever=v6_3_0 ;;
-  *)
-    usage
-    exit 1
-esac
+labels=()
+for onequal in "${quals[@]}"; do
+  case ${onequal} in
+    e[679]|e1[0-9]|c[0-9])
+      basequal=${onequal}
+      ;;
+    *)
+      labels+=${onequal}
+  esac
+done
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
-mkdir -p $WORKSPACE/copyBack || exit 1
-
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-fi
-
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-
-echo "building the canvas_base distribution for ${version} ${dotver} ${qual_set}"
+rm -rf ${working_dir}/copyBack 
+mkdir -p ${working_dir}/copyBack || exit 1
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -109,12 +101,53 @@ fi
 echo "build flavor is ${flvr}"
 echo ""
 
+# Check supported builds.
+if [[ `uname -s` == Darwin ]]; then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if { [[ ${basequal} =~ ^e(9$|[1-9][0-9]) ]] && \
+    [[ ${xver} < 7 ]] && \
+    [[ ${OSnum} > 13 ]]; }; then
+    # XCode too old on this platform.
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > \
+      "${working_dir}/copyBack/skipping_build"
+    exit 0
+  elif { [[ "$basequal" == e* ]] || \
+    { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
+    if want_unsupported; then
+      echo "Building unsupported ${basequal} on `uname -s`${OSnum} due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      # Don't normally support GCC builds on MacOS.
+      msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "$msg"
+      echo "$msg" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
+  fi
+elif [[ "${flvr}" == slf6 ]] && have_label py3; then
+  if want_unsupported; then
+    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+  else
+    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+    echo "${msg}"
+    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+    exit 0
+  fi
+fi
+
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+
+echo "building the canvas_base distribution for ${version} ${dotver} ${qual_set}"
+
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
-pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
+pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
+buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
@@ -128,29 +161,19 @@ mkdir -p ${blddir} || exit 1
 
 cd ${blddir} || exit 1
 
-# source code tarballs MUST be pulled first
-"${pullProducts}" ${blddir} source canvas_product_stack-${version} || \
-      { cat 1>&2 <<EOF
-ERROR: pull of canvas_product_stack-${version} failed
-EOF
-        exit 1
-      }
-mv ${blddir}/*source* ${srcdir}/
-
 cd ${blddir} || exit 1
 echo
 echo "begin build"
 echo
+
 for build_type in prof debug
 do
-  ./buildFW -t -b ${qual_set} ${blddir} ${build_type} canvas_product_stack-${version} || \
-   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-     exit 1 
-   }
-  ./buildFW -t -b ${qual_set} -l nu ${blddir} ${build_type} canvas_product_stack-${version} || \
-   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+  (( ${#labels[@]} > 0 )) && lopt=-l
+  "${buildFW}" -t -b "${basequal}" \
+    ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+   "${blddir}" "${build_type}" "canvas_product_stack-${version}" || \
+   { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+     mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
      exit 1 
    }
 done
@@ -159,8 +182,8 @@ echo
 echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv ${blddir}/*.bz2  ${working_dir}/copyBack/
+mv ${blddir}/*.txt  ${working_dir}/copyBack/
 echo
 echo "cleanup"
 echo
