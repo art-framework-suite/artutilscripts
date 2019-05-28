@@ -285,6 +285,7 @@ set_wanted_slf6() {
       libcurl-devel
       fontconfig-devel
       freetype-devel
+      glew-devel
       glib2-devel
       glibc-devel
       gtk2-devel
@@ -346,6 +347,7 @@ set_wanted_slf7() {
       fontconfig-devel
       freetype-devel
       gdbm-devel
+      glew-devel
       glibc-devel
       ncurses-devel
       openssl-devel
