@@ -5,6 +5,32 @@
 
 # the mu distribution uses the art release version
 
+# Ascertain whether the CET_BUILD_UNSUPPORTED environment variable is
+# set to anything that would indicate an affirmative value.
+want_unsupported() {
+  local result
+  (( result = 1 ))
+  local cet_build_unsupported=$(echo "$CET_BUILD_UNSUPPORTED" | tr '[A-Z]' '[a-z]')
+  if [[ -n "$cet_build_unsupported" ]] && \
+    { { [[ "${cet_build_unsupported}" =~ ^[-0-9]+$ ]] && \
+    (( ${cet_build_unsupported} > 0 )); } || \
+    [[ "${cet_build_unsupported}" =~ ^t(rue)?$ ]] || \
+    [[ "${cet_build_unsupported}" =~ ^y(es)?$ ]]; }; then
+    (( result = 0 ))
+  fi
+  return $result;
+} 
+
+have_label() {
+  for label in "${labels[@]}"; do
+    for wanted in "$@"; do
+      [[ "${label}" == "${wanted}" ]] && return 0
+    done
+  done
+  return 1
+}
+
+
 usage()
 {
   cat 1>&2 <<EOF
@@ -27,419 +53,29 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-working_dir=${WORKSPACE}
-version=${MUVER}
-qual_set="${QUAL}"
-build_type=${BUILDTYPE}
+working_dir="${WORKSPACE:-$(pwd)}"
+version="${1:-${MUVER}}"
+qual_set="${2:-${QUAL}}"
+oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
+build_type="${3:-${BUILDTYPE}}"
 
-d14_ok=true
-d16_ok=true
-
-case ${qual_set} in
-  s10-e6) 
-     basequal=e6
-     squal=s10
-     d14_ok=false
-     d16_ok=false
-  ;;
-  s10-e7) 
-     basequal=e7
-     squal=s10
-     d16_ok=false
-  ;;
-  s11-e6) 
-     basequal=e6
-     squal=s11
-      d14_ok=false
-     d16_ok=false
-  ;;
-  s11-e7) 
-     basequal=e7
-     squal=s11
-     d16_ok=false
-  ;;
-  s12-e6) 
-     basequal=e6
-     squal=s12
-      d14_ok=false
-     d16_ok=false
-  ;;
-  s12-e7) 
-     basequal=e7
-     squal=s12
-     d16_ok=false
-  ;;
-  s13-e6) 
-     basequal=e6
-     squal=s13
-      d14_ok=false
-     d16_ok=false
-  ;;
-  s13-e7) 
-     basequal=e7
-     squal=s13
-     d16_ok=false
-  ;;
-  s14-e6) 
-     basequal=e6
-     squal=s14
-      d14_ok=false
-     d16_ok=false
-  ;;
-  s14-e7) 
-     basequal=e7
-     squal=s14
-     d16_ok=false
-  ;;
-  s15-e6) 
-     basequal=e6
-     squal=s15
-      d14_ok=false
-     d16_ok=false
-  ;;
-  s15-e7) 
-     basequal=e7
-     squal=s15
-     d16_ok=false
-  ;;
-  s16-e7) 
-     basequal=e7
-     squal=s16
-     d16_ok=false
-  ;;
-  s16-e9) 
-     basequal=e9
-     squal=s16
-     d16_ok=false
-  ;;
-  s18-e7) 
-     basequal=e7
-     squal=s18
-     d16_ok=false
-  ;;
-  s18-e9) 
-     basequal=e9
-     squal=s18
-     d16_ok=false
-  ;;
-  s20-e9) 
-     basequal=e9
-     squal=s20
-     d16_ok=false
-  ;;
-  s21-e9) 
-     basequal=e9
-     squal=s21
-     d16_ok=false
-  ;;
-  s22-e9) 
-     basequal=e9
-     squal=s22
-     artver=v1_18_00
-     d16_ok=false
-  ;;
-  s23-e9) 
-     basequal=e9
-     squal=s23
-     artver=v1_18_01
-     d16_ok=false
-  ;;
-  s24-e9) 
-     basequal=e9
-     squal=s24
-     d16_ok=false
-  ;;
-  s25-e9) 
-     basequal=e9
-     squal=s25
-     artver=v1_18_02
-     d16_ok=false
-  ;;
-  s26-e9) 
-     basequal=e9
-     squal=s26
-     d16_ok=false
-  ;;
-  s28-e9) 
-     basequal=e9
-     squal=s28
-     d16_ok=false
-  ;;
-  s30-e9) 
-     basequal=e9
-     squal=s30
-     d16_ok=false
-  ;;
-  s36-e10) 
-     basequal=e10
-     squal=s36
-     d16_ok=false
-  ;;
-  s35-e10) 
-     basequal=e10
-     squal=s35
-     d16_ok=false
-  ;;
-  s37-e10) 
-     basequal=e10
-     squal=s37
-     d16_ok=false
-  ;;
-  s38-e10) 
-     basequal=e10
-     squal=s38
-     artver=v2_02_01
-     d16_ok=false
-  ;;
-  s39-e10) 
-     basequal=e10
-     squal=s39
-     artver=v2_02_02
-     d16_ok=false
-  ;;
-  s41-e10) 
-     basequal=e10
-     squal=s41
-     d16_ok=false
-  ;;
-  s42-e10) 
-     basequal=e10
-     squal=s42
-     d16_ok=false
-  ;;
-  e10) 
-     basequal=e10
-     squal=s42
-     d16_ok=false
-  ;;
-  s43-e10) 
-     basequal=e10
-     squal=s43
-     d16_ok=false
-  ;;
-  s44-e10) 
-     basequal=e10
-     squal=s44
-     d16_ok=false
-  ;;
-  s46-e10)
-     basequal=e10
-     squal=s46
-     d16_ok=false
-  ;;
-  s46-e14)
-     basequal=e14
-     squal=s46
-  ;;
-  s47-e10)
-     basequal=e10
-     squal=s47
-     d16_ok=false
-  ;;
-  s47-e14)
-     basequal=e14
-     squal=s47
-  ;;
-  s48-e10)
-     basequal=e10
-     squal=s48
-     d16_ok=false
-  ;;
-  s48-e14)
-     basequal=e14
-     squal=s48
-  ;;
-  s50-e14)
-     basequal=e14
-     squal=s50
-  ;;
-  s53-e14)
-     basequal=e14
-     squal=s53
-  ;;
-  s54-e14)
-     basequal=e14
-     squal=s54
-  ;;
-  s56-e14)
-     basequal=e14
-     squal=s56
-  ;;
-  s57-e14)
-     basequal=e14
-     squal=s57
-  ;;
-  s58-e14)
-     basequal=e14
-     squal=s58
-  ;;
-  s58-e15)
-     basequal=e15
-     squal=s58
-  ;;
-  s60-e14)
-     basequal=e14
-     squal=s60
-  ;;
-  s60-e15)
-     basequal=e15
-     squal=s60
-  ;;
-  s61-e14)
-     basequal=e14
-     squal=s61
-  ;;
-  s61-e15)
-     basequal=e15
-     squal=s61
-  ;;
-  s62-e14)
-     basequal=e14
-     squal=s62
-  ;;
-  s62-e15)
-     basequal=e15
-     squal=s62
-  ;;
-  s63-e15)
-     basequal=e15
-     squal=s63
-  ;;
-  s64-e15)
-     basequal=e15
-     squal=s64
-  ;;
-  s65-e15)
-     basequal=e15
-     squal=s65
-  ;;
-  s65-c2)
-     basequal=c2
-     squal=s65
-     d14_ok=false
-  ;;
-  s66-e15)
-     basequal=e15
-     squal=s66
-  ;;
-  s66-c2)
-     basequal=c2
-     squal=s66
-     d14_ok=false
-  ;;
-  s67-e17)
-     basequal=e17
-     squal=s67
-     d16_ok=false
-  ;;
-  s67-e15)
-     basequal=e15
-     squal=s67
-  ;;
-  s67-c2)
-     basequal=c2
-     squal=s67
-     d14_ok=false
-  ;;
-  s69-e17)
-     basequal=e17
-     squal=s69
-     d16_ok=false
-  ;;
-  s69-e15)
-     basequal=e15
-     squal=s69
-  ;;
-  s69-c2)
-     basequal=c2
-     squal=s69
-     d14_ok=false
-  ;;
-  s72-e17)
-     basequal=e17
-     squal=s72
-     d16_ok=false
-  ;;
-  s72-e15)
-     basequal=e15
-     squal=s72
-  ;;
-  s72-c2)
-     basequal=c2
-     squal=s72
-     d14_ok=false
-  ;;
-  s73-e15)
-     basequal=e15
-     squal=s73
-  ;;
-  s73-e17)
-     basequal=e17
-     squal=s73
-     d16_ok=false
-  ;;
-  s73-c2)
-     basequal=c2
-     squal=s73
-     d14_ok=false
-  ;;
-  s74-e15)
-     basequal=e15
-     squal=s74
-  ;;
-  s74-e17)
-     basequal=e17
-     squal=s74
-     d16_ok=false
-  ;;
-  s74-c2)
-     basequal=c2
-     squal=s74
-     d14_ok=false
-  ;;
-  s78-e17)
-     basequal=e17
-     squal=s78
-     d16_ok=false
-  ;;
-  s78-c2)
-     basequal=c2
-     squal=s78
-     d14_ok=false
-  ;;
-  s79-e15)
-     basequal=e15
-     squal=s79
-  ;;
-  s79-e17)
-     basequal=e17
-     squal=s79
-     d16_ok=false
-  ;;
-  s79-c2)
-     basequal=c2
-     squal=s79
-     d14_ok=false
-  ;;
-  s82-e17)
-     basequal=e17
-     squal=s82
-     d16_ok=false
-  ;;
-  s82-c2)
-     basequal=c2
-     squal=s82
-     d14_ok=false
-  ;;
-  *)
-    echo "unexpected qualifier set ${qual_set}"
-    usage
-    exit 1
-esac
+labels=()
+for onequal in "${quals[@]}"; do
+  case ${onequal} in
+    e[679]|e1[0-9]|c[0-9])
+      basequal=${onequal}
+      ;;
+    s7[0-9]|s8[0-9])
+      squal=${onequal}
+      ;;
+    *)
+      labels+=${onequal}
+  esac
+done
 
 case ${build_type} in
-  debug) ;;
-  prof) ;;
+  debug) qflag="-d" ;;
+  prof) qflag="-p" ;;
   *)
     echo "ERROR: build type must be debug or prof"
     usage
@@ -447,40 +83,10 @@ case ${build_type} in
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
-mkdir -p $WORKSPACE/copyBack || exit 1
+rm -rf "${working_dir}/copyBack"
+mkdir -p "${working_dir}/copyBack" || exit 1
 
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ "$basequal" == e* ]]; then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  # only supporting clang for newer releases
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  # using this to disable unsupported El Capitan c2 build
-  if [[ ${d14_ok} == false ]] && [[ ${OSnum} < 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-fi
-
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-
-echo "building the mu distribution for ${version} ${dotver} ${qual_set} ${build_type}"
-
+# Find platform flavor.
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
@@ -494,18 +100,65 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+  # set locale
+  echo
+  locale
+  echo
+  export LANG=C
+  export LC_ALL=$LANG
+  locale
+  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
+
+# Check supported builds.
+if [[ `uname -s` == Darwin ]]; then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if { [[ ${basequal} =~ ^e(9$|[1-9][0-9]) ]] && \
+    [[ ${xver} < 7 ]] && \
+    [[ ${OSnum} > 13 ]]; }; then
+    # XCode too old on this platform.
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > \
+      "${working_dir}/copyBack/skipping_build"
+    exit 0
+  elif { [[ "$basequal" == e* ]] || \
+    { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
+    if want_unsupported; then
+      echo "Building unsupported ${basequal} on `uname -s`${OSnum} due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      # Don't normally support GCC builds on MacOS.
+      msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "$msg"
+      echo "$msg" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
+  fi
+elif [[ "${flvr}" == slf6 ]] && have_label py3; then
+  if want_unsupported; then
+    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+  else
+    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+    echo "${msg}"
+    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+    exit 0
+  fi
+fi
+
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+
+echo "building the mu distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+
 echo "build flavor is ${flvr}"
 echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
-pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
-buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+#buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 # create directories so artifact copy does not fail on early exit
 srcdir=${working_dir}/source
@@ -520,29 +173,38 @@ mkdir -p ${blddir} || exit 1
 set -x
 
 cd ${blddir} || exit 1
+
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
+
 echo
 echo "begin build"
 echo
-${buildFW} -t -b ${basequal} ${blddir} ${build_type} mubase-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+(( ${#labels[@]} > 0 )) && lopt=-l
+"./buildFW" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "mubase-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    exit 1 
  }
-${buildFW} -t -b ${basequal} -s ${squal} ${blddir} ${build_type} mu-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+"./buildFW" -t -b "${basequal}" -s ${squal} \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "mu-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    exit 1 
  }
 
 echo
 echo "move files"
 echo
-mv ${blddir}/*source* ${srcdir}/
+mv "${blddir}/"*source* "${srcdir}/"
 mv ${blddir}/g*noarch* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
 echo
 echo "cleanup"
 echo
-rm -rf ${blddir}
-rm -rf ${srcdir}
+rm -rf "${blddir}"
+rm -rf "${srcdir}"
 
 exit 0
