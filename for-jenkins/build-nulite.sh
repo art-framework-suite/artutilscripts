@@ -158,8 +158,6 @@ qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
 set -x
 
-pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
-pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
 buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
@@ -183,14 +181,12 @@ echo
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "nulite_base-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
-   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
    exit 1 
  }
 "${buildFW}" -t -b "${basequal}" -s ${squal} \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "nulite-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
-   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
    exit 1 
  }
 
