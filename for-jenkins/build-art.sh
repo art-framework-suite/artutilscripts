@@ -136,10 +136,6 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
-pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
-buildFW="${working_dir}/artutilscripts/tools/buildFW"
-
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
@@ -154,6 +150,9 @@ mkdir -p ${blddir} || exit 1
 set -x
 
 cd ${blddir} || exit 1
+
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
 
 echo
 echo "begin build"
