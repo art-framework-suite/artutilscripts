@@ -76,6 +76,7 @@ case ${build_type} in
   debug) qflag="-d" ;;
   prof) qflag="-p" ;;
   *)
+    echo "ERROR: build type must be debug or prof"
     usage
     exit 1
 esac
@@ -194,7 +195,7 @@ echo
 echo "move files"
 echo
 mv "${blddir}/"*source* "${srcdir}/"
-mv ${blddir}/g*noarch* ${srcdir}/
+mv "${blddir}/"g*noarch* "${srcdir}/"
 mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
 mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
 echo
