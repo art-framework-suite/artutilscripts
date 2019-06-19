@@ -82,6 +82,15 @@ rm -rf ${srcdir}
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
+if [ "${OS}" = "Linux" ]; then
+  qual_list="e15 e17 e19 c2 c7"
+elif [ "${OS}" = "Darwin" ]; then
+  qual_list="c2 c7"
+else
+  echo "ERROR: unrecognized OS ${OS}"
+  exit 1
+fi
+
 echo "building clhep ${version} ${basequal}:${build_type}"
 
 cd ${blddir} || exit 1
@@ -99,7 +108,6 @@ echo "check_ups v6_0_7" >> ${cfgfile}
 echo "do_build cmake v3_10_1" >> ${cfgfile}
 echo "do_build cmake v3_13_2" >> ${cfgfile}
 if [ "${OS}" = "Linux" ]; then
-  echo "do_build gcc v6_3_0" >> ${cfgfile}
   echo "do_build gcc v6_4_0" >> ${cfgfile}
   echo "do_build gcc v7_3_0" >> ${cfgfile}
   echo "do_build gcc v8_2_0" >> ${cfgfile}
@@ -107,6 +115,7 @@ if [ "${OS}" = "Linux" ]; then
   echo "do_build clang v7_0_0" >> ${cfgfile}
 elif [ "${OS}" = "Darwin" ]; then
   echo "do_build gcc v6_4_0" >> ${cfgfile}
+  echo "do_build gcc v8_2_0" >> ${cfgfile}
   echo "do_build clang v5_0_1" >> ${cfgfile}
   echo "do_build clang v7_0_0" >> ${cfgfile}
 fi
@@ -116,15 +125,6 @@ echo "return 0" >> ${cfgfile}
 echo
 echo "begin build"
 echo
-
-if [ "${OS}" = "Linux" ]; then
-  qual_list="e15 e17 e19 c2 c7"
-elif [ "${OS}" = "Darwin" ]; then
-  qual_list="c2 c7"
-else
-  echo "ERROR: unrecognized OS ${OS}"
-  exit 1
-fi
 
 for qual_set in ${qual_list}
 do
