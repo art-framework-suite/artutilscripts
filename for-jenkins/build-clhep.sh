@@ -35,7 +35,6 @@ version=${CLVER}
 ##build_type=${BUILDTYPE}
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-qual_list="e14 e15 e17 c2"
 
 # create copyBack so artifact copy does not fail on early exit
 rm -rf $WORKSPACE/copyBack 
@@ -102,21 +101,13 @@ if [ "${OS}" = "Linux" ]; then
   echo "do_build gcc v6_3_0" >> ${cfgfile}
   echo "do_build gcc v6_4_0" >> ${cfgfile}
   echo "do_build gcc v7_3_0" >> ${cfgfile}
+  echo "do_build gcc v8_2_0" >> ${cfgfile}
   echo "do_build clang v5_0_1" >> ${cfgfile}
+  echo "do_build clang v7_0_0" >> ${cfgfile}
 elif [ "${OS}" = "Darwin" ]; then
-if [[ ${OSnum} < 16 ]]; then
-  echo "do_build gcc v6_3_0" >> ${cfgfile}
-  echo "do_build gcc v6_4_0" >> ${cfgfile}
-  echo "do_build gcc v7_3_0" >> ${cfgfile}
-elif [[ ${OSnum} > 16 ]]; then
   echo "do_build gcc v6_4_0" >> ${cfgfile}
   echo "do_build clang v5_0_1" >> ${cfgfile}
-else
-  echo "do_build gcc v6_3_0" >> ${cfgfile}
-  echo "do_build gcc v6_4_0" >> ${cfgfile}
-  echo "do_build gcc v7_3_0" >> ${cfgfile}
-  echo "do_build clang v5_0_1" >> ${cfgfile}
-fi
+  echo "do_build clang v7_0_0" >> ${cfgfile}
 fi
 echo "do_build clhep ${version} \${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
@@ -124,6 +115,15 @@ echo "return 0" >> ${cfgfile}
 echo
 echo "begin build"
 echo
+
+if [ "${OS}" = "Linux" ]; then
+  qual_list="e15 e17 e19 c2 c7"
+elif [ "${OS}" = "Darwin" ]; then
+  qual_list="c2 c7"
+else
+  echo "ERROR: unrecognized OS ${OS}"
+  exit 1
+fi
 
 for qual_set in ${qual_list}
 do
