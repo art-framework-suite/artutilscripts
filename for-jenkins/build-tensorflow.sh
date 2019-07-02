@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# build python and sqlite
+# build tensorflow with python and sqlite
 
-working_dir=${WORKSPACE}
-version=${TVER}
-pyver=${PYVER}
-qual_set="${QUAL}"
-##build_type=${BUILDTYPE}
+working_dir="${WORKSPACE}"
+version="${1:-${TVER}}"
+basequal="${2:-${QUAL}}"
+pyver="${3:-${PYVER}}"
+build_type="${4:-${BUILDTYPE}}"
 
 if [ -z ${working_dir} ]
 then
@@ -19,31 +19,28 @@ then
   exit 1
 fi
 
+qual_set=${basequal}
 case ${pyver} in
  v2_7_11 ) sqver=v3_12_02_00 ;;
  v2_7_13b ) sqver=v3_16_02_00a ;;
  v2_7_13c ) sqver=v3_17_00_00 ;;
  v2_7_13d ) sqver=v3_16_02_00a ;;
  v2_7_14b ) sqver=v3_20_01_00 ;;
+ v2_7_15a ) sqver=v3_26_00_00 ;;
  v3_5_3 ) sqver=v3_16_02_00a ;;
+ v3_7_2 ) sqver=v3_26_00_00; label=py3; qual_set=${basequal}:py3 ;;
  * )
     echo "ERROR: unrecognized python version ${pyver}"
     exit 1
 esac
 
-d14_ok=true
-d16_ok=true
-basequal=${qual_set}
-
-case ${qual_set} in
-  e10) basever=v4_9_3a 
-       d16_ok=false
-      ;;
+case ${basequal} in
+  e10) basever=v4_9_3a;;
   e14) basever=v6_3_0 ;;
   e15) basever=v6_4_0 ;;
   e17) basever=v7_3_0 ;;
   *)
-    echo "ERROR: unrecognized qualifier ${qual_set}"
+    echo "ERROR: unrecognized qualifier ${basequal}"
     exit 1
 esac
 
@@ -51,36 +48,7 @@ esac
 rm -rf $WORKSPACE/copyBack 
 mkdir -p $WORKSPACE/copyBack || exit 1
 
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-fi
-
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-pyqual=`echo ${pyver} | sed -e 's/_//g' | sed -e 's/^v/p/'`
-
-echo "building tensorflow ${version} ${basequal}:${pyqual}"
-
+# Find platform flavor.
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
@@ -94,10 +62,58 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-else 
+  # set locale
+  echo
+  locale
+  echo
+  export LANG=C
+  export LC_ALL=$LANG
+  locale
+  echo
+else
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
+
+# Check supported builds.
+if [[ `uname -s` == Darwin ]]; then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if { [[ ${basequal} =~ ^e(9$|[1-9][0-9]) ]] && \
+    [[ ${xver} < 7 ]] && \
+    [[ ${OSnum} > 13 ]]; }; then
+    # XCode too old on this platform.
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > \
+      "${working_dir}/copyBack/skipping_build"
+    exit 0
+  elif { [[ "$basequal" == e* ]] || \
+    { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
+    if want_unsupported; then
+      echo "Building unsupported ${basequal} on `uname -s`${OSnum} due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      # Don't normally support GCC builds on MacOS.
+      msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "$msg"
+      echo "$msg" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
+  fi
+elif [[ "${flvr}" == slf6 ]] && [[ ${label} == py3 ]]; then
+  if want_unsupported; then
+    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+  else
+    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+    echo "${msg}"
+    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+    exit 0
+  fi
+fi
+
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+
+echo "building tensorflow ${version} ${basequal} with python ${pyver}"
 echo "build flavor is ${flvr}"
 echo ""
 
@@ -124,20 +140,22 @@ echo "basequal=\${1}" >> ${cfgfile}
 echo "check_ups v6_0_7" >> ${cfgfile}
 echo "do_build cmake v3_9_2" >> ${cfgfile}
 echo "do_build cmake v3_10_1" >> ${cfgfile}
+echo "do_build cmake v3_13_2" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
 echo "do_build protobuf v3_5_2 \${basequal}" >> ${cfgfile}
-echo "do_build tensorflow ${version} \${basequal}" >> ${cfgfile}
+echo "do_build tensorflow ${version} ${qual_set}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 echo
 echo "begin build"
 echo
+if [[ ${label} == py3 ]]; then lopt="-l py3"; fi
 for build_type in prof debug
 do
 set -x
-./buildFW -t -b ${qual_set} -l ${pyqual} ${blddir} ${build_type} tensorflow-${version} || \
+./buildFW -t -b ${basequal} ${lopt} ${blddir} ${build_type} tensorflow-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
