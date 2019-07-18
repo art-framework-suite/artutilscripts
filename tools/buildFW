@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.00.03"
+  echo "$(basename ${0}) 4.00.04"
 }
 
 ########################################################################
@@ -865,7 +865,7 @@ function pull_product()
        return 0
      fi
    fi
-   mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
+   mydist=https://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
    echo "INFO: Pull ${mytar}"
    cd ${product_topdir}
    local mytar_alt=${mytar/sl7/slf7}
@@ -980,7 +980,7 @@ EOF
           mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
       fi
     fi
-    mydist=http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
+    mydist=https://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
     local mytar_alt=${mytar/sl7/slf7}
     local mydist_alt=${mydist/sl7/slf7}
     curl --fail --silent --location --insecure -O ${mydist}  || \
@@ -1525,7 +1525,7 @@ EOF
     local upstar=ups-${ups_dotversion}-source.tar.bz2
     cd "${product_topdir}"
     curl --fail --silent --insecure --location -O \
-     "http://scisoft.fnal.gov/scisoft/packages/ups/${ups_version}/${upstar}" || \
+     "https://scisoft.fnal.gov/scisoft/packages/ups/${ups_version}/${upstar}" || \
      { echo "ERROR: Unable to obtain ${upstar} from scisoft.fnal.gov." 1>&2; exit 1; }
     tar xf "${upstar}" -C "${product_topdir}" || \
      { echo "ERROR: Unable to expand ${upstar}." 1>&2; exit 1; }
@@ -1776,7 +1776,7 @@ function build_bundle() {
   if [[ -z "${this_full_bundle_name}" ]]; then
   echo "INFO: Pull and build ${this_bundle}"
   curl --fail --silent --location --insecure \
-       -O http://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_config}  || \
+       -O https://scisoft.fnal.gov/scisoft/bundles/${this_bundle_name}/${this_bundle_version}/buildcfg/${this_bundle_config}  || \
       { cat 1>&2 <<EOF
 ERROR: Pull of ${this_bundle_config} failed
 EOF
@@ -1950,8 +1950,8 @@ if [[ -n "$bundlename" ]]; then
   done
   if [[ -z "${full_bundle_name}" ]]; then
     # see if we can download the build config
-    mybundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${bundle}
-    my_classic_bundle=http://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${classic_bundle}
+    mybundle=https://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${bundle}
+    my_classic_bundle=https://scisoft.fnal.gov/scisoft/bundles/${bundle_name}/${bundle_version}/buildcfg/${classic_bundle}
     echo "INFO: Pull ${bundle}"
     cd ${product_topdir}
     curl --fail --silent --location --insecure -O ${mybundle}  || \
