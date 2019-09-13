@@ -8,6 +8,7 @@ usage()
     echo " options:"
     echo "     -h this help."
     echo "     -b <build_num> - e.g. 35 (default lastSuccessfulBuild). Mutually exclusive with -w."
+    echo "     -d <dir>. Default copyBack."
     echo "     -E <cert> - Provide certificate file name to be passed through to curl for all operations."
     echo "               Use this to generate certificate file from cilogin.p12:"
     echo "               openssl pkcs12 -in cilogin.p12 -out file.crt.pem -clcerts -nokeys"
@@ -40,11 +41,16 @@ declare -a build_array
 declare -a qual_array
 declare -a os_array
 
-while getopts :b:E:K:f:t:m:Nn:q:hVw OPT; do
+dir=copyBack
+
+while getopts :b:d:E:K:f:t:m:Nn:q:hVw OPT; do
   case ${OPT} in
     b)
       build_num=$OPTARG
       ((want_build_num=1))
+      ;;
+    d)
+      dir="$OPTARG"
       ;;
     E)
       cert_arg=(-E "${OPTARG}")
@@ -197,9 +203,9 @@ for OS in "${os_array[@]}"; do
       fi
 
       if (( want_swarm )); then
-	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/copyBack/"
+	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/${dir}/"
       else
-	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=${OS}/${arena}/copyBack/"
+	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=${OS}/${arena}/${dir}/"
       fi
       echo
       echo ${url}
