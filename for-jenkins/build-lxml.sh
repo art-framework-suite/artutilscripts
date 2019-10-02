@@ -42,29 +42,9 @@ then
   exit 1
 fi
 
-case ${pyver} in
- v2_7_11 ) sqver=v3_12_02_00 ;;
- v2_7_13b ) sqver=v3_16_02_00a ;;
- v2_7_13c ) sqver=v3_17_00_00 ;;
- v2_7_13d ) sqver=v3_16_02_00a ;;
- v2_7_14b ) sqver=v3_20_01_00 ;;
- v3_5_3 ) sqver=v3_16_02_00a ;;
- * )
-    echo "ERROR: unrecognized python version ${pyver}"
-    exit 1
-esac
-
 basequal=${qual_set}
 
 # lxml and friends are built with the native compiler
-case ${qual_set} in
-  e15) ;;
-  e17)  ;;
-  c2)  ;;
-  *)
-    usage
-    exit 1
-esac
 
 # create copyBack so artifact copy does not fail on early exit
 rm -rf $WORKSPACE/copyBack 
@@ -118,7 +98,7 @@ mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+curl --fail --silent --location --insecure -O https://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
 chmod +x buildFW
 
 echo
