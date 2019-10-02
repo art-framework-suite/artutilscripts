@@ -53,14 +53,15 @@ mkdir -p $WORKSPACE/copyBack || exit 1
 # check XCode
 if [[ `uname -s` == Darwin ]] 
 then
-  OSnum=`uname -r | cut -f1 -d"."`
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ "$basequal" == e* ]]; then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
+  msg="LXML builds not currently supported for macOS"
+  echo "${msg}"
+  echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+  exit 0
+elif [[ "${flvr}" == slf6 ]] && have_label py3; then
+  msg="Python3 builds not supported on SLF6"
+  echo "${msg}"
+  echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+  exit 0
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
