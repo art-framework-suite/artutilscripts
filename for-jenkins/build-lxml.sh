@@ -117,7 +117,7 @@ echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-##mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
 echo "cleanup"
 echo
