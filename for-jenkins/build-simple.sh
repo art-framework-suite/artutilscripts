@@ -61,7 +61,7 @@ echo "writing build config"
 echo
 cfgfile=simple-cfg-${dotver}
 echo "# ups and ${product} ${version}" > ${cfgfile}
-echo "check_ups v5_2_0" >> ${cfgfile}
+echo "check_ups v6_0_8" >> ${cfgfile}
 [[ -n "${WANT_CMAKE}" ]] && \
   echo "do_build cmake ${WANT_CMAKE}" >> ${cfgfile}
 echo "do_build ${product} ${version}" >> ${cfgfile}
@@ -73,7 +73,7 @@ echo
 cd ${blddir} || exit 1
 set -x
 # -b e10 and prof are irrelevant, but we need to set them anyway
-./buildFW -t -b e10 -F ${blddir} prof simple-${version} || \
+./buildFW -t -b e17 -F ${blddir} prof simple-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
