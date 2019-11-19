@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# ==================================================================
+# This script is used to detect DOS-formatted files and files that
+# have trailing whitespace.  If such files are found, then
+# instructions are printed to STDOUT regarding how to fix the problem.
+#
+# Usage for this script is:
+#  whitespace-fixes file1 file2 ...
+# ==================================================================
+
+files=$@
+
+rc=0
+
+# Alert on DOS format
+files_requiring_conversion=$(file $files | grep CRLF | cut -d: -f1)
+if [ -n "$files_requiring_conversion" ]; then
+    # Used for substitution at the end
+    files_requiring_conversion=$files_requiring_conversion"%"
+    echo
+    echo "The following files are in DOS format and should be converted to UNIX format with the command:"
+    echo "  sed -i 's/\r//g' \\"
+    echo $files_requiring_conversion | tr ' ' \\n | sed "s/^\(.*\)/    \1 \\\/" | sed "s/% \\\//"
+    echo
+    rc=1
+fi
+
+# Alert on trailing whitespace
+files_requiring_conversion=$(grep -nl "[[:space:]]\+$" $files)
+if [ -n "$files_requiring_conversion" ]; then
+    # Used for substitution at the end
+    files_requiring_conversion=$files_requiring_conversion"%"
+    echo
+    echo "The following files have trailing whitespaces that should be removed with the command:"
+    echo "  sed -i 's/[ \t]*$//g' \\"
+    echo $files_requiring_conversion | tr ' ' \\n | sed "s/^\(.*\)/    \1 \\\/" | sed "s/% \\\//"
+    echo
+    rc=1
+fi
+
+exit $rc
