@@ -38,7 +38,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 0.02.00"
+  echo "$(basename ${0}) 0.03.00"
 }
 
 
@@ -192,9 +192,6 @@ EOF
     fi
   fi
 
-  local product_stem="${product_topdir}/${cetprod}/${cetver}"
-  mkdir -p "${product_stem}" || \
-    { echo "ERROR: Could not create product directory ${product_stem} for ${cetprod} ${cetver}" 1>&2; exit 1; }
   prep_build ${curr_flvr:+-f ${curr_flvr}} ${cetprod} ${cetver} ${noplusquals} || return 0
   bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
   mkdir -p "${cet_builddir}" || \
