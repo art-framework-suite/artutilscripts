@@ -38,7 +38,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 0.01.00"
+  echo "$(basename ${0}) 0.02.00"
 }
 
 
@@ -102,7 +102,7 @@ function build_cetbuildtools_package() {
       testarg=-R
     fi
   fi
-  echo "find products in $PRODUCTS"
+  #echo "find products in $PRODUCTS"
   ( cd "${cet_builddir}"
     source "${cet_sourcedir}/${cetprod}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
     buildtool -cv -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
@@ -345,41 +345,6 @@ EOF
 }
 
 ########################################################################
-# patch_ssibuildshims_ncores
-#
-# Internal use only: examine all installed ssibuildshims and ensure the
-# ncores script honors CETPKG_J.
-function patch_ssibuildshims_ncores() {
-  pushd "${product_topdir}" >/dev/null
-  find ssibuildshims -path '*/bin/ncores' 2>/dev/null | \
-    while read ncores_file; do
-    grep -q CETPKG_J "${ncores_file}" 2>/dev/null || cat > "${ncores_file}" <<\EOF
-#!/bin/bash
-
-# calculate the number of cores available on this machine
-
-(( result = ${CETPKG_J:-0} ))
-if (( result < 1 )); then
-  if [[ -f "/proc/cpuinfo" ]]; then
-    (( all_cores = `cat /proc/cpuinfo 2>/dev/null | grep -c -e '^processor'` ))
-    (( result=${all_cores}/2 ))
-  elif type -t sysctl >/dev/null 2>&1; then
-    (( all_cores = `sysctl -n hw.ncpu` ))
-    (( result=${all_cores}/2 ))
-  else
-    echo "WARNING: ncores unable to ascertain number of cores: assuming 1" 1>&2
-  fi
-fi
-if (( $result < 1 )); then result=1; fi
-printf "$result\n"
-
-exit 0;
-EOF
-  done
-  popd >/dev/null
-}
-
-########################################################################
 # prep_build
 #
 # Boiler-plate -- return success (0) if the product should be
@@ -425,7 +390,6 @@ function prep_build() {
   else
     pkgtar=${pname}-${pdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
   fi
-  patch_ssibuildshims_ncores # To honor CETPKG_J
   echo "INFO: Building ${pname} ${pver}${pquals}."
   backup_by_mtime "${logfile}"
   return 0
@@ -477,6 +441,25 @@ function backup_by_mtime() {
     backup_suffix="$(date -r "${file}" +%Y%m%d_%H%M%S)"
   fi
   mv "${file}" "${file}.${backup_suffix}"
+}
+
+########################################################################
+# set_ncores
+function set_ncores() {
+  (( result = 0 ))
+  case `uname -s` in
+    Darwin)
+      (( result = `sysctl -n hw.ncpu` ))
+      ;;
+    Linux)
+      (( result = `cat /proc/cpuinfo 2>/dev/null | grep -c -e '^processor'` ))
+      ;;
+    *)
+      echo "Unknown OS: `uname -s`" 1>&2
+	    exit 1;
+  esac
+  (( half=${result}/2 ))
+  export CETPKG_J=${CETPKG_J:-${half}}
 }
 
 function btopt() {
@@ -607,6 +590,7 @@ declare readonly product_topdir="${1}"
 shift
 
 # check PR format and extract information
+# First pass: PR must have the form https://github.com/LArSoft/<package>/pull/<PR number>
 pkgPRs=()
 for pr in "${@}"; do
   if [[ "$pr" =~ ^https://github.com/LArSoft/([^/]+)/pull/([0-9]+) ]]; then
@@ -628,8 +612,8 @@ declare readonly obj_packages="larcoreobj larcorealg lardataobj lardataalg larso
 declare readonly packages="larcore lardata larevt larg4 larsim larreco larana"
 declare readonly extra_packages="lareventdisplay larexamples larpandora larwirecell"
 
-# step through the package lists and look for a matching pull request
-# First pass: PR must have the form https://github.com/LArSoft/<package>/pull/<PR number>
+set_ncores
+echo "INFO: Build will use ${CETPKG_J} cores"
 
 cd ${product_topdir} || exit 1
 
