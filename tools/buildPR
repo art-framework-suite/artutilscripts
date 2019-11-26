@@ -1,0 +1,653 @@
+#!/bin/bash
+#  work with a pull request
+
+# workflow
+# build specified package(s) using the requested pull request(s) and products from larsoft cvmfs
+# populate the build directory with .upsfiles from larsoft cvmfs
+# clone specified package(s) and checkout the pull request
+# build and test each package in order
+
+########################################################################
+
+
+########################################################################
+# usage
+#
+usage()
+{
+  print_version
+  cat 1>&2 <<EOF
+Usage: $(basename ${0}) [-h]
+       $(basename ${0}) <options> <product_topdir> <pull_reqests>
+
+Options:
+
+  -h    This help.
+  -q    Specify qualifiers, e.g., e17:prof (REQUIRED: no default).
+  -t    Make package tarfiles.
+
+Arguments:
+
+  product_topdir   Top directory for relocatable-UPS products area.
+
+  pull_reqests     List of pull requests to build and test
+                   Format: https://github.com/LArSoft/<package>/pull/<PR number>
+
+EOF
+}
+
+print_version()
+{
+  echo "$(basename ${0}) 0.01.00"
+}
+
+
+########################################################################
+# bootstrap_cet
+#
+# Get the source for a cet package and unwind it.
+#
+# Sets global variables cet_sourcedir and cet_builddir for use downstream
+function bootstrap_cet() {
+  local cetprod=$1
+  local cetver=$2
+  local project=${3:-${cetprod}}
+  local buildFW_stem="${product_topdir}/${cetprod}/${cetver}-buildFW"
+  cet_sourcedir="${buildFW_stem}/src"
+  cet_builddir="${buildFW_stem}/build"
+  (( $(ls -1A "${cet_sourcedir}" 2>/dev/null | wc -l) == 0 )) || return 0;
+  echo "INFO: Bootstrapping source for ${cetprod} PR ${cetver} from github project ${project}."
+  mkdir -p "${cet_sourcedir}" || \
+   { echo "ERROR: Could create necessary directories in ${buildFW_stem}" 1>&2; return 1; }
+  cd "${cet_sourcedir}"
+  # clone from github and the fetch and checkout the pull request
+  git clone https://github.com/LArSoft/${cetprod}.git || \
+   { echo "ERROR: Could not clone https://github.com/LArSoft/${cetprod}.git" 1>&2; return 1; }
+  cd "${cet_sourcedir}/${cetprod}"
+  git fetch origin pull/${cetver}/head:work || \
+   { echo "ERROR: Could not fetch origin pull/${cetver}/head:work" 1>&2; return 1; }
+  git checkout work || \
+   { echo "ERROR: Could not checkout work" 1>&2; return 1; }
+  return 0
+}
+
+
+function build_cetmodules_package() {
+  eval local buildFW_cetmodules_version=($(ups list -a cetmodules -K VERSION))
+  buildFW_cetmodules_version=$(latest_version "${buildFW_cetmodules_version[@]}")
+  if [[ -z "${buildFW_cetmodules_version}" ]]; then
+    echo "ERROR: Attempting to build a cetmodules package without an available UPS package for cetmodules." 1>&2
+    exit 1
+  fi
+  build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
+}
+
+function build_cetbuildtools_package() {
+  local cetbuildtools_ver=$(perl -wne 'm&^\s*only_for_build\s+cetbuildtools\s+(\S+)& and print ${1}' \
+                            ${cet_sourcedir}/${cetprod}/ups/product_deps 2>/dev/null)
+  [[ -n "${cetbuildtools_ver}" ]] && { ensure_cetbuildtools ${cetbuildtools_ver} || return $?; }
+
+  local bti
+  local testarg
+  if [[ -n "${maketar}" ]]; then
+    if (( ${notest:-0} == 0 )); then
+      bti=-A
+      testarg=-R
+    else
+      bti=-ip
+    fi
+  else
+    bti=-i
+    if (( ${notest:-0} == 0 )); then
+      testarg=-R
+    fi
+  fi
+  echo "find products in $PRODUCTS"
+  ( cd "${cet_builddir}"
+    source "${cet_sourcedir}/${cetprod}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
+    buildtool -cv -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
+    if [[ -n "${maketar}" ]]; then
+       mv "${pname}-"*.tar.bz2 "${product_topdir}"
+    else
+      : # Needed to avoid tripping the fail detector.
+    fi
+  ) > ${logfile} 2>&1
+}
+
+########################################################################
+# build_cet_detail
+#
+# Actually build a CET package (wrapped to ensure good pass-fail
+# semantics).
+function build_cet_detail() {
+  unset curr_flvr
+  local notest
+  local project
+  local cmake_args=()
+  local buildFW_cmake_version
+  local full_quals
+  echo "build_cet_detail called with ${@}"
+  while getopts :C:D:f:np:q:v: OPT; do
+    case $OPT in
+      C)
+        IFS=, cmake_args+=(${OPTARG})
+        ;;
+      D)
+        cmake_args+=("-D${OPTARG}")
+        ;;
+      f)
+        curr_flvr="$OPTARG"
+        ;;
+      n)
+        (( notest=1 ))
+        ;;
+      p)
+        project="$OPTARG"
+        ;;
+      q)
+        full_quals="${OPTARG}"
+        ;;
+      v)
+        buildFW_cmake_version="${OPTARG}"
+        ;;
+      *)
+        cat 1>&2 <<EOF
+INTERNAL ERROR: usage: build_cet called with args bad opt "$OPT"
+usage: ${0##*/} [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
+                 [-p <project>] [-m] [-n] [-f NULL] [--] \
+                 product version basequal
+EOF
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+
+  local cetprod=$1; shift
+  local cetver=$1; shift
+  local basequal
+  local quals
+  echo "cetprod ${cetprod} cetver ${cetver} full_quals ${full_quals}"
+  if [[ -n "${full_quals}" ]]; then
+    local noplusquals=${full_quals//+/}
+    # Note that the clause below cannot be in a separate function
+    # because we are setting build_type and restricting it to this call
+    # stack.
+    { local q; local qarr; local qarr2=(); local OFS=$IFS; IFS=:; qarr=($noplusquals); for q in "${qarr[@]}"; do if [[ "$q" =~ (debug|opt|prof) ]]; then local build_type=$q; break; else qarr2+=($q); fi; done; basequal="${qarr2[*]}"; IFS=$OFS; }
+    tarquals=$(tar_qualstring "${noplusquals}")
+    quals=" -q +${tarquals//-/:+}"
+    pquals=" -q ${tarquals//-/:}"
+  else
+    basequal=$1; shift
+    if [[ -z "${basequal}" ]] || [[ "${basequal}" == "-nq-" ]]; then
+      basequal=""
+      quals=""
+      pquals=""
+      tarquals=""
+    else
+      local noplusquals=${basequal//+/}${build_type:+${basequal:+:}${build_type}}
+      tarquals=$(tar_qualstring "${noplusquals}")
+      quals=" -q +${tarquals//-/:+}"
+      pquals=" -q ${tarquals//-/:}"
+    fi
+  fi
+
+  local product_stem="${product_topdir}/${cetprod}/${cetver}"
+  mkdir -p "${product_stem}" || \
+    { echo "ERROR: Could not create product directory ${product_stem} for ${cetprod} ${cetver}" 1>&2; exit 1; }
+  prep_build ${curr_flvr:+-f ${curr_flvr}} ${cetprod} ${cetver} ${noplusquals} || return 0
+  bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
+  mkdir -p "${cet_builddir}" || \
+   { echo "ERROR: Unable to make build directory ${cet_builddir}" 1>&2; return 1; }
+  local build_system
+  if [[ -f "${cet_sourcedir}/${cetprod}/CMakeLists.txt" ]]; then
+    build_system=$(sed -nEe 's&^[[:space:]]*[Ff][Ii][Nn][Dd]_([Uu][Pp][Ss]_[Pp][Rr][Oo][Dd][Uu][Cc][Tt]|[Pp][Aa][Cc][Kk][Aa][Gg][Ee])[[:space:]]*\([[:space:]]*(cetbuildtools|cetmodules).*$&\2&p' "${cet_sourcedir}/${cetprod}/CMakeLists.txt" 2>/dev/null | head -1)
+    [[ -n "${build_system}" ]] || \
+      build_system=$(sed -nEe '\&ENV\{CETBUILDTOOLS_DIR\}\/Modules& i cetbuildtools-legacy' "${cet_sourcedir}/${cetprod}/CMakeLists.txt" 2>/dev/null | head -1)
+    [[ -n "${build_system}" ]] || build_system=cmake
+  else
+    echo "ERROR: build_cet() only supports CMake-based builds: CMakeLists.txt missing for product $cetprod $cetver" 1>&2
+    return 1
+  fi
+  echo "INFO: Executing ${build_system} build of ${cetprod} ${cetver}${noplusquals:+ -q ${noplusquals}} using CMake."
+  case ${build_system} in
+    cetbuildtools|cetmodules|cmake)
+      build_${build_system}_package "${@}"
+      return $?
+      ;;
+    *)
+      echo "INTERNAL ERROR: build_cet_detail() detected unsupported build_system ${build_system}." 1>&2
+      return 1
+  esac
+}
+
+########################################################################
+# build_cet
+#
+# Build a package known to use the CET CMake build system.
+#
+# Options:
+#
+#   -C<comma-separated-build-args>
+#   -D<CMake-definition>
+#     Arguments are passed to underlying build tool (buildtool or CMake).
+#
+#   -f <flavor>
+#     Override the UPS flavor setting (e.g. with NULL).
+#
+#   -n
+#     No tests.
+#
+#   -p <project>
+#     Use <project> instead of the UPS product name.
+#
+#   -q <full_quals>
+#     Included for compatibility with the old build_with_cmake(). Note
+#     that if this argument is provided, the non-option argument
+#     basequal should be omitted.
+#
+#   -v <cmake-version>
+#     Use CMake cmake-version (not valid for cetbuildtools builds).
+#
+# Non-option arguments
+#
+#   cetprod
+#     UPS product name.
+#
+#   cetver
+#     UPS product version.
+#
+#   basequal
+#     Colon-separated qualifiers, not including the build type. Should
+#     be omitted if -q is provided (see above) for compatibility with
+#     old build_with_cmake() implementation.
+#
+#   Remaining non-option arguments are passed direct to the build
+#   system.
+function build_cet() {
+  local start=$(date +%s)
+  #echo "build_cet called with ${@}"
+  build_cet_detail "${@}"; passfail
+  maybe_report_time ${start} ${pname} ${pver}
+}
+
+########################################################################
+# maybe_report_time.
+#
+# Report time required to build product
+#
+# Usage: maybe_report_time <start> product version
+function maybe_report_time() {
+  local start
+  (( start = $1))
+  local product=$2
+  local version=$3
+  local end=$(date +%s)
+  local dur h m s
+  (( dur = end - start ))
+  printf "INFO: Dealt with $product $version in "
+  if (( dur > 0 )); then
+    (( h = dur / 3600 ))
+    (( dur -= h * 3600 ))
+    (( m = dur / 60 ))
+    (( s = dur - m * 60 ))
+    if (( h > 0 )); then
+      printf "${h}:"
+    fi
+    printf "%02d:%02d.\n" ${m} ${s}
+  else
+    echo "<1s."
+  fi
+}
+
+########################################################################
+# tar_qualstring
+#
+# Take a colon-separated list of qualifiers and return a dash-separated
+# list with debug / prof, etc at the back.
+function tar_qualstring() {
+  local dop=$(printf "${1}" | tr ':' '\n' | \
+              grep -e '^\(debug\|prof\|opt\)$' 2>/dev/null)
+#  local squals=($(printf "${1}" | tr ':' '\n' | \
+#                  grep -v -e "^${dop}\$" 2>/dev/null | sort) ${dop})
+  local squals=($(printf "${1}" | tr ':' '\n' | \
+                  grep -v -e "^${dop}\$" 2>/dev/null) ${dop})
+  echo "${squals[@]}" | tr ' ' '-'
+}
+
+########################################################################
+# passfail
+#
+# Expects build_cet_detail to have been run, which sets ${pname}, ${pver} and
+# ${pquals}.
+#
+function passfail() {
+  local status=$?
+  if (( ${status} == 0)); then # Success!
+    echo "Build of ${pname} ${pver}${pquals} succeeded"
+  else
+    echo "Build of ${pname} ${pver}${pquals} failed with status ${status}." 1>&2
+    if [[ -s "${logfile}" ]]; then
+      cat 1>&2 <<EOF
+Please examine:
+
+  ${logfile}
+
+and correct deficiencies before attempting to restart the build.
+EOF
+    else
+      cat 1>&2 <<EOF
+Pre-build failure: see messages above for failure indication.
+EOF
+    fi
+    exit ${status}
+  fi
+}
+
+########################################################################
+# patch_ssibuildshims_ncores
+#
+# Internal use only: examine all installed ssibuildshims and ensure the
+# ncores script honors CETPKG_J.
+function patch_ssibuildshims_ncores() {
+  pushd "${product_topdir}" >/dev/null
+  find ssibuildshims -path '*/bin/ncores' 2>/dev/null | \
+    while read ncores_file; do
+    grep -q CETPKG_J "${ncores_file}" 2>/dev/null || cat > "${ncores_file}" <<\EOF
+#!/bin/bash
+
+# calculate the number of cores available on this machine
+
+(( result = ${CETPKG_J:-0} ))
+if (( result < 1 )); then
+  if [[ -f "/proc/cpuinfo" ]]; then
+    (( all_cores = `cat /proc/cpuinfo 2>/dev/null | grep -c -e '^processor'` ))
+    (( result=${all_cores}/2 ))
+  elif type -t sysctl >/dev/null 2>&1; then
+    (( all_cores = `sysctl -n hw.ncpu` ))
+    (( result=${all_cores}/2 ))
+  else
+    echo "WARNING: ncores unable to ascertain number of cores: assuming 1" 1>&2
+  fi
+fi
+if (( $result < 1 )); then result=1; fi
+printf "$result\n"
+
+exit 0;
+EOF
+  done
+  popd >/dev/null
+}
+
+########################################################################
+# prep_build
+#
+# Boiler-plate -- return success (0) if the product should be
+# built. Expect product name, version and colon-separated qualifier list
+# (if applicable) as arguments.
+#
+# Optional arguments:
+#  -f <flvr> if different from the standard flavor (NULL, for instance).
+function prep_build() {
+  unset curr_flvr
+  while getopts :f:p OPT; do
+    case $OPT in
+      f)
+        curr_flvr="$OPTARG"
+        ;;
+      *)
+        echo "INTERNAL ERROR: usage: prep_build called with args $@" 1>&2
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  pname=${1}; shift
+  pver=${1}; shift
+  local quals
+  if [[ -n "${1}" ]]; then
+    #local noplusquals=$(sort_quals ${1//+/})
+    local noplusquals=${1//+/}
+    shift
+    tarquals=$(tar_qualstring "${noplusquals}")
+    quals=" -q +${tarquals//-/:+}"
+    pquals=" -q ${tarquals//-/:}"
+  else
+    quals=""
+    pquals=""
+    tarquals=""
+  fi
+  [[ -n "${2}" ]] && shift
+  pdotver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
+  logfile=${logdir}/build_${pname}-${pver}-${curr_flvr:-${flvr}}${tarquals:+-${tarquals}}.log
+  if [[ "${curr_flvr}" == "NULL" ]]; then
+    pkgtar=${pname}-${pdotver}-noarch${tarquals:+-${tarquals}}.tar.bz2
+  else
+    pkgtar=${pname}-${pdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
+  fi
+  patch_ssibuildshims_ncores # To honor CETPKG_J
+  echo "INFO: Building ${pname} ${pver}${pquals}."
+  backup_by_mtime "${logfile}"
+  return 0
+}
+
+########################################################################
+# find_scriptdir
+#
+# Return the real location of this script. Since this could be "." we
+# need to do this immediately the script starts executing, before we
+# change directories.
+function find_scriptdir() {
+  local resolve_link
+  while getopts :l OPT; do
+    case $OPT in
+      l)
+        (( resolve_link = 1 ))
+        ;;
+      *)
+        echo "usage: ${0##*/} [-l]"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+  local sdir="$(dirname "${BASH_SOURCE}")"
+  if (( ${resolve_link:-0} )) && [[ -L "${BASH_SOURCE}" ]]; then
+    local extra_dir="$(dirname "$(readlink "${BASH_SOURCE}")")"
+    if [[ "${extra_dir}" == /* ]]; then
+      sdir="${extra_dir}"
+    else
+      sdir="${sdir}/${extra_dir}"
+    fi
+  fi
+  (cd "$(dirname "${sdir}")" && pwd -P)
+}
+
+########################################################################
+# backup_by_mtime
+#
+# Make a backup of the specified file, named by last-modified time.
+function backup_by_mtime() {
+  local file=${1}
+  [[ -f "${file}" ]] || return 1
+  local backup_suffix
+  if (( ${darwin:-0} )); then
+    backup_suffix="$(date -r $(stat -f %m "${file}") +%Y%m%d_%H%M%S)"
+  else
+    backup_suffix="$(date -r "${file}" +%Y%m%d_%H%M%S)"
+  fi
+  mv "${file}" "${file}.${backup_suffix}"
+}
+
+function btopt() {
+  local btopt
+  case ${build_type} in
+    "-")
+      build_type=""
+      ;;
+    debug)
+      btopt=-d
+      ;;
+    opt)
+      btopt=-o
+      ;;
+    prof)
+      btopt=-p
+      ;;
+    *)
+      echo "ERROR: Unrecognized build type \"${build_type}\"." 1>&2
+      exit 1
+  esac
+  echo ${btopt}
+}
+
+#########################################################################
+# setup_ups
+#
+# Set up UPS for use here.
+function setup_ups
+{
+  product_dir=/cvmfs/larsoft.opensciencegrid.org/products
+  if [[ -f "${product_dir}/setup" ]]; then
+     ups_setup_script=${product_dir}/setup
+  elif [[ -f "${product_dir}/setups" ]]; then
+     ups_setup_script=${product_dir}/setups
+  else
+    echo "cannot find products at ${product_dir}"
+    exit 1
+  fi
+  source "${ups_setup_script}" >/dev/null 2>&1
+type -t ups >/dev/null 2>&1 || \
+  { cat 1>&2 <<EOF
+ERROR: Unable to find a usable UPS.
+EOF
+    exit 1
+  }
+  export -f setup unsetup # So "setup" is usable in invoked scripts.
+  if (( ${darwin:-0} )); then
+    flvr=$(ups flavor -2)
+  else
+    flvr=$(ups flavor -4)
+  fi
+  thisplat=$(ups platform)
+  if [[ ${thisplat} == c7 ]]; then thisplat=sl7; fi
+  cd ${product_topdir} || exit 1
+  cp -pr  ${product_dir}/.upsfiles .
+  export PRODUCTS=${product_topdir}:${PRODUCTS}
+}
+
+#########################################################################
+# PRforPackage
+#
+function PRforPackage() {
+  local match="${1}"
+  for e in ${2}; do
+    if [[ "${e%:*}" == "${match}" ]]; then
+      MatchedPR="${e##*:}"
+      return 0
+    else
+      MatchedPR=0
+    fi
+  done
+  return 0
+}
+
+########################################################################
+# Main body.
+
+# Global variables.
+current_os=$(uname)
+
+logdir=$(/bin/pwd)
+scriptdirs=("$(find_scriptdir)" "$(find_scriptdir -l)")
+
+# Start
+print_version
+
+while getopts :hq:t OPT; do
+  case ${OPT} in
+    h)
+      usage
+      exit 1
+      ;;
+    q)
+      full_quals=$OPTARG
+      ;;
+    t)
+      maketar=tar
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
+if (( $# < 1 )); then
+  echo "ERROR: Please specify the top build directory and a list of pull requests" 1>&2
+  usage
+  exit 1
+elif (( $# < 2 )); then
+  echo "ERROR: Please provide a list of pull requests" 1>&2
+  usage
+  exit 1
+fi
+if [ -z ${full_quals} ]; then
+  echo "ERROR: please specify the qualifiers with -q" 1>&2
+  usage
+  exit 1
+fi
+
+declare readonly product_topdir="${1}"
+[[ -n "$product_topdir" ]] && \
+  [[ -d "${product_topdir}" ]] && \
+  [[ -w "${product_topdir}" ]] || \
+  { echo "ERROR: Could not write to specified product directory \"${product_topdir}\"." 1>&2; exit 1; }
+shift
+
+# check PR format and extract information
+pkgPRs=()
+for pr in "${@}"; do
+  if [[ "$pr" =~ ^https://github.com/LArSoft/([^/]+)/pull/([0-9]+) ]]; then
+    echo "Matched package ${BASH_REMATCH[1]} PR #${BASH_REMATCH[2]}"
+    pkgPRs+=("${BASH_REMATCH[1]}:${BASH_REMATCH[2]}")
+  else
+    echo "ERROR: $pr does not appear to be a valid LArSoft PR URL." 1>&2
+    exit 1
+  fi 
+done
+echo "finished matching"
+
+# get ups
+setup_ups
+echo "have ups"
+
+# list of packages in build order
+declare readonly obj_packages="larcoreobj larcorealg lardataobj lardataalg larsoftobj"
+declare readonly packages="larcore lardata larevt larg4 larsim larreco larana"
+declare readonly extra_packages="lareventdisplay larexamples larpandora larwirecell"
+
+# step through the package lists and look for a matching pull request
+# First pass: PR must have the form https://github.com/LArSoft/<package>/pull/<PR number>
+
+cd ${product_topdir} || exit 1
+
+
+for entry in ${pkgPRs[*]}; do
+  echo "pkgPRs entry is $entry"
+done
+
+for pkg in ${obj_packages} ${packages} ${extra_packages}; do
+  #echo "do we want to build $pkg?"
+  PRforPackage "$pkg" "${pkgPRs[*]}"
+  #echo "found PR ${MatchedPR} for package ${pkg}."
+  if (( ${MatchedPR} == 0 )); then
+    echo "no PR for $pkg, will not build"
+  else
+    echo "found PR ${MatchedPR} for package ${pkg}."
+    build_cet -q "${full_quals}" "${pkg}" "${MatchedPR}"
+  fi
+done
+
+exit 0
