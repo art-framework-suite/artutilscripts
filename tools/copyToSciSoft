@@ -46,6 +46,7 @@ while ( $iter < $#ARGV ) {
     $not_dry_run = 0;
   } elsif ( $ARGV[$iter] eq "--local" ) { 
     ++$iter;
+    $machine = "local";
   } elsif ( $ARGV[$iter] eq "--node" ) { 
     ++$iter;
     $machine = $ARGV[$iter];
@@ -57,12 +58,12 @@ while ( $iter < $#ARGV ) {
     push (@filelist, ( $ARGV[$iter] ));
   }
 }
-if( $username ) { $machine=$username."@".$machine; }
+if( $username ) && ( $machine ne "local" ) { $machine=$username."@".$machine; }
 if( ! $not_dry_run ) { print "This is a dry run\n"; }
-if( $machine ) { 
-  print "copying via $machine\n";
-} else {
+if( $machine eq "local" ) { 
   print "copying to a local mount of /nasroot/SciSoft\n";
+} else {
+  print "copying via $machine\n";
 }
 print "\n";
 
@@ -108,7 +109,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.02.02\n";
+  print "copyToSciSoft 1.03.00\n";
   print "\n";
 }
 
@@ -130,18 +131,18 @@ sub copy_to_scisoft {
     my $cmd2 = "";
     my $cmd3 = "";
     my $cmd4 = "";
-    if( $machine ) { 
-        $cmd0 = "ssh $machine \"ls /nasroot/SciSoft >& /dev/null\"";
-        $cmd1 = "ssh $machine \"ls $scidir/ >& /dev/null\"";
-	$cmd2 = "ssh $machine \"mkdir -p $scidir\"";
-	$cmd3 = "ssh $machine \"ls $scidir/$copyToSciSoft::filename >& /dev/null\"";
-	$cmd4 = "scp -p $copyToSciSoft::fullname $machine:$scidir/";
-    } else {
+    if( $machine eq "local" ) { 
         $cmd0 = "ls /nasroot/SciSoft >& /dev/null";
         $cmd1 = "ls $scidir/ >& /dev/null";
 	$cmd2 = "mkdir -p $scidir";
 	$cmd3 = "ls $scidir/$copyToSciSoft::filename >& /dev/null";
 	$cmd4 = "cp -p $copyToSciSoft::fullname $scidir/";
+    } else {
+        $cmd0 = "ssh $machine \"ls /nasroot/SciSoft >& /dev/null\"";
+        $cmd1 = "ssh $machine \"ls $scidir/ >& /dev/null\"";
+	$cmd2 = "ssh $machine \"mkdir -p $scidir\"";
+	$cmd3 = "ssh $machine \"ls $scidir/$copyToSciSoft::filename >& /dev/null\"";
+	$cmd4 = "scp -p $copyToSciSoft::fullname $machine:$scidir/";
     }
     # check to see if we can see /nasroot/SciSoft
     system($cmd0);
