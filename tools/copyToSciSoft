@@ -58,7 +58,9 @@ while ( $iter < $#ARGV ) {
     push (@filelist, ( $ARGV[$iter] ));
   }
 }
-if( $username ) && ( $machine ne "local" ) { $machine=$username."@".$machine; }
+if( $username ) {
+  if ( $machine ne "local" ) { $machine=$username."@".$machine; }
+}
 if( ! $not_dry_run ) { print "This is a dry run\n"; }
 if( $machine eq "local" ) { 
   print "copying to a local mount of /nasroot/SciSoft\n";
