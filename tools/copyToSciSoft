@@ -17,6 +17,8 @@ use strict;
 use warnings;
 
 use File::Basename;
+use POSIX qw(:sys_wait_h);
+
 use lib dirname($0);
 
 my $thisfile = basename($0);
@@ -91,6 +93,10 @@ if( $print_format_description ) {
 
 exit 0;
 
+sub last_exit_status {
+  return WEXITSTATUS(${^CHILD_ERROR_NATIVE});
+}
+
 sub print_usage {
     print_version();
     print "Usage: $thisfile [-d|-n] <file list>\n";
@@ -99,6 +105,7 @@ sub print_usage {
     print "      -h : this printout\n";
     print "      -d : for debugging printout\n";
     print "      -n : this is a dry run\n";
+    print "      --local: use the local system's SciSoft mount for direct copy\n";
     print "      --node: override the default username and machine\n";
     print "              for example, --node cluck.fnal.gov\n";
     print "                       or  --node username\@scisoftportal.fnal.gov\n";
@@ -108,7 +115,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.04.00\n";
+  print "copyToSciSoft 1.04.01\n";
   print "\n";
 }
 
@@ -138,22 +145,24 @@ sub copy_to_scisoft {
   my $mount_finder='for i in /nasroot/SciSoft /SciSoft; do [[ -d "$i" ]] && [[ -r "$i" ]] && { echo "$i"; break; }; done';
   # Check to see if we can see an accessible SciSoft mount.
   my $mount_finder_cmd = $machine ?
-    "ssh -o 'GSSAPIDelegateCredentials yes' $machine '$mount_finder' 2>/dev/null" :
+    "ssh -K $machine '$mount_finder' 2>/dev/null" :
     "$mount_finder 2>/dev/null";
   debug_print_cmd($mount_finder_cmd);
   my $mountdir=`$mount_finder_cmd`;
+  my $access_status = last_exit_status();
   chomp $mountdir;
-  if ($!) {
-    die "copy_to_scisoft: cannot access SciSoft directory: $!";
+  if ($access_status) {
+    die sprintf("copy_to_scisoft: cannot access SciSoft directory (status $access_status)%s",
+                (${!} ? ": ${!}" : ""));
   } elsif ($debug) {
     print "DEBUG: can read SciSoft directory \"$mountdir\"\n";
   }
   my $scidir = sprintf("$mountdir/%s", shift);
   my (@dir_exists_cmd, @mkdir_cmd, @file_exists_cmd, @file_copy_cmd);
   if ( $machine ) {
-    @dir_exists_cmd = ('ssh', '-o', 'GSSAPIDelegateCredentials yes', $machine, "[[ -d \"$scidir\" ]]");
-    @mkdir_cmd = ('ssh', '-o', 'GSSAPIDelegateCredentials yes', $machine, "mkdir -p \"$scidir\"");
-    @file_exists_cmd = ('ssh', '-o', 'GSSAPIDelegateCredentials yes', $machine, "[[ -f \"$scidir/$copyToSciSoft::filename\" ]]");
+    @dir_exists_cmd = ('ssh', '-K', $machine, "[[ -d \"$scidir\" ]]");
+    @mkdir_cmd = ('ssh', '-K', $machine, "mkdir -p \"$scidir\"");
+    @file_exists_cmd = ('ssh', '-K', $machine, "[[ -f \"$scidir/$copyToSciSoft::filename\" ]]");
     @file_copy_cmd = ('scp', '-o', 'GSSAPIDelegateCredentials yes',
                       '-p', "$copyToSciSoft::fullname", "${machine}:${scidir}/");
   } else {
@@ -164,7 +173,8 @@ sub copy_to_scisoft {
   }
   if ($not_dry_run) {
     debug_print_cmd(@mkdir_cmd);
-    my $mkdir_status = system(@mkdir_cmd);
+    system(@mkdir_cmd);
+    my $mkdir_status = last_exit_status();
     $debug and print "DEBUG: ", cmd_string(@mkdir_cmd), " finished with status $mkdir_status\n";
     if ( $mkdir_status != 0 ) {
       die "copy_to_scisoft: failed to create $scidir";
@@ -175,13 +185,13 @@ sub copy_to_scisoft {
       print "$copyToSciSoft::filename is already on SciSoft\n";
     } else {
       print cmd_string(@file_copy_cmd), "\n";
-	    system(@file_copy_cmd);
-	    if ( $? == -1 ) {
-	      print "copy failed: $!\n";
-	      exit 1;
+	    if ( system(@file_copy_cmd) ) {
+        my $cmd_status = last_exit_status();
+	      print "copy failed with status ", $cmd_status, "\n";
+	      exit($cmd_status);
 	    } else {
 	      if ( $debug ) {
-          printf "DEBUG: copy exited with value %d\n", $? >> 8;
+          printf "DEBUG: copy exited with value %d\n", last_exit_status();
         }
 	    }
     }
