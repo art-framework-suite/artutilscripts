@@ -45,8 +45,7 @@ while ( $iter < $#ARGV ) {
   } elsif ( $ARGV[$iter] eq "-n" ) { 
     $not_dry_run = 0;
   } elsif ( $ARGV[$iter] eq "--local" ) { 
-    ++$iter;
-    $machine = "local";
+    undef $machine;
   } elsif ( $ARGV[$iter] eq "--node" ) { 
     ++$iter;
     $machine = $ARGV[$iter];
@@ -58,14 +57,12 @@ while ( $iter < $#ARGV ) {
     push (@filelist, ( $ARGV[$iter] ));
   }
 }
-if( $username ) {
-  if ( $machine ne "local" ) { $machine=$username."@".$machine; }
-}
+if( $username and $machine) { $machine=$username."@".$machine; }
 if( ! $not_dry_run ) { print "This is a dry run\n"; }
-if( $machine eq "local" ) { 
-  print "copying to a local mount of /nasroot/SciSoft\n";
-} else {
+if( $machine ) {
   print "copying via $machine\n";
+} else {
+  print "copying to a local mount of SciSoft\n";
 }
 print "\n";
 
@@ -111,7 +108,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.03.00\n";
+  print "copyToSciSoft 1.04.00\n";
   print "\n";
 }
 
@@ -126,72 +123,83 @@ sub print_format {
     print "\n";
 }
 
+sub cmd_string {
+  my $result = (scalar @_ > 1) ?
+    join(" ", map { "'$_'"; } @_) :
+    shift;
+}
+
+sub debug_print_cmd {
+  return unless $debug;
+  print "DEBUG_CMD: ", cmd_string(@_), "\n";
+}
+
 sub copy_to_scisoft {
-    my $scidir = $_[0];
-    my $cmd0 = "";
-    my $cmd1 = "";
-    my $cmd2 = "";
-    my $cmd3 = "";
-    my $cmd4 = "";
-    if( $machine eq "local" ) { 
-        $cmd0 = "ls /nasroot/SciSoft >& /dev/null";
-        $cmd1 = "ls $scidir/ >& /dev/null";
-	$cmd2 = "mkdir -p $scidir";
-	$cmd3 = "ls $scidir/$copyToSciSoft::filename >& /dev/null";
-	$cmd4 = "cp -p $copyToSciSoft::fullname $scidir/";
-    } else {
-        $cmd0 = "ssh $machine \"ls /nasroot/SciSoft >& /dev/null\"";
-        $cmd1 = "ssh $machine \"ls $scidir/ >& /dev/null\"";
-	$cmd2 = "ssh $machine \"mkdir -p $scidir\"";
-	$cmd3 = "ssh $machine \"ls $scidir/$copyToSciSoft::filename >& /dev/null\"";
-	$cmd4 = "scp -p $copyToSciSoft::fullname $machine:$scidir/";
-    }
-    # check to see if we can see /nasroot/SciSoft
-    system($cmd0);
-    my $acc_status=$?;
-    if ( $acc_status == 0 ) {  
-      if( $debug ) { print "DEBUG: can read SciSoft directory\n"; }
-    } else {
-       die print "copy_to_scisoft: cannot access SciSoft directory\n";
-    }
-    # first check to see if the directory exists
-    if( $debug ) { print "$cmd1\n"; }
-    if( $not_dry_run) { 
-       system($cmd1);
-       my $copy_status=$?;
-       if( $debug ) { print "DEBUG: $cmd1 finished with status $copy_status\n"; }
-       if ( $copy_status == 0 ) {  
-	   if( $debug ) { print "DEBUG: $scidir exists\n"; }
-       } else {
-	   if( $debug ) { print "$cmd2\n"; }
-	   if( $not_dry_run) { 
-              system($cmd2);
-              my $mkdir_status=$?;
-              if( $debug ) { print "DEBUG: $cmd2 finished with status $mkdir_status\n"; }
-              if ( $mkdir_status != 0 ) {  die print "copy_to_scisoft: failed to create $scidir\n"; }
-           }
-       }
+  my $mount_finder='for i in /nasroot/SciSoft /SciSoft; do [[ -d "$i" ]] && [[ -r "$i" ]] && { echo "$i"; break; }; done';
+  # Check to see if we can see an accessible SciSoft mount.
+  my $mount_finder_cmd = $machine ?
+    "ssh -o 'GSSAPIDelegateCredentials yes' $machine '$mount_finder' 2>/dev/null" :
+    "$mount_finder 2>/dev/null";
+  debug_print_cmd($mount_finder_cmd);
+  my $mountdir=`$mount_finder_cmd`;
+  chomp $mountdir;
+  if ($!) {
+    die "copy_to_scisoft: cannot access SciSoft directory: $!";
+  } elsif ($debug) {
+    print "DEBUG: can read SciSoft directory \"$mountdir\"\n";
+  }
+  my $scidir = sprintf("$mountdir/%s", shift);
+  my (@dir_exists_cmd, @mkdir_cmd, @file_exists_cmd, @file_copy_cmd);
+  if ( $machine ) {
+    @dir_exists_cmd = ('ssh', '-o', 'GSSAPIDelegateCredentials yes', $machine, "[[ -d \"$scidir\" ]]");
+    @mkdir_cmd = ('ssh', '-o', 'GSSAPIDelegateCredentials yes', $machine, "mkdir -p \"$scidir\"");
+    @file_exists_cmd = ('ssh', '-o', 'GSSAPIDelegateCredentials yes', $machine, "[[ -f \"$scidir/$copyToSciSoft::filename\" ]]");
+    @file_copy_cmd = ('scp', '-o', 'GSSAPIDelegateCredentials yes',
+                      '-p', "$copyToSciSoft::fullname", "${machine}:${scidir}/");
+  } else {
+    @dir_exists_cmd = ('test', '-d', $scidir);
+    @mkdir_cmd = ('mkdir', '-p', $scidir);
+    @file_exists_cmd = ('test', '-f', "$scidir/$copyToSciSoft::filename");
+    @file_copy_cmd = ('cp', '-p', "$copyToSciSoft::fullname", "$scidir/");
+  }
+  if ($not_dry_run) {
+    debug_print_cmd(@mkdir_cmd);
+    my $mkdir_status = system(@mkdir_cmd);
+    $debug and print "DEBUG: ", cmd_string(@mkdir_cmd), " finished with status $mkdir_status\n";
+    if ( $mkdir_status != 0 ) {
+      die "copy_to_scisoft: failed to create $scidir";
     }
     # now check to see if the file exists
-    if( $debug ) { print "$cmd3\n"; }
-    system($cmd3);
-    if ( $? == 0 ) {  
-	print "$copyToSciSoft::filename is already on SciSoft\n";
+    debug_print_cmd(@file_exists_cmd);
+    if (system(@file_exists_cmd) == 0) {
+      print "$copyToSciSoft::filename is already on SciSoft\n";
     } else {
-	print "$cmd4\n";
-	if( $not_dry_run) { 
-	    system($cmd4);
-	    if ( $? == -1 )
-	    {
+      print cmd_string(@file_copy_cmd), "\n";
+	    system(@file_copy_cmd);
+	    if ( $? == -1 ) {
 	      print "copy failed: $!\n";
 	      exit 1;
+	    } else {
+	      if ( $debug ) {
+          printf "copy exited with value %d", $? >> 8;
+        }
 	    }
-	    else
-	    {
-	      if( $debug ) { printf "copy exited with value %d", $? >> 8; }
-	    }
-	}
     }
+  } else {
+    my $want_copy;
+    if (system(@dir_exists_cmd) != 0) {
+      print "DRY_RUN: would execute ", cmd_string(@mkdir_cmd), "\n";
+      $want_copy = 1;
+    } else {
+      debug_print_cmd(@file_exists_cmd);
+      $want_copy = (system(@file_exists_cmd) != 0);
+    }
+    if ($want_copy) {
+      print "DRY_RUN: would execute ", cmd_string(@file_copy_cmd), "\n"
+    } else {
+      print "$copyToSciSoft::filename is already on SciSoft\n";
+    }
+  }
 }
 
 sub copy_tarball {
@@ -212,7 +220,7 @@ sub copy_tarball {
        if( index($version, 'vv') == 0 ) {
          print "$copyToSciSoft::filename has bad version $version\n";
        } else {
-       my $scisoftdir="/nasroot/SciSoft/packages/".$product."/".$version;
+       my $scisoftdir="packages/".$product."/".$version;
        copy_to_scisoft( $scisoftdir );
        }
     } elsif ( $tparts[0] eq "art_suite" ) {
@@ -234,7 +242,7 @@ sub copy_tarball {
        if( index($version, 'vv') == 0 ) {
          print "$copyToSciSoft::filename has bad version $version\n";
        } else {
-       my $scisoftdir="/nasroot/SciSoft/packages/".$product."/".$version;
+       my $scisoftdir="packages/".$product."/".$version;
        copy_to_scisoft( $scisoftdir );
        }
     }
@@ -247,7 +255,7 @@ sub copy_html {
     my $project=$parts[0];
     my $version=$parts[1];
     $version =~ s/\.html//;
-    my $scisoftdir="/nasroot/SciSoft/bundles/".$project."/".$version;
+    my $scisoftdir="bundles/".$project."/".$version;
     copy_to_scisoft( $scisoftdir );
 }
 
@@ -260,7 +268,7 @@ sub copy_manifest {
        if( $debug ) { print "DEBUG: $product $dotver \n"; }
        $dotver =~ s/\./_/g;
        my $version = "v".$dotver;
-       my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version."/manifest";
+       my $scisoftdir="bundles/".$product."/".$version."/manifest";
        copy_to_scisoft( $scisoftdir );
     } else {
        print "$thisfile: $copyToSciSoft::filename is not a manifest\n";
@@ -275,7 +283,7 @@ sub copy_buildcfg {
     if( $debug ) { print "DEBUG: $product $dotver \n"; }
     $dotver =~ s/\./_/g;
     my $version = "v".$dotver;
-    my $scisoftdir="/nasroot/SciSoft/bundles/".$product."/".$version."/buildcfg";
+    my $scisoftdir="bundles/".$product."/".$version."/buildcfg";
     copy_to_scisoft( $scisoftdir );
 }
 
@@ -287,68 +295,68 @@ sub copy_script {
     my $version=$parts[1];
     if ( $copyToSciSoft::filename eq "pullProducts" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  my $scisoftdir="bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $copyToSciSoft::filename eq "buildFW" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  my $scisoftdir="bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $copyToSciSoft::filename eq "copyToSciSoft" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  my $scisoftdir="bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $copyToSciSoft::filename eq "copyFromJenkins" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  my $scisoftdir="bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $copyToSciSoft::filename eq "getManifestList" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="/nasroot/SciSoft/bundles/tools";
+		  my $scisoftdir="bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullProducts" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
 		  my $project="art";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullArtDaq" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="artdaq";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullProductsLAr" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="larsoft";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "pullToyExp" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="tutorial";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildFW" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="art";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildArtDaq" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="artdaq";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildLAr" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="larsoft";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "buildToyExp" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="tutorial";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $script eq "checkPrerequisites" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
 		  my $project="art";
-		  my $scisoftdir="/nasroot/SciSoft/bundles/$project/".$version;
+		  my $scisoftdir="bundles/$project/".$version;
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( index( $script, 'pull' ) == 0 ) { 
                   print "$thisfile: ignoring $copyToSciSoft::filename script\n";
@@ -358,7 +366,7 @@ sub copy_script {
                   print "$thisfile: ignoring $copyToSciSoft::filename script\n";
     } else { 
         print "$thisfile: ignoring $copyToSciSoft::filename\n";
-        #my $scisoftdir="/nasroot/SciSoft/manifest/".$script."/".$version;
+        #my $scisoftdir="manifest/".$script."/".$version;
         #copy_to_scisoft( $scisoftdir );
     }
 }
