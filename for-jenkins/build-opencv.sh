@@ -90,6 +90,15 @@ else
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
+
+# Bail out if trying to build Python 3 on SLF6
+if [[ "${flvr}" == slf6 ]] && [[ "${pyqual}" == p3* ]]; then
+  msg="Python3 builds not supported on SLF6."
+  echo "${msg}"
+  echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+  exit 0
+fi
+
 echo "build flavor is ${flvr}"
 echo ""
 
