@@ -122,7 +122,7 @@ else
 fi
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build opencv ${version} ${qual_set}" >> ${cfgfile}
+echo "do_build opencv ${version} ${basequal}:${pyqual}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 echo
