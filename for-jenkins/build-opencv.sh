@@ -6,7 +6,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORKSPACE=<workspace> OVER=<opencv version> PYVER=<python version> QUAL=<qualifier> $(basename ${0})
+       env WORKSPACE=<workspace> OVER=<opencv version> QUAL=<qualifier> $(basename ${0})
 EOF
 }
 
@@ -26,7 +26,6 @@ OPTIND=1
 
 working_dir=${WORKSPACE}
 version=${OVER}
-pyver=${PYVER}
 qual_set="${QUAL}"
 
 if [ -z ${working_dir} ]
@@ -35,41 +34,29 @@ then
   usage
   exit 1
 fi
-if [ -z ${pyver} ]
-then
-  echo "ERROR: the python version is undefined"
-  usage
-  exit 1
-fi
 
-case ${pyver} in
- v2_7_11 ) sqver=v3_12_02_00 ;;
- v2_7_13b ) sqver=v3_16_02_00a ;;
- v2_7_13c ) sqver=v3_17_00_00 ;;
- v2_7_13d ) sqver=v3_16_02_00a ;;
- v2_7_14b ) sqver=v3_20_01_00 ;;
- v3_5_3 ) sqver=v3_16_02_00a ;;
+case ${qual_set} in
+ *p2715a*) pyver=v2_7_15a; sqver=v3_26_00_00 ;;
+ *p372*) pyver=v3_7_2; sqver=v3_26_00_00 ;;
  * )
-    echo "ERROR: unrecognized python version ${pyver}"
+    echo "ERROR: unrecognized python version in ${qual_set}"
     exit 1
 esac
 
-basequal=${qual_set}
-
 case ${qual_set} in
-  e15) basever=v6_4_0;;
-  e17) basever=v7_3_0 ;;
+  *e19*) basequal=e19; basever=v8_2_0 ;;
+  *c7*) basequal=c7; basever=v7_0_0 ;;
   *)
     usage
     exit 1
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
+rm -rf $WORKSPACE/copyBack
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 # check XCode
-if [[ `uname -s` == Darwin ]] 
+if [[ `uname -s` == Darwin ]]
 then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
@@ -99,7 +86,7 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
-else 
+else
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
@@ -127,21 +114,24 @@ cfgfile=opencv-cfg-${dotver}
 echo "# opencv and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
 echo "check_ups v6_0_7" >> ${cfgfile}
-echo "do_build cmake v3_7_1" >> ${cfgfile}
-echo "do_build cmake v3_10_1" >> ${cfgfile}
-echo "do_build gcc ${basever}" >> ${cfgfile}
+echo "do_build cmake v3_13_2" >> ${cfgfile}
+if [[ "$basequal" == e* ]]; then
+    echo "do_build gcc ${basever}" >> ${cfgfile}
+else
+    echo "do_build clang ${basever}" >> ${cfgfile}
+fi
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build opencv ${version} \${basequal}" >> ${cfgfile}
+echo "do_build opencv ${version} ${qual_set}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 echo
 echo "begin build"
 echo
 set -x
-./buildFW -t -b ${qual_set} ${blddir} prof opencv-${version} || \
+./buildFW -t -b ${basequal} -l ${pyqual} ${blddir} prof opencv-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
+   exit 1
  }
 set +x
 
@@ -150,10 +140,10 @@ echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
 mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-##mv ${blddir}/*.txt  $WORKSPACE/copyBack/
 echo
 echo "cleanup"
 echo
+
 rm -rf ${blddir}
 rm -rf ${srcdir}
 
