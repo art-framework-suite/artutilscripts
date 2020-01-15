@@ -73,6 +73,12 @@ if [[ `uname -s` == Darwin ]]; then
       echo "$msg" > "${working_dir}/copyBack/skipping_build"
       exit 0
   fi
+elif [[ "${flvr}" = slf6 ]] && [[ "${basequal}" = c7 ]]; then
+  # Clang 7 cannot build protobof on SLF6
+  msg="${basequal} build not supported on $flvr"
+  echo "$msg"
+  echo "$msg" > "${working_dir}/copyBack/skipping_build"
+  exit 0
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
