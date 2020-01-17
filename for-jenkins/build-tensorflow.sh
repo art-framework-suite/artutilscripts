@@ -39,6 +39,7 @@ case ${basequal} in
   e14) basever=v6_3_0 ;;
   e15) basever=v6_4_0 ;;
   e17) basever=v7_3_0 ;;
+  e19) basever=v8_2_0 ;;
   *)
     echo "ERROR: unrecognized qualifier ${basequal}"
     exit 1
