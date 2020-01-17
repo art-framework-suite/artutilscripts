@@ -26,9 +26,9 @@ case ${pyver} in
  v2_7_13c ) sqver=v3_17_00_00 ;;
  v2_7_13d ) sqver=v3_16_02_00a ;;
  v2_7_14b ) sqver=v3_20_01_00 ;;
- v2_7_15a ) sqver=v3_26_00_00 ;;
+ v2_7_15a ) sqver=v3_26_00_00; label=py2; qual_set=${basequal}:py2 ;;
  v3_5_3 ) sqver=v3_16_02_00a ;;
- v3_7_2 ) sqver=v3_26_00_00; label=py3; qual_set=${basequal}:py3 ;;
+ v3_7_2 ) sqver=v3_26_00_00  ;;
  * )
     echo "ERROR: unrecognized python version ${pyver}"
     exit 1
@@ -100,14 +100,18 @@ if [[ `uname -s` == Darwin ]]; then
       exit 0
     fi
   fi
-elif [[ "${flvr}" == slf6 ]] && [[ ${label} == py3 ]]; then
-  if want_unsupported; then
-    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+elif [[ "${flvr}" == slf6 ]]; then
+  if [[ ${label} == py2 ]]; then
+       echo "Building supported Python2 build on SLF6"
   else
-    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
-    echo "${msg}"
-    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
-    exit 0
+    if want_unsupported; then
+      echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "${msg}"
+      echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
   fi
 fi
 
@@ -137,21 +141,21 @@ echo
 cfgfile=tensorflow-cfg-${dotver}
 echo "# tensorflow and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v6_0_7" >> ${cfgfile}
+echo "check_ups v6_0_8" >> ${cfgfile}
 echo "do_build cmake v3_9_2" >> ${cfgfile}
 echo "do_build cmake v3_10_1" >> ${cfgfile}
 echo "do_build cmake v3_13_2" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build protobuf v3_5_2 \${basequal}" >> ${cfgfile}
+echo "do_build protobuf v3_5_2a \${basequal}" >> ${cfgfile}
 echo "do_build tensorflow ${version} ${qual_set}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 echo
 echo "begin build"
 echo
-if [[ ${label} == py3 ]]; then lopt="-l py3"; fi
+if [[ ${label} == py2 ]]; then lopt="-l py2"; fi
 for build_type in prof debug
 do
 set -x
