@@ -39,7 +39,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.02.02"
+  echo "$(basename ${0}) 2.02.03"
 }
 
 calc_compression_opt()
@@ -288,34 +288,37 @@ function check_install()
   local myflvr
   if [ "${myarch}" = "slf5" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Linux64bit+2.6-2.5"
+    myflvr="-H Linux64bit+2.6-2.5"
   elif [ "${myarch}" = "slf6" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Linux64bit+2.6-2.12"
+    myflvr="-H Linux64bit+2.6-2.12"
   elif [ "${myarch}" = "slf7" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Linux64bit+3.10-2.17"
+    myflvr="-H Linux64bit+3.10-2.17"
+  elif [ "${myarch}" = "u18" ] && [ "${myplat}" = "x86_64" ]
+  then
+    myflvr="-H Linux64bit+4.15-2.27"
   elif  [ "${myarch}" = "d12" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Darwin+12"
+    myflvr="-H Darwin+12"
   elif  [ "${myarch}" = "d13" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Darwin64bit+13"
+    myflvr="-H Darwin64bit+13"
   elif  [ "${myarch}" = "d14" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Darwin64bit+14"
+    myflvr="-H Darwin64bit+14"
   elif  [ "${myarch}" = "d15" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Darwin64bit+15"
+    myflvr="-H Darwin64bit+15"
   elif  [ "${myarch}" = "d16" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Darwin64bit+16"
+    myflvr="-H Darwin64bit+16"
   elif  [ "${myarch}" = "d17" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Darwin64bit+17"
+    myflvr="-H Darwin64bit+17"
   elif  [ "${myarch}" = "d18" ] && [ "${myplat}" = "x86_64" ]
   then
-    myflvr="-f Darwin64bit+18"
+    myflvr="-H Darwin64bit+18"
   fi
   if [ ${#tarparts[@]} -lt 5 ]
   then
