@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.00.04"
+  echo "$(basename ${0}) 4.01.00"
 }
 
 ########################################################################
@@ -398,7 +398,10 @@ function prep_build() {
         local pull_only=1
         ;;
       *)
-        echo "INTERNAL ERROR: usage: prep_build called with args $@" 1>&2
+        cat 1>&2 <<EOF
+ERROR: ${0##*/} called with args $@
+       usage: ${0##*/} [-f] [-p] [--] <product> <version> [<quals>] [<ups-exist-extra-args>...]
+EOF
         exit 2
     esac
   done
@@ -654,7 +657,7 @@ function do_build() {
         (( no_manifest = 1 ))
         ;;
       *)
-        echo "INTERNAL ERROR: usage: do_build [-m] <prod> <ver> <quals>..."
+        echo "ERROR: usage: do_build [-m] <prod> <ver> <quals>..."
         exit 2
     esac
   done
@@ -1011,6 +1014,27 @@ EOF
 #
 # Sets global variables cet_sourcedir and cet_builddir for use downstream
 function bootstrap_cet() {
+  local ghorg tarext
+  while getopts :G:t: OPT; do
+    case $OPT in
+      G)
+        ghorg="${OPTARG}"
+        ;;
+      t)
+        tarext="${OPTARG}"
+        ;;
+      *)
+        cat 1>&2 <<EOF
+INTERNAL ERROR: usage: bootstrap_cet called with bad argument "$OPT"
+usage: ${0##*/} [-G <github-org>] [-t <tar-extension] [--] \
+       <product> <version> [<project>]
+EOF
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
+
   local cetprod=$1
   local cetver=$2
   local project=${3:-${cetprod}}
@@ -1019,18 +1043,27 @@ function bootstrap_cet() {
   cet_builddir="${buildFW_stem}/build"
   local tardir="${buildFW_stem}/tar"
   (( $(ls -1A "${cet_sourcedir}" 2>/dev/null | wc -l) == 0 )) || return 0;
-  echo "INFO: Bootstrapping source for ${cetprod} ${cetver} from FNAL Redmine project ${project}."
+  local source_source url
+  if [[ -n "${ghorg}" ]]; then
+    source_source="GitHub"
+    [[ -n "$tarext" ]] || tarext=.tar.gz
+    url="https://github.org/${ghorg}/${project}/archive/${cetver}${tarext}"
+  else
+    source_source="FNAL Redmine"
+    [[ -n "$tarext" ]] || tarext=.tbz2
+    url="http://cdcvs.fnal.gov/cgi-bin/git_archive.cgi/cvs/projects/${project}.${cetver}${tarext}"
+  fi
+  echo "INFO: Bootstrapping source for ${cetprod} ${cetver} from ${source_source} project ${ghorg:+${ghorg}/}${project}."
   mkdir -p "${cet_sourcedir}" "${tardir}" || \
    { echo "ERROR: Could create necessary directories in ${buildFW_stem}" 1>&2; return 1; }
   cd "${tardir}"
   curl --fail --silent --location --insecure \
-   "http://cdcvs.fnal.gov/cgi-bin/git_archive.cgi/cvs/projects/${project}.${cetver}.tbz2" \
-   > "${cetprod}.${cetver}.tbz2" || \
-    { echo "ERROR: Unable to obtain source from Redmine for ${cetprod} ${cetver}" 1>&2
-    rm -f "${cetprod}.${cetver}.tbz2"; return 1; }
+   "${url}" > "${cetprod}.${cetver}${tarext}" || \
+    { echo "ERROR: Unable to obtain source from ${source_source} for ${cetprod} ${cetver}" 1>&2
+    rm -f "${cetprod}.${cetver}${tarext}"; return 1; }
   cd "${cet_sourcedir}"
-  tar xf "${tardir}/${cetprod}.${cetver}.tbz2" || \
-   { echo "ERROR: Unable to unpack source archive ${tardir}/${cetprod}.${cetver}.tbz2" 1>&2
+  tar xf "${tardir}/${cetprod}.${cetver}${tarext}" || \
+   { echo "ERROR: Unable to unpack source archive ${tardir}/${cetprod}.${cetver}${tarext}" 1>&2
      ( cd / && rm -rf "${cet_sourcedir}" )
      return 1;
    }
@@ -1042,10 +1075,14 @@ function bootstrap_cet() {
 # Actually ensure the presence of a particular support package (wrapped
 # to ensure good pass-fail semantics).
 function ensure_support_package_detail() {
-  while getopts :f: OPT; do
+  local bootstrap_args=()
+  while getopts :f:G:t: OPT; do
     case $OPT in
       f)
        local farg=(-f "$OPTARG")
+        ;;
+      G|t)
+        bootstrap_args+=("-$OPT" "$OPTARG")
         ;;
       *)
         echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
@@ -1068,7 +1105,7 @@ function ensure_support_package_detail() {
   mkdir -p "${product_stem}" || \
     { echo "ERROR: Could not create product directory ${product_stem} for ${cetprod} ${cetver}" 1>&2; exit 1; }
   prep_build -p "${farg[@]}" ${cetprod} ${cetver} || return 0
-  bootstrap_cet ${cetprod} ${cetver} || return $?
+  bootstrap_cet "${bootstrap_args[@]}" -- ${cetprod} ${cetver} || return $?
   mkdir -p "${cet_builddir}" || \
    { echo "ERROR: Unable to make build directory ${cet_builddir}" 1>&2; return 1; }
   echo "INFO: Installing ${cetprod} ${cetver}."
@@ -1091,10 +1128,14 @@ function ensure_support_package_detail() {
 #
 # Ensure the presence of a particular support package.
 function ensure_support_package() {
-  while getopts :f: OPT; do
+  local passthrough_args=()
+  while getopts :f:G:t: OPT; do
     case $OPT in
       f)
        local farg=(-f "$OPTARG")
+        ;;
+      G|t)
+        passthrough_args+=("-$OPT" "$OPTARG")
         ;;
       *)
         echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
@@ -1136,8 +1177,8 @@ function ensure_support_package() {
       return 1
     fi
   fi
-  #ensure_support_package_detail "${farg[@]}" "${@}"; passfail
-  ensure_support_package_detail "${farg[@]}" ${cetprod} ${cetver} "${@}"; passfail
+  ensure_support_package_detail "${farg[@]}" "${passthrough_args[@]}" -- \
+                                ${cetprod} ${cetver} "${@}"; passfail
   maybe_report_time ${start} ${cetprod} ${cetver}
 }
 
@@ -1146,10 +1187,23 @@ function ensure_support_package() {
 #
 # Make sure we have the latest cetpkgsupport
 function ensure_cetpkgsupport() {
+  local passthrough_args=()
+  while getopts :G:t: OPT; do
+    case $OPT in
+      G|t)
+        passthrough_args+=("-$OPT" "$OPTARG")
+        ;;
+      *)
+        echo "usage: ${0##*/} [+-G ARG] [+-t ARG} [--] ARGS..."
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
   local cetpkgver=${1}
   if [ -z ${1} ]; then cetpkgver=v1_07_01; fi
   local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
-  ensure_support_package -f NULL cetpkgsupport ${cetpkgver}
+  ensure_support_package -f NULL "${passthrough_args[@]}" -- cetpkgsupport ${cetpkgver}
   if version_greater "${current_cetpkgsupport}" ${cetpkgver}; then
     # Current cetpkgsupport is later than the one we want to declare current.
     echo "WARNING: not declaring old cetpkgsupport ${cetpkgver} current."
@@ -1170,8 +1224,21 @@ function ensure_cetpkgsupport() {
 #
 # Make sure we have the specified version(s) of cetbuildtools available.
 function ensure_cetbuildtools() {
+  local passthrough_args=()
+  while getopts :G:t: OPT; do
+    case $OPT in
+      G|t)
+        passthrough_args+=("-$OPT" "$OPTARG")
+        ;;
+      *)
+        echo "usage: ${0##*/} [+-G ARG] [+-t ARG} [--] ARGS..."
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  OPTIND=1
   while [[ -n "${1}" ]]; do
-    ensure_support_package -f NULL cetbuildtools "${1}"
+    ensure_support_package -f NULL "${passthrough_args[@]}" -- cetbuildtools "${1}"
     shift
   done
 }
@@ -1254,12 +1321,10 @@ function build_cetbuildtools_package() {
 # semantics).
 function build_cet_detail() {
   unset curr_flvr
-  local notest
-  local project
   local cmake_args=()
-  local buildFW_cmake_version
-  local full_quals
-  while getopts :C:D:f:np:q:v: OPT; do
+  local bootstrap_args=()
+  local notest project buildFW_cmake_version full_quals
+  while getopts :C:D:f:G:np:q:t:v: OPT; do
     case $OPT in
       C)
         IFS=, cmake_args+=(${OPTARG})
@@ -1269,6 +1334,9 @@ function build_cet_detail() {
         ;;
       f)
         curr_flvr="$OPTARG"
+        ;;
+      G|t)
+        bootstrap_args+=("-${OPT}" "$OPTARG")
         ;;
       n)
         (( notest=1 ))
@@ -1284,9 +1352,10 @@ function build_cet_detail() {
         ;;
       *)
         cat 1>&2 <<EOF
-INTERNAL ERROR: usage: build_cet called with args bad opt "$OPT"
+ERROR: usage: build_cet called with bad argument "$OPT"
 usage: ${0##*/} [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
-                 [-p <project>] [-m] [-n] [-f NULL] [--] \
+                 [-f NULL] [-G <github-org>] [-n] [-p <project>] \
+                 [-q <full-quals>] [-t <tarext>] [-v <cmake-version>] [--] \
                  product version basequal
 EOF
         exit 2
@@ -1327,7 +1396,7 @@ EOF
   mkdir -p "${product_stem}" || \
     { echo "ERROR: Could not create product directory ${product_stem} for ${cetprod} ${cetver}" 1>&2; exit 1; }
   prep_build ${curr_flvr:+-f ${curr_flvr}} ${cetprod} ${cetver} ${noplusquals} || return 0
-  bootstrap_cet "${cetprod}" "${cetver}" ${project} || return $?
+  bootstrap_cet "${bootstrap_args[@]}" -- "${cetprod}" "${cetver}" ${project} || return $?
   mkdir -p "${cet_builddir}" || \
    { echo "ERROR: Unable to make build directory ${cet_builddir}" 1>&2; return 1; }
   if [[ -z "${buildFW_cmake_version}" ]]; then
@@ -1386,6 +1455,9 @@ EOF
 #   -f <flavor>
 #     Override the UPS flavor setting (e.g. with NULL).
 #
+#   -G <github-org>
+#     Source should be obtained from the specified GitHub organization
+#
 #   -n
 #     No tests.
 #
@@ -1396,6 +1468,10 @@ EOF
 #     Included for compatibility with the old build_with_cmake(). Note
 #     that if this argument is provided, the non-option argument
 #     basequal should be omitted.
+#
+#   -t <tarext>
+#     The extension on the source tarball (default .tbz2 for Redmine,
+#     .tar.gz for GitHub).
 #
 #   -v <cmake-version>
 #     Use CMake cmake-version (not valid for cetbuildtools builds).
