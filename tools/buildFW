@@ -1043,11 +1043,12 @@ EOF
   cet_builddir="${buildFW_stem}/build"
   local tardir="${buildFW_stem}/tar"
   (( $(ls -1A "${cet_sourcedir}" 2>/dev/null | wc -l) == 0 )) || return 0;
-  local source_source url
+  local source_source url tarargs
   if [[ -n "${ghorg}" ]]; then
     source_source="GitHub"
     [[ -n "$tarext" ]] || tarext=.tar.gz
-    url="https://github.org/${ghorg}/${project}/archive/${cetver}${tarext}"
+    url="https://github.com/${ghorg}/${project}/archive/${cetver}${tarext}"
+    tarargs=(--strip-components 1) # Match Redmine tarball structure.
   else
     source_source="FNAL Redmine"
     [[ -n "$tarext" ]] || tarext=.tbz2
@@ -1062,7 +1063,7 @@ EOF
     { echo "ERROR: Unable to obtain source from ${source_source} for ${cetprod} ${cetver}" 1>&2
     rm -f "${cetprod}.${cetver}${tarext}"; return 1; }
   cd "${cet_sourcedir}"
-  tar xf "${tardir}/${cetprod}.${cetver}${tarext}" || \
+  tar xf "${tardir}/${cetprod}.${cetver}${tarext}" "${tarargs[@]}" || \
    { echo "ERROR: Unable to unpack source archive ${tardir}/${cetprod}.${cetver}${tarext}" 1>&2
      ( cd / && rm -rf "${cet_sourcedir}" )
      return 1;
