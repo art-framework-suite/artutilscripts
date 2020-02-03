@@ -46,7 +46,7 @@ case ${basequal} in
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
+rm -rf $WORKSPACE/copyBack
 mkdir -p $WORKSPACE/copyBack || exit 1
 
 # Find platform flavor.
@@ -149,7 +149,7 @@ echo "do_build cmake v3_13_2" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build protobuf v3_5_2a \${basequal}" >> ${cfgfile}
+echo "do_build protobuf v3_11_2 \${basequal}" >> ${cfgfile}
 echo "do_build tensorflow ${version} ${qual_set}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
@@ -162,7 +162,7 @@ do
 set -x
 ./buildFW -t -b ${basequal} ${lopt} ${blddir} ${build_type} tensorflow-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
+   exit 1
  }
 set +x
 done
