@@ -21,6 +21,7 @@ usage()
     echo "          SLF5 SLF6 SLF7 OSX-10.9 OSX-10.10 OSX-10.11 OSX-10.12 OSX-10.13 OSX-10.14. Option is repeatable."
     echo "     -N - no clobber - do not overwrite existing file."
     echo "     -n <node_name> - fully qualified name such as buildservice007.fnal.gov (repeatable)."
+    echo "     -p <python_version> - specify PYVER if it used in the build matrix (e.g., v2_7_15a) (repeatable)."
     echo "     -q <quals> - specify qualifiers if they are used in the build matrix (e.g., artdaq) (repeatable)."
     echo "     -w - pull from workspace rather than artifacts area (need -E and -K). Mutually exclusive with -b."
     echo "     -V - print version and exit."
@@ -33,17 +34,18 @@ usage()
 
 print_version()
 {
-  echo "$(basename ${0}) 3.00.01"
+  echo "$(basename ${0}) 3.01.00"
 }
 
 declare -a have_swarm
 declare -a build_array
 declare -a qual_array
+declare -a pyver_array
 declare -a os_array
 
 dir=copyBack
 
-while getopts :b:d:E:K:f:t:m:Nn:q:hVw OPT; do
+while getopts :b:d:E:K:f:t:m:Nn:p:q:hVw OPT; do
   case ${OPT} in
     b)
       build_num=$OPTARG
@@ -106,6 +108,9 @@ while getopts :b:d:E:K:f:t:m:Nn:q:hVw OPT; do
     N)
       (( no_clobber = 1 ))
       ;;
+    p)
+      pyver_array+=($OPTARG);
+      ;;
     q)
       qual_array+=($OPTARG);
       ;;
@@ -156,6 +161,10 @@ if ((${#qual_array} == 0)); then
   qual_array=(none)
 fi
 
+if ((${#pyver_array} == 0)); then
+  pyver_array=(none)
+fi
+
 if ((${#build_array[@]} == 0)); then
     echo "INFO: default to copying debug and prof artifacts"
     build_array=(debug prof)
@@ -202,24 +211,32 @@ for OS in "${os_array[@]}"; do
         qtype="QUAL=${qtype},"
       fi
 
-      if (( want_swarm )); then
-	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=swarm,label2=${OS}/${arena}/${dir}/"
-      else
-	      url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${btype}${qtype}label1=${OS}/${arena}/${dir}/"
-      fi
-      echo
-      echo ${url}
-      cmd_args=("${base_cmd_args[@]}" "${url}")
-	    artifacts=(`curl "${cmd_args[@]}" | sed -e 's/</\n</g' | grep -e '>view$' \
+      for pyver in "${pyver_array[@]}"; do
+        if [ "${pyver}" = "none" ]; then
+          pyver=""
+        else
+          pyver="PYVER=${pyver},"
+        fi
+
+        if (( want_swarm )); then
+	        url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${pyver}${btype}${qtype}label1=swarm,label2=${OS}/${arena}/${dir}/"
+        else
+	        url="https://buildmaster.fnal.gov/buildmaster/job/${project}${build_num:+/${build_num}}/${pyver}${btype}${qtype}label1=${OS}/${arena}/${dir}/"
+        fi
+        echo
+        echo ${url}
+        cmd_args=("${base_cmd_args[@]}" "${url}")
+	      artifacts=(`curl "${cmd_args[@]}" | sed -e 's/</\n</g' | grep -e '>view$' \
 	  | sed -e 's/^<a href="\(.*\)\/\*view.*$/\1/'`)
 
-	    for artifact in "${artifacts[@]}"; do
-        [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
-        echo "copy ${url}/${artifact}"
-        cmd_args=("${base_cmd_args[@]}" -O "${url}/${artifact}")
-        ! { (( ${no_clobber:-0} )) && [[ -f "${artifact}" ]] ; } && \
-	        curl "${cmd_args[@]}"
-	    done # Artifacts
+	      for artifact in "${artifacts[@]}"; do
+          [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
+          echo "copy ${url}/${artifact}"
+          cmd_args=("${base_cmd_args[@]}" -O "${url}/${artifact}")
+          ! { (( ${no_clobber:-0} )) && [[ -f "${artifact}" ]] ; } && \
+	          curl "${cmd_args[@]}"
+	      done # Artifacts
+      done # Python versions
     done # Qualifiers
   done # Build types
 done # Nodes / OS types
