@@ -169,8 +169,8 @@ usage()
 {
   print_version
   cat 1>&2 <<EOF
-Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <options> <product_topdir> <build-spec> <bundle-spec>
+Usage: ${0##*/} [-h]
+       ${0##*/} <options> <product_topdir> <build-spec> <bundle-spec>
 
 Options:
 
@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.01.00"
+  echo "${0##*/} 4.01.01"
 }
 
 ########################################################################
@@ -389,6 +389,7 @@ EOF
 #  -p for pull-only (exit on failure to pull if product not present).
 function prep_build() {
   unset curr_flvr
+  local OPT OPTARG OPTIND
   while getopts :f:p OPT; do
     case $OPT in
       f)
@@ -399,14 +400,13 @@ function prep_build() {
         ;;
       *)
         cat 1>&2 <<EOF
-ERROR: ${0##*/} called with args $@
-       usage: ${0##*/} [-f] [-p] [--] <product> <version> [<quals>] [<ups-exist-extra-args>...]
+ERROR: ${FUNCNAME[0]##*/} called with args $@
+       usage: ${FUNCNAME[0]##*/} [-f] [-p] [--] <product> <version> [<quals>] [<ups-exist-extra-args>...]
 EOF
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   pname=${1}; shift
   pver=${1}; shift
   local quals
@@ -517,7 +517,7 @@ function tar_qualstring() {
 # be made for this product.
 function passfail() {
   local status=$?
-  local no_manifest
+  local no_manifest OPT OPTARG OPTIND
   while getopts :m OPT; do
     case $OPT in
       m)
@@ -529,7 +529,6 @@ function passfail() {
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   if (( ${status} == 0)); then # Success!
     (( ${no_manifest:-0} )) || add_to_manifest
   else
@@ -560,7 +559,7 @@ function add_to_manifest() {
     dotpver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
     local tarfile=$({ ls -1t "${product_topdir}/${pname}-${dotpver}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
     if [[ -f "${tarfile}" ]]; then
-      tarfile=$(basename "${tarfile}")
+      tarfile=${tarfile##*/}
     else
       unset tarfile
     fi
@@ -650,7 +649,7 @@ function maybe_report_time() {
 # Optional argument "-m" (passed through to passfail) indicating that a
 # manifest entry should *not* be made for this product.
 function do_build() {
-  local no_manifest
+  local no_manifest OPT OPTARG OPTIND
   while getopts :m OPT; do
     case $OPT in
       m)
@@ -662,7 +661,6 @@ function do_build() {
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   local product=${1}; shift
   local version=${1};
   local autobuild=${product_topdir}/${product}/${version}/autobuild.sh
@@ -809,6 +807,7 @@ EOF
 # from the standard flavor (NULL, for instance).
 function prep_pull() {
   unset curr_flvr
+  local OPT OPTARG OPTIND
   while getopts :f: OPT; do
     case $OPT in
       f)
@@ -820,7 +819,6 @@ function prep_pull() {
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   pname=${1}; shift
   pver=${1}; shift
   local quals
@@ -898,19 +896,18 @@ EOF
 #
 # For a few special cases 
 function do_pull() {
+  local OPT OPTARG OPTIND
   while getopts :n OPT; do
     case $OPT in
       n)
         (( no_build_type=1 ))
         ;;
       *)
-        echo "usage: ${0##*/} [-n] product version [basequal]"
+        echo "usage: ${FUNCNAME[0]##*/} [-n] product version [basequal]"
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
-
   do_pull_detail ${no_build_type:+-n} "$@"
   passfail
 }
@@ -920,19 +917,18 @@ function do_pull() {
 #
 # For a few special cases 
 function do_pull_detail() {
+  local OPT OPTARG OPTIND
   while getopts :n OPT; do
     case $OPT in
       n)
         (( no_build_type=1 ))
         ;;
       *)
-        echo "usage: ${0##*/} [-n] product version [basequal]"
+        echo "usage: ${FUNCNAME[0]##*/} [-n] product version [basequal]"
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
-
   local product=${1}; shift
   local version=${1}; shift
   local xqual=${1}
@@ -1014,7 +1010,7 @@ EOF
 #
 # Sets global variables cet_sourcedir and cet_builddir for use downstream
 function bootstrap_cet() {
-  local ghorg tarext
+  local ghorg tarext OPT OPTARG OPTIND
   while getopts :G:t: OPT; do
     case $OPT in
       G)
@@ -1026,15 +1022,13 @@ function bootstrap_cet() {
       *)
         cat 1>&2 <<EOF
 INTERNAL ERROR: usage: bootstrap_cet called with bad argument "$OPT"
-usage: ${0##*/} [-G <github-org>] [-t <tar-extension] [--] \
+usage: ${FUNCNAME[0]##*/} [-G <github-org>] [-t <tar-extension] [--] \
        <product> <version> [<project>]
 EOF
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
-
   local cetprod=$1
   local cetver=$2
   local project=${3:-${cetprod}}
@@ -1077,6 +1071,7 @@ EOF
 # to ensure good pass-fail semantics).
 function ensure_support_package_detail() {
   local bootstrap_args=()
+  local OPT OPTARG OPTIND
   while getopts :f:G:t: OPT; do
     case $OPT in
       f)
@@ -1086,12 +1081,11 @@ function ensure_support_package_detail() {
         bootstrap_args+=("-$OPT" "$OPTARG")
         ;;
       *)
-        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        echo "usage: ${FUNCNAME[0]##*/} [+-f ARG} [--] ARGS..."
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   local cetprod=${1}
   local cetver=${2}
   local compext
@@ -1118,8 +1112,6 @@ function ensure_support_package_detail() {
     if [[ -n "${maketar}" ]]; then
       make package && \
        mv "${pname}-"*.tar${compext} "${product_topdir}"
-    else
-      : # Needed to avoid tripping the fail detector.
     fi
   ) > "${logfile}" 2>&1
 }
@@ -1130,6 +1122,7 @@ function ensure_support_package_detail() {
 # Ensure the presence of a particular support package.
 function ensure_support_package() {
   local passthrough_args=()
+  local OPT OPTARG OPTIND
   while getopts :f:G:t: OPT; do
     case $OPT in
       f)
@@ -1139,12 +1132,11 @@ function ensure_support_package() {
         passthrough_args+=("-$OPT" "$OPTARG")
         ;;
       *)
-        echo "usage: ${0##*/} [+-f ARG} [--] ARGS..."
+        echo "usage: ${FUNCNAME[0]##*/} [+-f ARG} [--] ARGS..."
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   local cetprod=${1}
   local cetver=${2}
   shift 2
@@ -1189,18 +1181,18 @@ function ensure_support_package() {
 # Make sure we have the latest cetpkgsupport
 function ensure_cetpkgsupport() {
   local passthrough_args=()
+  local OPT OPTARG OPTIND
   while getopts :G:t: OPT; do
     case $OPT in
       G|t)
         passthrough_args+=("-$OPT" "$OPTARG")
         ;;
       *)
-        echo "usage: ${0##*/} [+-G ARG] [+-t ARG} [--] ARGS..."
+        echo "usage: ${FUNCNAME[0]##*/} [+-G ARG] [+-t ARG} [--] ARGS..."
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   local cetpkgver=${1}
   if [ -z ${1} ]; then cetpkgver=v1_07_01; fi
   local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
@@ -1226,18 +1218,18 @@ function ensure_cetpkgsupport() {
 # Make sure we have the specified version(s) of cetbuildtools available.
 function ensure_cetbuildtools() {
   local passthrough_args=()
+  local OPT OPTARG OPTIND
   while getopts :G:t: OPT; do
     case $OPT in
       G|t)
         passthrough_args+=("-$OPT" "$OPTARG")
         ;;
       *)
-        echo "usage: ${0##*/} [+-G ARG] [+-t ARG} [--] ARGS..."
+        echo "usage: ${FUNCNAME[0]##*/} [+-G ARG] [+-t ARG} [--] ARGS..."
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   while [[ -n "${1}" ]]; do
     ensure_support_package -f NULL "${passthrough_args[@]}" -- cetbuildtools "${1}"
     shift
@@ -1268,8 +1260,6 @@ function build_cmake_package() {
     if [[ -n "${maketar}" ]]; then
       make -j${CETPKG_J} package && \
        mv "${pname}-"*.tar${compext} "${product_topdir}"
-    else
-      : # Needed to avoid tripping the fail detector.
     fi
   ) > ${logfile} 2>&1
 }
@@ -1309,8 +1299,6 @@ function build_cetbuildtools_package() {
     buildtool -cv -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
     if [[ -n "${maketar}" ]]; then
        mv "${pname}-"*.tar.bz2 "${product_topdir}"
-    else
-      : # Needed to avoid tripping the fail detector.
     fi
   ) > ${logfile} 2>&1
 }
@@ -1325,6 +1313,7 @@ function build_cet_detail() {
   local cmake_args=()
   local bootstrap_args=()
   local notest project buildFW_cmake_version full_quals
+  local OPT OPTARG OPTIND
   while getopts :C:D:f:G:np:q:t:v: OPT; do
     case $OPT in
       C)
@@ -1354,7 +1343,7 @@ function build_cet_detail() {
       *)
         cat 1>&2 <<EOF
 ERROR: usage: build_cet called with bad argument "$OPT"
-usage: ${0##*/} [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
+usage: ${FUNCNAME[0]##*/} [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
                  [-f NULL] [-G <github-org>] [-n] [-p <project>] \
                  [-q <full-quals>] [-t <tarext>] [-v <cmake-version>] [--] \
                  product version basequal
@@ -1363,8 +1352,6 @@ EOF
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
-
   local cetprod=$1; shift
   local cetver=$1; shift
   local basequal
@@ -1791,19 +1778,18 @@ set_extra_qualifiers() {
 # need to do this immediately the script starts executing, before we
 # change directories.
 function find_scriptdir() {
-  local resolve_link
+  local resolve_link OPT OPTARG OPTIND
   while getopts :l OPT; do
     case $OPT in
       l)
         (( resolve_link = 1 ))
         ;;
       *)
-        echo "usage: ${0##*/} [-l]"
+        echo "usage: ${FUNCNAME[0]##*/} [-l]"
         exit 2
     esac
   done
   shift $(( OPTIND - 1 ))
-  OPTIND=1
   local sdir="$(dirname "${BASH_SOURCE}")"
   if (( ${resolve_link:-0} )) && [[ -L "${BASH_SOURCE}" ]]; then
     local extra_dir="$(dirname "$(readlink "${BASH_SOURCE}")")"
@@ -1896,7 +1882,7 @@ function prep_bundle() {
     manifest="${manifest}-${bundle_dot_version}"
   fi
   manifest="${manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${labeldir:+-${labeldir}}${build_type:+-${build_type}}_MANIFEST.txt"
-  echo "INFO: Building ${bundle_name} ${build_label:+(${build_label}) }${bundle_version} (${bundle_dot_version}) -> $(basename "$manifest")"
+  echo "INFO: Building ${bundle_name} ${build_label:+(${build_label}) }${bundle_version} (${bundle_dot_version}) -> ${manifest##*/}"
   backup_by_mtime "${manifest}"
   # Add UPS to the manifest.
   pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
@@ -1961,9 +1947,8 @@ while getopts :b:l:fFhs:tU OPT; do
       exit 1
   esac
 done
-shift `expr $OPTIND - 1`
+shift $(( OPTIND - 1 ))
 OPTIND=1
-
 if (( $# != 3 )); then
   echo "ERROR: Expected 3 non-option arguments; received $#." 1>&2
   usage
