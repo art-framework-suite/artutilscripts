@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 4.01.01"
+  echo "${0##*/} 4.01.02"
 }
 
 ########################################################################
@@ -1037,12 +1037,13 @@ EOF
   cet_builddir="${buildFW_stem}/build"
   local tardir="${buildFW_stem}/tar"
   (( $(ls -1A "${cet_sourcedir}" 2>/dev/null | wc -l) == 0 )) || return 0;
-  local source_source url tarargs
+  local source_source url
+  local tarargs=()
   if [[ -n "${ghorg}" ]]; then
     source_source="GitHub"
     [[ -n "$tarext" ]] || tarext=.tar.gz
     url="https://github.com/${ghorg}/${project}/archive/${cetver}${tarext}"
-    tarargs=(--strip-components 1) # Match Redmine tarball structure.
+    tarargs+=(--strip-components 1) # Match Redmine tarball structure.
   else
     source_source="FNAL Redmine"
     [[ -n "$tarext" ]] || tarext=.tbz2
