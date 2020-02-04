@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 4.01.03"
+  echo "${0##*/} 4.01.04"
 }
 
 ########################################################################
@@ -1971,8 +1971,8 @@ declare readonly product_topdir="${1}"
 if (( ${darwin:-0} )); then
   if [[ -x /usr/local/bin/homebrew ]] || [[ -x /usr/local/bin/brew ]]; then
     echo "found homebrew"
-    #if [  -d /usr/local/opt/openssl* ]; then
-    if [  -d /usr/local/opt/openssl ]; then
+    openssl_dirs=($(compgen -G "/usr/local/opt/openssl*"))
+    if (( ${#openssl_dirs[@]} )); then
       echo "using homebrew for openssl"
       echo "IMPORTANT: If other products are installed, build will not be portable!"
     else
