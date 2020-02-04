@@ -115,7 +115,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.04.03\n";
+  print "copyToSciSoft 1.04.04\n";
   print "\n";
 }
 
@@ -168,7 +168,7 @@ sub copy_to_scisoft {
     @file_copy_cmd = ('scp', '-o', 'GSSAPIDelegateCredentials yes',
                       '-p', $debug ? () : "-q", "$source", "$dest");
   } else {
-    $dest = "${machine}:${scidir}/";
+    $dest = "${scidir}/";
     @dir_exists_cmd = ('test', '-d', $scidir);
     @mkdir_cmd = ('mkdir', '-p', $scidir);
     @file_exists_cmd = ('test', '-f', "$scidir/$copyToSciSoft::filename");
