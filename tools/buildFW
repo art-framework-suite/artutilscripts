@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 4.01.04"
+  echo "${0##*/} 4.01.05"
 }
 
 ########################################################################
@@ -735,8 +735,6 @@ function maybe_build_gcc() {
     ! want_unsupported && \
     [[ "${bundle_name}" != "build_base" ]]; then
     echo "INFO: GCC-based distributions of ${bundle_name} are not supported on MacOS >= High Sierra." 1>&2
-    # Don't expose an incomplete manifest.
-    rm -f "${manifest}"
     exit 0
   fi
   if [[ -n "${gcc_version}" ]]; then
@@ -781,8 +779,6 @@ EOF
     if (( ${darwin:-0} )); then
       if (( "${flvr##*+}" < 15 )); then
         echo "INFO: Clang-based distributions are not supported on MacOS < El Capitan." 1>&2
-        # Don't expose an incomplete manifest.
-        rm -f "${manifest}"
         exit 0
       fi
     else
@@ -1861,9 +1857,9 @@ EOF
 #
 # Make sure we know our bundle version and manifest filename.
 function prep_bundle() {
-  manifest="${product_topdir}/${bundle_name}"
+  final_manifest="${product_topdir}/${bundle_name}"
   if [[ "${bundle_name}" == "build_base" ]]; then # Special.
-    manifest="${manifest}${primary_compiler_id:+_${primary_compiler_id}}"
+    final_manifest="${final_manifest}${primary_compiler_id:+_${primary_compiler_id}}"
     local dotversion
     case $primary_compiler_id in
       gcc|""|apple_clang)
@@ -1878,13 +1874,14 @@ function prep_bundle() {
     esac
     dotversion=${dotversion#v}
     dotversion=${dotversion//_/.}
-    manifest="${manifest}-${dotversion}"
+    final_manifest="${final_manifest}-${dotversion}"
   else
-    manifest="${manifest}-${bundle_dot_version}"
+    final_manifest="${final_manifest}-${bundle_dot_version}"
   fi
-  manifest="${manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${labeldir:+-${labeldir}}${build_type:+-${build_type}}_MANIFEST.txt"
-  echo "INFO: Building ${bundle_name} ${build_label:+(${build_label}) }${bundle_version} (${bundle_dot_version}) -> ${manifest##*/}"
-  backup_by_mtime "${manifest}"
+  final_manifest="${final_manifest}${flvr:+-${flvr}}${version_set:+-${version_set}}${bqual:+-${bqual}}${labeldir:+-${labeldir}}${build_type:+-${build_type}}_MANIFEST.txt"
+  echo "INFO: Building ${bundle_name} ${build_label:+(${build_label}) }${bundle_version} (${bundle_dot_version}) -> ${final_manifest##*/}"
+  manifest=`mktemp /tmp/${final_manifest##*/}.XXXXXX` || (echo "ERROR: Could not make temporary MANIFEST file"; exit 1)
+  trap "rm -f $manifest" EXIT
   # Add UPS to the manifest.
   pname=ups; pver=${ups_version}; pquals=""; add_to_manifest
 }
@@ -2069,6 +2066,7 @@ echo "INFO: Build will use ${CETPKG_J} cores"
 echo "INFO: Assembling bundle \"$bundle\"."
 
 if source ${full_bundle_name} ${bqual}; then
+  perl -ne 'print unless $seen{$_}++' $manifest > $final_manifest
   echo "INFO: Bundle \"$bundle\" complete."
 else
   (( status = $? ))
