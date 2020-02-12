@@ -1,6 +1,8 @@
 #!/bin/bash
 
 # build trtis_clients
+# This script currently uses opencv v4_2_0 and protobuf v3_11_2a
+# trtis_clients is not supported for python 2
 
 usage()
 {
@@ -25,21 +27,23 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-working_dir="${WORKSPACE}"
+working_dir="${WORKSPACE:-$(pwd)}"
 version="${1:-${TVER}}"
 qual_set="${2:-${QUAL}}"
-build_type="${4:-${BUILDTYPE}}"
+build_type="${3:-${BUILDTYPE}}"
 
 if [ -z ${working_dir} ]
 then
   echo "ERROR: the working directory is undefined"
+  usage
   exit 1
 fi
 
 case ${qual_set} in
- *p372*) pyver=v3_7_2; sqver=v3_26_00_00 ;;
+ *p372*) pyver=v3_7_2; pyqual=p372; sqver=v3_26_00_00 ;;
  * )
     echo "ERROR: unrecognized python version in ${qual_set}"
+    usage
     exit 1
 esac
 
@@ -47,6 +51,7 @@ case ${qual_set} in
   *e19*) basequal=e19; basever=v8_2_0 ;;
   *c7*) basequal=c7; basever=v7_0_0 ;;
   *)
+    echo "ERROR: unrecognized base qualifier in ${qual_set}"
     usage
     exit 1
 esac
@@ -124,6 +129,7 @@ echo "check_ups v6_0_8" >> ${cfgfile}
 echo "do_build cmake v3_9_2" >> ${cfgfile}
 echo "do_build cmake v3_10_1" >> ${cfgfile}
 echo "do_build cmake v3_13_2" >> ${cfgfile}
+echo "do_build cmake v3_14_3" >> ${cfgfile}
 if [[ "$basequal" == e* ]]; then
     echo "do_build gcc ${basever}" >> ${cfgfile}
 else
@@ -131,9 +137,9 @@ else
 fi
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build opencv ${version} ${basequal}:${pyqual}" >> ${cfgfile}
+echo "do_build opencv v4_2_0 ${basequal}:${pyqual}" >> ${cfgfile}
 echo "do_build protobuf v3_11_2a \${basequal}" >> ${cfgfile}
-echo "do_build trtis_clients ${version} ${qual_set}" >> ${cfgfile}
+echo "do_build trtis_clients ${version} ${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 echo
