@@ -1,0 +1,73 @@
+#!/usr/bin/perl -w
+#########################################################################
+# ups-d2fhicl
+#
+# Accepts arguments to ups depend (-B is supplied).
+#
+# This script creates a valid FHiCL document of the dependencies
+# between all packages for a given UPS product.  It can be used to
+# determine a graph of dependencies used for the purposes of version
+# management/tagging.  The document will look something like
+#
+#  product_a: {
+#    version: v1_0_7
+#  }
+#  product_b: {
+#    version: v2_0_8
+#  }
+#  product_c: {
+#    version: v3_0_9
+#    depends_on: [product_a, product_b]
+#  }
+#  ...
+#
+########################################################################
+use strict;
+use v5.16.0;
+
+use File::Basename;
+
+my @stack = ();
+my %products;
+my %dependencies;
+my $last;
+
+my $rc = system("which ups >/dev/null 2>/dev/null");
+die "Error: UPS must be setup to run ".basename($0)."\n" unless $rc == 0;
+
+my $cmd_string = "ups depend -B @ARGV";
+
+open(DEPEND, "$cmd_string|") or die "Unable to run command \"$cmd_string\" for input";
+while (<DEPEND>) {
+  my $level = index($_, '|__');
+  $level = ($level > -1) ? (($level / 3) + 1) : 0;
+  my ($product, $version) = m&(?:\|__|^)([^\s|]+)\s+([\S]+)&o;
+  my $current = "$product $version";
+  $products{$product} = $version;
+  if ($level > scalar @stack) {
+    push @stack, "$last";
+  } elsif ($level < scalar @stack) {
+    splice(@stack, $level - @stack);
+  }
+  if ($#stack > -1) {
+     my $prod = substr($stack[-1], 0, index($stack[-1], ' '));
+     push @{ $dependencies{$prod} }, $product
+  }
+  $last = $current;
+}
+close(DEPEND);
+
+foreach my $key (sort keys %products) {
+  say $key, ': {';
+  say "  version: ", $products{$key};
+  if (exists $dependencies{$key}) {
+    my @deps = keys { map { $_ => 1 } @{$dependencies{$key}} };
+    print '  depends_on: [';
+    for my $i ( 0..$#deps ) {
+      my $space = ($i == 0) ? "" : ", ";
+      print $space, $deps[$i];
+    }
+    say ']';
+  }
+  say '}';
+}
