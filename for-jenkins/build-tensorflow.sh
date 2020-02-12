@@ -146,6 +146,7 @@ echo "check_ups v6_0_8" >> ${cfgfile}
 echo "do_build cmake v3_9_2" >> ${cfgfile}
 echo "do_build cmake v3_10_1" >> ${cfgfile}
 echo "do_build cmake v3_13_2" >> ${cfgfile}
+echo "do_build cmake v3_14_3" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
