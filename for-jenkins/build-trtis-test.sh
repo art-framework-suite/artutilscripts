@@ -50,13 +50,18 @@ then
 fi
 
 labels=()
+pyver=v3_7_2 
+pyqual=p372
+sqver=v3_26_00_00
 for onequal in "${quals[@]}"; do
   case ${onequal} in
-    e[679]|e1[0-9]|c[0-9])
-      basequal=${onequal}
-      ;;
+    e19) basequal=e19; basever=v8_2_0 ;;
+    c7) basequal=c7; basever=v7_0_0 ;;
+    py2) labels+=${onequal}; pyver=v2_7_15a; pyqual=p2715a ;;
     *)
-      labels+=${onequal}
+      echo "ERROR: unrecognized qualifier ${onequal}"
+      usage
+      exit 1
   esac
 done
 
