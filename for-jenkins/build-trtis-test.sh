@@ -145,6 +145,7 @@ cd ${blddir} || exit 1
 echo
 echo "writing build config"
 echo
+(( ${#labels[@]} > 0 )) && lpy=:$(IFS=:; printf '%s' "${labels[*]}")
 cfgfile=trtis_clients-cfg-${dotver}
 echo "# trtis_clients and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
@@ -161,18 +162,19 @@ fi
 echo "do_build sqlite ${sqver}" >> ${cfgfile}
 echo "do_build python ${pyver}" >> ${cfgfile}
 echo "do_build opencv v4_2_0 ${basequal}:${pyqual}" >> ${cfgfile}
-echo "do_build protobuf v3_11_2a \${basequal}" >> ${cfgfile}
-echo "do_build trtis_clients ${version} ${basequal}" >> ${cfgfile}
+echo "do_build protobuf v3_11_2a ${basequal}" >> ${cfgfile}
+echo "do_build trtis_clients ${version} ${basequal}${lpy}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
 
 echo
 echo "begin build"
 echo
-if [[ ${label} == py2 ]]; then lopt="-l py2"; fi
+(( ${#labels[@]} > 0 )) && lopt=-l
 for build_type in prof debug
 do
 set -x
-./buildFW -t -b ${basequal} ${lopt} ${blddir} ${build_type} trtis_clients-${version} || \
+./buildFW -t -b ${basequal} ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+  ${blddir} ${build_type} trtis_clients-${version} || \
  { mv ${blddir}/*.log  ${working_dir}/copyBack/
    exit 1
  }
