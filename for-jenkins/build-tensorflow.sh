@@ -2,7 +2,29 @@
 
 # build tensorflow with python and sqlite
 
-working_dir="${WORKSPACE}"
+usage()
+{
+  cat 1>&2 <<EOF
+Usage: $(basename ${0}) [-h]
+       $(basename ${0}) <version> <qual_set> <python version> <build_type>
+EOF
+}
+
+while getopts :h OPT; do
+  case ${OPT} in
+    h)
+      usage
+      exit 1
+      ;;
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
+working_dir="${WORKSPACE:-$(pwd)}"
 version="${1:-${TVER}}"
 basequal="${2:-${QUAL}}"
 pyver="${3:-${PYVER}}"
@@ -11,11 +33,13 @@ build_type="${4:-${BUILDTYPE}}"
 if [ -z ${working_dir} ]
 then
   echo "ERROR: the working directory is undefined"
+  usage
   exit 1
 fi
 if [ -z ${pyver} ]
 then
   echo "ERROR: the python version is undefined"
+  usage
   exit 1
 fi
 
@@ -46,8 +70,8 @@ case ${basequal} in
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack
-mkdir -p $WORKSPACE/copyBack || exit 1
+rm -rf ${working_dir}/copyBack
+mkdir -p ${working_dir}/copyBack || exit 1
 
 # Find platform flavor.
 OS=`uname`
@@ -162,7 +186,7 @@ for build_type in prof debug
 do
 set -x
 ./buildFW -t -b ${basequal} ${lopt} ${blddir} ${build_type} tensorflow-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+ { mv ${blddir}/*.log  ${working_dir}/copyBack/
    exit 1
  }
 set +x
@@ -172,8 +196,8 @@ echo
 echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+mv ${blddir}/*.bz2  ${working_dir}/copyBack/
+mv ${blddir}/*.txt  ${working_dir}/copyBack/
 echo
 echo "cleanup"
 echo
