@@ -39,7 +39,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.02.03"
+  echo "$(basename ${0}) 2.02.04"
 }
 
 calc_compression_opt()
@@ -320,6 +320,14 @@ function check_install()
   then
     myflvr="-H Darwin64bit+18"
   fi
+  # deal with UPS_OVERRIDE
+  if [ -z "${UPS_OVERRIDE}" ]; then
+    new_override="-B"
+  else 
+    tempover=`echo ${UPS_OVERRIDE} | sed -e 's/\-B//'`
+    new_override="-B ${tempover}"
+  fi
+  export UPS_OVERRIDE="${new_override}"
   if [ ${#tarparts[@]} -lt 5 ]
   then
     if ups exist ${myprod} ${myver} ${myflvr} >/dev/null 2>&1; then
