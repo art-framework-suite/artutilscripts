@@ -507,6 +507,7 @@ libxext-dev
 subversion
 uuid-dev
 libffi-dev
+zip
       )
 }
 
