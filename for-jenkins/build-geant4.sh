@@ -33,15 +33,13 @@ qual_set="${QUAL}"
 lqual="${LQUAL}"
 build_type=${BUILDTYPE}
 
-case ${qual_set} in
-  e[679]|e1[0-9]|c[0-9])
-    basequal=${qual_set}
-    ;;
-  *)
-    echo "ERROR: unrecognized qualifier ${qual_set}"
-    usage
-    exit 1
-esac
+if [[ "${qual_set}" =~ ^([ec])([0-9+])$ ]]; then
+  basequal=${qual_set}
+else
+  echo "ERROR: unrecognized qualifier ${qual_set}"
+  usage
+  exit 1
+fi
 
 case ${build_type} in
   debug) ;;

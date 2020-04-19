@@ -20,6 +20,7 @@ fi
 
 case ${pyver} in
  v3_7_2 ) sqver=v3_26_00_00 ;;
+ v3_8_2 ) sqver=v3_31_01_00 ;;
  * )
     echo "ERROR: unrecognized python version ${pyver}"
     exit 1

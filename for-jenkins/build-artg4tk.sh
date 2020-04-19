@@ -31,16 +31,13 @@ version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
-case ${qual_set} in
-  e[679])  ;;
-  e1[0245679]) ;;
-  c[12]) ;;
-  *)
-    echo "ERROR: unrecognized qualifier ${qual_set}"
-    usage
-    exit 1
-esac
-basequal=${qual_set}
+if [[ "${qual_set}" =~ ([ec])([0-9+]) ]]; then
+  basequal=${qual_set}
+else
+  echo "ERROR: unrecognized qualifier ${qual_set}"
+  usage
+  exit 1
+fi
 
 case ${build_type} in
   debug) ;;

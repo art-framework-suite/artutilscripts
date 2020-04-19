@@ -60,13 +60,11 @@ oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 
 labels=()
 for onequal in "${quals[@]}"; do
-  case ${onequal} in
-    e[679]|e1[0-9]|c[0-9])
-      basequal=${onequal}
-      ;;
-    *)
-      labels+=${onequal}
-  esac
+  if [[ "${onequal}" =~ ^([ec])([0-9+])$ ]]; then
+    basequal=${onequal}
+  else
+    labels+=${onequal}
+  fi
 done
 
 # create copyBack so artifact copy does not fail on early exit

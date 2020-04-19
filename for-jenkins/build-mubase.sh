@@ -36,26 +36,17 @@ d14_ok=true
 d16_ok=true
 basequal=${qual_set}
 
-case ${qual_set} in
-  e6) 
-     basever=v4_9_1
-     d14_ok=false
-     d16_ok=false
-  ;;
-  e7) 
-     basever=v4_9_2a
-     d16_ok=false
-  ;;
-  e9) 
-     basever=v4_9_3
-     d16_ok=false
-  ;;
-  e1[456]) ;;
-  c[12]) d14_ok=false ;;
-  *)
-    usage
-    exit 1
-esac
+if [[ "${qual_set}" =~ ([ec])([0-9+]) ]]; then
+  case ${BASH_REMATCH[0]} in
+    c) (( ${BASH_REMATCH[1]} > 2 )) || d14_ok=false;;
+    e) (( ${BASH_REMATCH[1]} < 14 )) || \
+      (( ${BASH_REMATCH[1]} > 16 )) && d16_ok=false
+      (( ${BASH_REMATCH[1] > 6 )) || d14_ok=false;;
+    *) usage; exit 1
+  esac
+else
+  usage; exit 1
+fi
 
 case ${build_type} in
   debug) ;;

@@ -58,16 +58,14 @@ build_type="${3:-${BUILDTYPE}}"
 
 labels=()
 for onequal in "${quals[@]}"; do
-  case ${onequal} in
-    e[679]|e1[0-9]|c[0-9])
-      basequal=${onequal}
-      ;;
-    s7[0-9]|s8[0-9]|s9[0-9])
-      squal=${onequal}
-      ;;
-    *)
-      labels+=${onequal}
-  esac
+  if [[ "${onequal}" =~ ^([ecs])([0-9+])$ ]]; then
+    case ${BASH_REMATCH[0]} in
+      c|e) basequal=${onequal};;
+      s) squal=${onequal};;
+    esac
+  else
+    labels+=${onequal}
+  fi
 done
 
 case ${build_type} in
