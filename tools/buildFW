@@ -1,6 +1,6 @@
 #!/bin/bash
 ########################################################################
-# buildFW.sh.in
+# buildFW
 #
 # Over-arching framework build script for art, its dependencies and
 # other experiment-requested packages.
@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 4.01.05"
+  echo "${0##*/} 4.02.00"
 }
 
 ########################################################################
@@ -1714,6 +1714,11 @@ set_extra_qualifiers() {
     e19)
       l_gccqual=gcc820
       l_gcc_version=v8_2_0
+      l_primary_compiler_id=gcc
+      ;;
+    e20)
+      l_gccqual=gcc930
+      l_gcc_version=v9_3_0
       l_primary_compiler_id=gcc
       ;;
     c1)
