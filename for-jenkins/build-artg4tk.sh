@@ -31,7 +31,7 @@ version=${GVER}
 qual_set="${QUAL}"
 build_type=${BUILDTYPE}
 
-if [[ "${qual_set}" =~ ([ec])([0-9+]) ]]; then
+if [[ "${qual_set}" =~ ([ec])([0-9]+) ]]; then
   basequal=${qual_set}
 else
   echo "ERROR: unrecognized qualifier ${qual_set}"

@@ -60,7 +60,7 @@ oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 
 labels=()
 for onequal in "${quals[@]}"; do
-  if [[ "${onequal}" =~ ^([ecs])([0-9+])$ ]]; then
+  if [[ "${onequal}" =~ ^([ecs])([0-9]+)$ ]]; then
     case ${BASH_REMATCH[0]} in
       c|e) basequal=${onequal};;
       s) squal=${onequal};;

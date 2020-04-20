@@ -60,7 +60,7 @@ oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 
 labels=()
 for onequal in "${quals[@]}"; do
-  if [[ "${onequal}" =~ ^([ec])([0-9+])$ ]]; then
+  if [[ "${onequal}" =~ ^([ec])([0-9]+)$ ]]; then
     basequal=${onequal}
   else
     labels+=${onequal}

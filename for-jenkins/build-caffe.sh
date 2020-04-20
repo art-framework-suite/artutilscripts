@@ -35,7 +35,7 @@ pylabel="${LABEL}"
 d14_ok=true
 d16_ok=true
 
-if [[ "${qual_set}" =~ ([ec])([0-9+]) ]]; then
+if [[ "${qual_set}" =~ ([ec])([0-9]+) ]]; then
   case ${BASH_REMATCH[0]} in
     c) (( ${BASH_REMATCH[1]} > 2 )) || d14_ok=false;;
     e) (( ${BASH_REMATCH[1]} < 14 )) || \

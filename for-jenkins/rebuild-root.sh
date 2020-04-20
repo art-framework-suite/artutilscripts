@@ -57,7 +57,7 @@ build_type="${3:-${BUILDTYPE}}"
 
 labels=()
 for onequal in "${quals[@]}"; do
-  if [[ "${onequal}" =~ ^([ec])([0-9+])$ ]]; then
+  if [[ "${onequal}" =~ ^([ec])([0-9]+)$ ]]; then
     basequal=${onequal}
   else
     labels+=${onequal}
