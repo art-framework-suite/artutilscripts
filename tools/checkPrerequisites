@@ -362,7 +362,10 @@ set_wanted_slf7() {
       tk-devel
       xz-devel
       xmlto
+      xxhash
+      xxhash-devel
       zlib-devel
+      zstd
       libcurl-devel
       libjpeg-turbo-devel
       libpng-devel
@@ -376,6 +379,7 @@ set_wanted_slf7() {
       libXt-devel
       libXpm-devel
       libXmu-devel
+      libzstd-devel
       mesa-libGL-devel
       mesa-libGLU-devel
       perl-DBD-SQLite
