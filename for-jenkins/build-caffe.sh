@@ -36,10 +36,10 @@ d14_ok=true
 d16_ok=true
 
 if [[ "${qual_set}" =~ ([ec])([0-9]+) ]]; then
-  case ${BASH_REMATCH[0]} in
-    c) (( ${BASH_REMATCH[1]} > 2 )) || d14_ok=false;;
-    e) (( ${BASH_REMATCH[1]} < 14 )) || \
-      (( ${BASH_REMATCH[1]} > 16 )) && \
+  case ${BASH_REMATCH[1]} in
+    c) (( ${BASH_REMATCH[2]} > 2 )) || d14_ok=false;;
+    e) (( ${BASH_REMATCH[2]} < 14 )) || \
+      (( ${BASH_REMATCH[2]} > 16 )) && \
       d16_ok=false;;
     *) usage; exit 1
   esac
