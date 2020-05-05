@@ -355,6 +355,7 @@ set_wanted_slf7() {
       ncurses-devel
       openssl-devel
       openldap-devel
+      pcre2-devel
       readline-devel
       autoconf
       automake
