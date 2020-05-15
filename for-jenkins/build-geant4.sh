@@ -114,15 +114,17 @@ mkdir -p ${blddir} || exit 1
 ##buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 if [ -z "${lqual}" ]; then
-   uqual="-l us"
+   vgqual="-l vg"
    mtqual="-l mt"
    qtqual="-l qt"
+   mtvgqual="-l mt:vg"
 elif [[ "${lqual}" == "none" ]]; then
    localqual=""
 else
-   uqual="${lqual}:us"
+   vgqual="${lqual}:vg"
    mtqual="${lqual}:mt"
    qtqual="${lqual}:qt"
+   mtvgqual="${lqual}:mt:vg"
 fi
 
 set -x
@@ -147,6 +149,24 @@ echo
 if [[ "${lqual}" != "none" ]]; then
   # multi threaded option
    ./buildFW -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
+    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+    exit 1 
+  }
+
+  # VecGeom-based option
+   ./buildFW -t -b ${basequal} ${vgqual} ${blddir} ${build_type} geant4-${version} || \
+  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
+    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+    exit 1 
+  }
+
+  # VecGeom-based multi threaded option
+   ./buildFW -t -b ${basequal} ${mtvgqual} ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*noarch* ${srcdir}/
