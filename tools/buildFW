@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 4.02.00"
+  echo "${0##*/} 5.00.00"
 }
 
 ########################################################################
@@ -702,6 +702,18 @@ function build_compilers() {
   maybe_build_other_compilers "${@}"
 }
 
+function pull_compilers() {
+  if [ -n "${gcc_version}" ]; then
+    do_pull -n gcc "${gcc_version}" || return
+  fi
+  if [ "${bqual}" = e13 ]; then
+    do_pull -n apple_clang "${gcc_version}" || return
+  elif [ -n "${clang_version}" ]; then
+    do_pull -n clang "${clang_version}" || return
+  fi
+  return 0
+}
+
 ########################################################################
 # want_unsupported
 #
@@ -862,9 +874,9 @@ function pull_product()
        return 0
      fi
    fi
-   mydist=https://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
+   mydist="https://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}"
    echo "INFO: Pull ${mytar}"
-   cd ${product_topdir}
+   cd "${product_topdir}"
    local mytar_alt=${mytar/sl7/slf7}
    local mydist_alt=${mydist/sl7/slf7}
    curl --fail --silent --location --insecure -O ${mydist}  || \
@@ -874,12 +886,12 @@ INFO: Pull of ${mydist} failed
 EOF
         return 0
       }
-   if [ -e ${product_topdir}/${mytar} ] ; then
-     cd ${product_topdir}
-     tar xf ${product_topdir}/${mytar} || return 0
-   elif [ -e ${product_topdir}/${mytar_alt} ] ; then
-     cd ${product_topdir}
-     tar xf ${product_topdir}/${mytar_alt} || return 0
+   if [ -e "${product_topdir}/${mytar}" ] ; then
+     cd "${product_topdir}"
+     tar xf "${product_topdir}/${mytar}" || return 0
+   elif [ -e "${product_topdir}/${mytar_alt}" ] ; then
+     cd "${product_topdir}"
+     tar xf "${product_topdir}/${mytar_alt}" || return 0
    else
      echo "INFO: could not find ${product_topdir}/${mytar}"
      return 0
@@ -916,9 +928,7 @@ function do_pull_detail() {
   local OPT OPTARG OPTIND
   while getopts :n OPT; do
     case $OPT in
-      n)
-        (( no_build_type=1 ))
-        ;;
+      n) local build_type=;;
       *)
         echo "usage: ${FUNCNAME[0]##*/} [-n] product version [basequal]"
         exit 2
@@ -947,32 +957,32 @@ EOF
     fi
     if [ -e "${UPS_DIR}/bin/ups_platform.sh" ]; then
         myplat=$(ups platform)
-        mytar=${product}-${dotversion}-${myplat}${qualdir}.tar.bz2
+        mytar=${product}-${dotversion}-${myplat}${qualdir:+-${qualdir}}.tar.bz2
     else
       if [ "${flvr}" = "Linux64bit+2.6-2.5" ]; then
-          mytar=${product}-${dotversion}-slf5-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-slf5-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Linux64bit+2.6-2.12" ]; then
-          mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-slf6-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Linux64bit+3.10-2.17" ]; then
-          mytar=${product}-${dotversion}-sl7-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-sl7-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Linux64bit+3.0-2.11.3" ]; then
-          mytar=${product}-${dotversion}-su11-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-su11-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Linux64bit+3.13-2.19" ]; then
-          mytar=${product}-${dotversion}-u14-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-u14-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+13" ]; then
-          mytar=${product}-${dotversion}-d13-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-d13-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+14" ]; then
-          mytar=${product}-${dotversion}-d14-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-d14-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+15" ]; then
-          mytar=${product}-${dotversion}-d15-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-d15-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+16" ]; then
-          mytar=${product}-${dotversion}-d16-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-d16-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+17" ]; then
-          mytar=${product}-${dotversion}-d17-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-d17-x86_64${qualdir:+-${qualdir}}.tar.bz2
       elif [ "${flvr}" = "Darwin64bit+18" ]; then
-          mytar=${product}-${dotversion}-d18-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-d18-x86_64${qualdir:+-${qualdir}}.tar.bz2
       else
-          mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
+          mytar=${product}-${dotversion}-slf6-x86_64${qualdir:+-${qualdir}}.tar.bz2
       fi
     fi
     mydist=https://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
@@ -987,16 +997,15 @@ EOF
     }
     if [ -e ${product_topdir}/${mytar} ] ; then
       cd ${product_topdir}
-      tar xf ${product_topdir}/${mytar} || return 0
+      tar xf ${product_topdir}/${mytar} || exit
     elif [ -e ${product_topdir}/${mytar_alt} ] ; then
       cd ${product_topdir}
-      tar xf ${product_topdir}/${mytar_alt} || return 0
+      tar xf ${product_topdir}/${mytar_alt} || exit
     else
-      echo "INFO: could not find ${product_topdir}/${mytar}"
-      return 0
+      echo "ERROR: could not find ${product_topdir}/${mytar}"
+      exit 1
     fi
    )
-   return 0
 }
 
 ########################################################################
@@ -1505,7 +1514,7 @@ function build_cet_null() {
 function bootstrap_ups() {
   local ups_version=${1}
   local ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-  if [[ -n "$SETUP_UPS" ]]; then
+  if [ -n "${SETUP_UPS}" ]; then
     cat 1>&2 <<EOF
 ERROR: Dirty environment -- UPS is set up from ${UPS_DIR}.
        Get a fresh login where UPS has not been set up.
@@ -1514,10 +1523,24 @@ EOF
   elif printenv | grep -e '^SETUP_' >/dev/null 2>&1; then
     cat 1>&2 <<EOF
 ERROR: Dirty environment: detritus from earlier UPS use:
-$(printenv | grep -e '^SETUP_')
+$(printenv | grep -e '^SETUP_' | sort)
        Get a fresh login where UPS has never been set up.
 EOF
     exit 1
+  elif [[ "${PATH}" =~ (^|:)[^:]*/ups/v[0-9][^:]*/bin/*(:|$) ]]; then
+    cat 1>&2 <<EOF
+ERROR: Dirty environment: detritus from earlier UPS use in PATH:
+$(echo "${PATH}" | tr ':' $'\n' | grep -Ee '/ups/v[0-9].*/bin/*$' | sort)
+       Get a fresh login where UPS has never been set up.
+EOF
+  elif printenv | grep -e '^PYTHON' >/dev/null 2>&1; then
+    cat 1>&2 <<EOF
+ERROR: Dirty environment: Python-related environment variables could
+       cause issues:
+$(printenv | grep -e '^PYTHON' | sort)
+       Get a fresh login without pollution from other Python
+       environments.
+EOF
   fi
   if [[ -n "$PRODUCTS" ]]; then
     echo "INFO: PRODUCTS is set: deactivating." 1>&2
@@ -1719,6 +1742,11 @@ set_extra_qualifiers() {
     e20)
       l_gccqual=gcc930
       l_gcc_version=v9_3_0
+      l_primary_compiler_id=gcc
+      ;;
+    e21)
+      l_gccqual=gcc1010
+      l_gcc_version=v10_1_0
       l_primary_compiler_id=gcc
       ;;
     c1)
@@ -1963,9 +1991,9 @@ if [ -z ${bqual} ]; then
     exit 1
 fi
 
-declare readonly product_topdir="${1}"
+product_topdir=$(cd "${1}" 2>/dev/null && pwd -P 2>/dev/null)
 
-[[ -n "$product_topdir" ]] && \
+[[ -n "{$product_topdir}" ]] && \
   [[ -d "${product_topdir}" ]] && \
   [[ -w "${product_topdir}" ]] || \
   { echo "ERROR: Could not write to specified product directory \"${product_topdir}\"." 1>&2; exit 1; }
