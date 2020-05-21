@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 5.01.00"
+  echo "${0##*/} 5.02.00"
 }
 
 ########################################################################
@@ -704,14 +704,17 @@ function build_compilers() {
   maybe_build_other_compilers "${@}"
 }
 
-function pull_compilers() {
+function maybe_pull_gcc() {
   if [ -n "${gcc_version}" ]; then
-    do_pull -f -n gcc "${gcc_version}" || return
+    do_pull -f -n gcc "${gcc_version}"
   fi
+}
+
+function maybe_pull_other_compilers() {
   if [ "${bqual}" = e13 ]; then
-    do_pull -f -n apple_clang "${gcc_version}" || return
+    do_pull -f -n apple_clang "${gcc_version}"
   elif [ -n "${clang_version}" ]; then
-    do_pull -f -n clang "${clang_version}" || return
+    do_pull -f -n clang "${clang_version}"
   fi
 }
 
