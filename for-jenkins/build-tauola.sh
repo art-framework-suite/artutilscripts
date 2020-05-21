@@ -135,7 +135,6 @@ elif [[ "${flvr}" == slf6 ]]; then
   elif [ "${basequal:0:1}" != e ] || (( ${basequal:1} > 19 )); then
     msg="This distribution not supported on $flvr with base qualifier ${basequal}"
   fi
-fi
 elif [[ "${basequal}" = e17 ]] && have_label "p3*"; then
   msg="Python3 builds not supported with e17"
 elif [ "${basequal:0:1}" = e ] && (( ${basequal:1} > 19 )) && \
