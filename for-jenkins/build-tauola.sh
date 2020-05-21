@@ -23,7 +23,7 @@ want_unsupported() {
 have_label() {
   for label in "${labels[@]}"; do
     for wanted in "$@"; do
-      [[ "${label}" == ${wanted} ]] && return 0
+      eval [[ \"${label}\" == ${wanted} ]] && return 0
     done
   done
   return 1
@@ -125,13 +125,18 @@ if [[ `uname -s` == Darwin ]]; then
       msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
     fi
   fi
-elif [[ "${flvr}" == slf6 ]] && have_label p3*; then
-  if want_unsupported; then
-    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
-  else
-    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+elif [[ "${flvr}" == slf6 ]]; then
+  if have_label "p3*"; then
+    if want_unsupported; then
+      echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+    fi
+  elif [ "${basequal:0:1}" != e ] || (( ${basequal:1} > 19 )); then
+    msg="This distribution not supported on $flvr with base qualifier ${basequal}"
   fi
-elif [[ "${basequal}" = e17 ]] && have_label p3*; then
+fi
+elif [[ "${basequal}" = e17 ]] && have_label "p3*"; then
   msg="Python3 builds not supported with e17"
 elif [ "${basequal:0:1}" = e ] && (( ${basequal:1} > 19 )) && \
   { (( ${labels:1:1} = 2 )) || (( ${labels:2} < 83 )); }; then
