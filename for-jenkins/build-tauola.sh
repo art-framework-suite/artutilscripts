@@ -105,7 +105,7 @@ else
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
-
+msg=
 # Check supported builds.
 if [[ `uname -s` == Darwin ]]; then
   OSnum=`uname -r | cut -f1 -d"."`
@@ -115,10 +115,7 @@ if [[ `uname -s` == Darwin ]]; then
     [[ ${xver} < 7 ]] && \
     [[ ${OSnum} > 13 ]]; }; then
     # XCode too old on this platform.
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > \
-      "${working_dir}/copyBack/skipping_build"
-    exit 0
+    msg="${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
   elif { [[ "$basequal" == e* ]] || \
     { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
     if want_unsupported; then
@@ -126,9 +123,6 @@ if [[ `uname -s` == Darwin ]]; then
     else
       # Don't normally support GCC builds on MacOS.
       msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
-      echo "$msg"
-      echo "$msg" > "${working_dir}/copyBack/skipping_build"
-      exit 0
     fi
   fi
 elif [[ "${flvr}" == slf6 ]] && have_label p3*; then
@@ -136,10 +130,17 @@ elif [[ "${flvr}" == slf6 ]] && have_label p3*; then
     echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
   else
     msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
-    echo "${msg}"
-    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
-    exit 0
   fi
+elif [[ "${basequal}" = e17 ]] && have_label p3*; then
+  msg="Python3 builds not supported with e17"
+elif [ "${basequal:0:1}" = e ] && (( ${basequal:1} > 19 )) && \
+  { (( ${labels:1:1} = 2 )) || (( ${labels:2} < 83 )); }; then
+  msg="GCC > 8.3 not supported with Python < 3.8.3".
+fi
+if [ -n "${msg}" ]; then
+  echo "${msg}"
+  echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+  exit 0
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
