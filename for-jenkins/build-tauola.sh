@@ -132,7 +132,7 @@ elif [[ "${flvr}" == slf6 ]]; then
     else
       msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
     fi
-  elif [ "${basequal:0:1}" != e ] || (( ${basequal:1} > 19 )); then
+  elif [ "${basequal:0:1}" == e ] && (( ${basequal:1} > 19 )); then
     msg="This distribution not supported on $flvr with base qualifier ${basequal}"
   fi
 elif [[ "${basequal}" = e17 ]] && have_label "p3*"; then
