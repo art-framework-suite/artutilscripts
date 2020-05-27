@@ -126,14 +126,18 @@ if [[ `uname -s` == Darwin ]]; then
       exit 0
     fi
   fi
-elif [[ "${flvr}" == slf6 ]] && have_label py3; then
-  if want_unsupported; then
-    echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+elif [[ "${flvr}" == slf6 ]]; then
+  if have_label py2; then
+       echo "Building supported Python2 build on SLF6"
   else
-    msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
-    echo "${msg}"
-    echo "${msg}" > "${working_dir}/copyBack/skipping_build"
-    exit 0
+    if want_unsupported; then
+      echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "${msg}"
+      echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
   fi
 fi
 
