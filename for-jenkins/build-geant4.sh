@@ -8,7 +8,8 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORKSPACE=<workspace> GVER=<geant4 version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
+       env WORKSPACE=<workspace> GVER=<geant4 version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0})
+       Optional VECGEOMK=yes will eneable building with VecGeom extension 
        Optional LQUAL=none will disable qt and mt builds
 EOF
 }
@@ -32,6 +33,7 @@ version=${GVER}
 qual_set="${QUAL}"
 lqual="${LQUAL}"
 build_type=${BUILDTYPE}
+vecgeom=${VECGEOM}
 
 if [[ "${qual_set}" =~ ^([ec])([0-9]+)$ ]]; then
   basequal=${qual_set}
@@ -114,16 +116,16 @@ mkdir -p ${blddir} || exit 1
 ##buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
 
 if [ -z "${lqual}" ]; then
-   vgqual="-l vg"
    mtqual="-l mt"
    qtqual="-l qt"
+   vgqual="-l vg"
    mtvgqual="-l mt:vg"
 elif [[ "${lqual}" == "none" ]]; then
    localqual=""
 else
-   vgqual="${lqual}:vg"
    mtqual="${lqual}:mt"
    qtqual="${lqual}:qt"
+   vgqual="${lqual}:vg"
    mtvgqual="${lqual}:mt:vg"
 fi
 
@@ -146,15 +148,7 @@ echo
   exit 1 
 }
 
-if [[ "${lqual}" != "none" ]]; then
-  # multi threaded option
-   ./buildFW -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
-  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-    mv ${blddir}/*source* ${srcdir}/
-    mv ${blddir}/*noarch* ${srcdir}/
-    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-    exit 1 
-  }
+if [[ "${vecgeom}" == "yes"  ]]; then
 
   # VecGeom-based option
    ./buildFW -t -b ${basequal} ${vgqual} ${blddir} ${build_type} geant4-${version} || \
@@ -165,14 +159,37 @@ if [[ "${lqual}" != "none" ]]; then
     exit 1 
   }
 
-  # VecGeom-based multi threaded option
-   ./buildFW -t -b ${basequal} ${mtvgqual} ${blddir} ${build_type} geant4-${version} || \
+fi
+
+if [[ "${lqual}" != "none" ]]; then
+  # multi threaded option
+   ./buildFW -t -b ${basequal} ${mtqual} ${blddir} ${build_type} geant4-${version} || \
   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
     mv ${blddir}/*source* ${srcdir}/
     mv ${blddir}/*noarch* ${srcdir}/
     mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
     exit 1 
   }
+
+#  # VecGeom-based option
+#   ./buildFW -t -b ${basequal} ${vgqual} ${blddir} ${build_type} geant4-${version} || \
+#  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+#    mv ${blddir}/*source* ${srcdir}/
+#    mv ${blddir}/*noarch* ${srcdir}/
+#    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+#    exit 1 
+#  }
+
+  if [[ "${vecgeom}" == "yes" ]]; then
+   # VecGeom-based multi threaded option
+   ./buildFW -t -b ${basequal} ${mtvgqual} ${blddir} ${build_type} geant4-${version} || \
+   { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+    mv ${blddir}/*source* ${srcdir}/
+    mv ${blddir}/*noarch* ${srcdir}/
+    mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+    exit 1 
+   }
+  fi
 
   # QT on SLF7 only
   if [[ ${flvr} == slf7 ]] && [[ ${basequal} == e* ]]; then
