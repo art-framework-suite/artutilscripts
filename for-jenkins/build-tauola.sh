@@ -138,7 +138,8 @@ elif [[ "${flvr}" == slf6 ]]; then
 elif [[ "${basequal}" = e17 ]] && have_label "p3*"; then
   msg="Python3 builds not supported with e17"
 elif [ "${basequal:0:1}" = e ] && (( ${basequal:1} > 19 )) && \
-  { (( ${labels:1:1} = 2 )) || (( ${labels:2} < 83 )); }; then
+  [[ "${labels}" =~ ^p([[:digit:]]+) ]] && \
+  { (( ${BASH_REMATCH[1]:0:1} == 2 )) || (( ${BASH_REMATCH[1]:1} < 83 )); }; then
   msg="GCC > 8.3 not supported with Python < 3.8.3".
 fi
 if [ -n "${msg}" ]; then
