@@ -53,7 +53,7 @@ shift `expr $OPTIND - 1`
 OPTIND=1
 
 working_dir="${WORKSPACE:-$(pwd)}"
-package="${1:-${PVER}}"
+package="${1:-${PNAME}}"
 version="${2:-${PVER}}"
 qual_set="${3:-${QUAL}}"
 oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
