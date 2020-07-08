@@ -52,10 +52,10 @@ shift `expr $OPTIND - 1`
 OPTIND=1
 
 working_dir="${WORKSPACE:-$(pwd)}"
-version="${1:-${CVER}}"
-qual_set="${2:-${QUAL}}"
+version="${CVER}"
+qual_set="${QUAL}"
 oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
-build_type="${3:-${BUILDTYPE}}"
+build_type="${BUILDTYPE}"
 
 labels=()
 for onequal in "${quals[@]}"; do
@@ -163,7 +163,7 @@ blddir=${working_dir}/build
 (cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
-# now make the dfirectories
+# now make the directories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 (cd "${working_dir}"; ls -l; du -sh *)
@@ -174,21 +174,18 @@ echo
 echo "begin build"
 echo
 
-(( ${#labels[@]} > 0 )) && lopt=-l
-"${buildFW}" -t -b "${basequal}" \
-  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
- "${blddir}" "${build_type}" "canvas_product_stack-${version}" || \
- { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
-   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
-   exit 1 
- }
+(( ${#labels[@]} > 0 )) && labels=(-l "$(IFS=:; printf '%s' "${labels[*]}")")
+for bundle in "${@}"; do
+  "${buildFW}" -t -b "${basequal}" "${labels[@]}" \
+    "${blddir}" "${build_type}" "${bundle}-${version}" || \
+    { mv "${blddir}/"*.{log,bz2}  "${working_dir}/copyBack/"; exit 1 }
+done
 
 echo
 echo "move files"
 echo
 mv "${blddir}/"*source* "${srcdir}/"
-mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
-mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
+mv "${blddir}/"*.{bz2,txt}  "${working_dir}/copyBack/"
 echo
 echo "cleanup"
 echo
