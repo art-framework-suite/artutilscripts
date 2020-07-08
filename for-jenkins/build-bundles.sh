@@ -143,8 +143,6 @@ fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building the canvas_base distribution for ${version} ${dotver} ${qual_set} ${build_type}"
-
 echo "build flavor is ${flvr}"
 echo ""
 
@@ -176,6 +174,7 @@ echo
 
 (( ${#labels[@]} > 0 )) && labels=(-l "$(IFS=:; printf '%s' "${labels[*]}")")
 for bundle in "${@}"; do
+  echo "building the $bundle distribution for ${version} ${dotver} ${qual_set} ${build_type}"
   "${buildFW}" -t -b "${basequal}" "${labels[@]}" \
     "${blddir}" "${build_type}" "${bundle}-${version}" || \
     { mv "${blddir}/"*.{log,bz2} "${working_dir}/copyBack/"; exit 1; }
