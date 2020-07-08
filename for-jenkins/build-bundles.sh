@@ -178,7 +178,7 @@ echo
 for bundle in "${@}"; do
   "${buildFW}" -t -b "${basequal}" "${labels[@]}" \
     "${blddir}" "${build_type}" "${bundle}-${version}" || \
-    { mv "${blddir}/"*.{log,bz2}  "${working_dir}/copyBack/"; exit 1 }
+    { mv "${blddir}/"*.{log,bz2} "${working_dir}/copyBack/"; exit 1; }
 done
 
 echo
