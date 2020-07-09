@@ -60,9 +60,9 @@ build_type="${BUILDTYPE}"
 labels=()
 for onequal in "${quals[@]}"; do
   if [[ "${onequal}" =~ ^([ec])([0-9]+)$ ]]; then
-    basequal=${onequal}
+    basequal="${onequal}"
   else
-    labels+=${onequal}
+    labels+=("${onequal}")
   fi
 done
 
@@ -183,12 +183,14 @@ done
 echo
 echo "move files"
 echo
+
 mv "${blddir}/"*source* "${srcdir}/"
 mv "${blddir}/"*.{bz2,txt}  "${working_dir}/copyBack/"
+
 echo
 echo "cleanup"
 echo
-rm -rf "${blddir}"
-rm -rf "${srcdir}"
+
+rm -rf "${blddir}" "${srcdir}"
 
 exit 0
