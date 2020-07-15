@@ -58,6 +58,7 @@ version="${1:-${MUVER}}"
 qual_set="${2:-${QUAL}}"
 oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 build_type="${3:-${BUILDTYPE}}"
+#echo "found ${working_dir} ${version} ${qual_set} ${build_type}"
 
 labels=()
 for onequal in "${quals[@]}"; do
@@ -156,7 +157,7 @@ echo ""
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
-#buildFW="${working_dir}/artutilscripts/tools/buildFW"
+buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 # create directories so artifact copy does not fail on early exit
 srcdir=${working_dir}/source
@@ -172,20 +173,20 @@ set -x
 
 cd ${blddir} || exit 1
 
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
-chmod +x buildFW
+#curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+#chmod +x buildFW
 
 echo
 echo "begin build"
 echo
 (( ${#labels[@]} > 0 )) && lopt=-l
-"./buildFW" -t -b "${basequal}" \
+"${buildFW}" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "mubase-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    exit 1 
  }
-"./buildFW" -t -b "${basequal}" -s ${squal} \
+"${buildFW}" -t -b "${basequal}" -s ${squal} \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "mu-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
