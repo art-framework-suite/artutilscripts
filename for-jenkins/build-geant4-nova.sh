@@ -176,7 +176,6 @@ echo
 echo "begin build"
 echo
 (( ${#labels[@]} > 0 )) && lopt=-l
- ./buildFW -t -b ${basequal} ${localqual} ${blddir} ${build_type} geant4-${version} || \
 "${buildFW}" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "geant4-${version}" || \
