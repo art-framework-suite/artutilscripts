@@ -42,7 +42,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.00.00"
+  echo "$(basename ${0}) 4.00.01"
 }
 
 uniquify_var() {
@@ -69,7 +69,7 @@ gen_pars() {
       tmp_array+=("${par}=${val},")
     fi
   done
-  parsets=("${tmp_array[@]}")
+  (( ${#tmp_array[@]} )) && parsets=("${tmp_array[@]}")
   gen_pars "$@"
 }
 
@@ -91,7 +91,7 @@ while getopts :b:d:E:K:f:t:M:m:Nn:p:q:hVw OPT; do
     h) usage; exit 1;;
     K) key_arg=(--key "${OPTARG}"); (( with_certs = 1 ));;
     M) mvars+=("${OPTARG%%=*}"); oIFS="${IFS}"; IFS=,
-      eval "$mvars+=(\${OPTARG#*=})"
+      eval "${OPTARG%%=*}+=(\${OPTARG#*=})"
       IFS="$oIFS";;
     [mn])
       case ${OPTARG} in
