@@ -509,6 +509,7 @@ liblzma-dev
 libreadline-dev
 libgl1-mesa-dev
 libglu1-mesa-dev
+libperl-dev
 libX11-dev
 libxmu-dev
 libxpm-dev
