@@ -502,6 +502,7 @@ gettext
 autoconf
 dpkg-dev
 lsb-core
+libafterimage-dev
 libbz2-dev
 libftgl-dev
 libgdbm-dev
