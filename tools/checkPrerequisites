@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.02.13"
+  echo "$(basename ${0}) 1.02.14"
 }
 
 ########################################################################
@@ -505,6 +505,7 @@ lsb-core
 libbz2-dev
 libgdbm-dev
 libgdbm-compat-dev
+liblz4-dev
 liblzma-dev
 libreadline-dev
 libgl1-mesa-dev
@@ -515,10 +516,12 @@ libxmu-dev
 libxpm-dev
 libxft-dev
 libxext-dev
+libzstd-dev
 subversion
 uuid-dev
 libffi-dev
 zip
+zstd
       )
 }
 
