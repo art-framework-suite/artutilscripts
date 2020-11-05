@@ -3,7 +3,8 @@
 # copy files to their proper directories
 # File types:
 # .txt - manifest
-# .bz2 - package tarball
+# .tar.bz2, .tar.gz, .tar.xz, .tar.zstd - package tarball
+# .sha256 package tarballs checksums
 # .html - release web page
 # pull*, build*, check* - release scripts
 # *buildcfg* - build configure scripts
@@ -68,20 +69,25 @@ if( $machine ) {
 }
 print "\n";
 
-foreach my $i ( 0 .. $#filelist ) {
-    $copyToSciSoft::fullname = $filelist[$i];
-    $copyToSciSoft::filename = basename($copyToSciSoft::fullname);
-    my @fileparts = split( /\./, $copyToSciSoft::filename );
-    my $ext = scalar @fileparts ? pop @fileparts : 'none';
-    if( $debug ) { print "DEBUG: checking $copyToSciSoft::filename with extension $ext\n"; }
-    if ( $ext eq "bz2" ) { copy_tarball(); }
-    elsif ( $ext eq "gz" ) { copy_tarball(); }
-    elsif ( $ext eq "html" ) { copy_html(); }
-    elsif ( $ext eq "txt" ) { copy_manifest(); }
-    elsif ( index($copyToSciSoft::filename, "buildcfg") != -1 ) { copy_buildcfg(); }
-    elsif ( index($copyToSciSoft::filename, "-cfg") != -1 ) { copy_buildcfg(); }
-    elsif ( $ext eq "none" ) { copy_script(); }
-    else { print "$thisfile: ignoring $copyToSciSoft::filename\n"; }
+foreach my $file (@filelist) {
+  $copyToSciSoft::fullname = $file;
+  $copyToSciSoft::filename = basename($copyToSciSoft::fullname);
+  my @fileparts = split( /\./, $copyToSciSoft::filename );
+  my $ext = (pop @fileparts) || undef;
+  if( $debug ) { print "DEBUG: checking $copyToSciSoft::filename with extension $ext\n"; }
+  if (not $ext) {
+    copy_script();
+  } elsif ($ext =~ m&^t?(bz2|gz|xz|zstd|sha256)$&) {
+    copy_archive_data();
+  } elsif ($ext eq "txt") {
+    copy_manifest();
+  } elsif ($ext eq "html") {
+    copy_html();
+  } elsif ($copyToSciSoft::filename =~ m&\b(buildcfg|-cfg)\b&) {
+    copy_buildcfg();
+  } else {
+    print "$thisfile: ignoring $copyToSciSoft::filename\n";
+  }
 }
 
 if( $print_format_description ) { 
@@ -114,7 +120,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.04.05\n";
+  print "copyToSciSoft 1.05.00\n";
   print "\n";
 }
 
@@ -217,8 +223,8 @@ sub copy_to_scisoft {
   }
 }
 
-sub copy_tarball {
-    if( $debug ) { print "DEBUG: copy_tarball $copyToSciSoft::filename\n"; }
+sub copy_archive_data {
+    if( $debug ) { print "DEBUG: copy_archive_data $copyToSciSoft::filename\n"; }
     my @tparts = split( /\-/, $copyToSciSoft::filename );
     my $product=$tparts[0];
     my $dotver=$tparts[1];
