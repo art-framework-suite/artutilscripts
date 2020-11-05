@@ -198,7 +198,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 5.02.01"
+  echo "${0##*/} 5.03.00"
 }
 
 ########################################################################
@@ -335,11 +335,20 @@ function latest_version() {
 ########################################################################
 # build_noarch replaces prep_build product version; add_to_manifest
 function build_noarch() {
-  local pname=${1}
-  local pver=${2}
-  local pqual=${3}
-  prep_build -p -f NULL ${pname} ${pver} ${pqual}
-  add_to_manifest
+  local no_manifest OPT OPTARG OPTIND
+  while getopts :m OPT; do
+    case $OPT in
+      m)
+        (( no_manifest = 1 ))
+        ;;
+      *)
+        echo "ERROR: usage: build_noarch [-m] <prod> <ver> <quals>"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  prep_build -p -f NULL "$@"
+  (( ${no_manifest:-0} )) || add_to_manifest
 }
 
 ########################################################################
