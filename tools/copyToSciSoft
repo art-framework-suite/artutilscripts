@@ -9,7 +9,7 @@
 # pull*, build*, check* - release scripts
 # *buildcfg* - build configure scripts
 
-# the default copy is via scisoftportal.fnal.gov
+# the default copy is via scisoftgpvm01.fnal.gov
 # other options
 #  --node [username@]<some other machine>
 #  --local
@@ -33,7 +33,7 @@ my $debug=0;
 my $not_dry_run=1;
 my @filelist = ();
 my $iter = -1;
-my $machine = "scisoftportal.fnal.gov";
+my $machine = "scisoftgpvm01.fnal.gov";
 my $print_format_description=0;
 my $username;
 print_version();
@@ -113,14 +113,14 @@ sub print_usage {
     print "      --local: use the local system's SciSoft mount for direct copy\n";
     print "      --node: override the default username and machine\n";
     print "              for example, --node cluck.fnal.gov\n";
-    print "                       or  --node username\@scisoftportal.fnal.gov\n";
+    print "                       or  --node username\@scisoftgpvm01.fnal.gov\n";
     print "      --user: override the default username \n";
     print "              for example, --user username\n";
     print_format();
 }
 
 sub print_version {
-  print "copyToSciSoft 1.05.00\n";
+  print "copyToSciSoft 1.06.00\n";
   print "\n";
 }
 
