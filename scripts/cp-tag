@@ -75,7 +75,7 @@ echo "Would tag ${package} with ${tag} (dry run)."
 EOF
     else
       cat <<EOF
-  { echo "Applying tag $tag."; git tag -am '$tag_msg' '$tag' "$@" && git update-server-info; }
+  { echo "Applying tag $tag."; git tag -am '$tag_msg' '$tag' "${1}"^{} && git update-server-info; }
 EOF
     fi
 }
