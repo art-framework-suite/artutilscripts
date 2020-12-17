@@ -6,7 +6,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       env WORKSPACE=<workspace> CLVER=<clhep version> $(basename ${0}) 
+       $(basename ${0}) <clhep version>
 
 Options:
 
@@ -29,16 +29,21 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
-working_dir=${WORKSPACE}
-version=${CLVER}
+working_dir="${WORKSPACE:-$(pwd)}"
+version="${1:-${CLVER}}"
 ##quals="${QUAL}"
 ##build_type=${BUILDTYPE}
+
+if [[ -z ${working_dir} ]] || [[ -z ${version} ]]; then
+  usage
+  exit 1
+fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
-mkdir -p $WORKSPACE/copyBack || exit 1
+rm -rf ${working_dir}/copyBack 
+mkdir -p ${working_dir}/copyBack || exit 1
 
 # check XCode
 if [[ `uname -s` == Darwin ]] 
@@ -46,11 +51,6 @@ then
   OSnum=`uname -r | cut -f1 -d"."`
   xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
   xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${OSnum} < 16 ]]; then
-     qual_list="e14 e15 e17"
-  elif [[ ${OSnum} > 16 ]]; then
-     qual_list=c2
-  fi
 fi
 
 OS=`uname`
@@ -62,7 +62,7 @@ then
     flvr=u`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
   else
     flvr=slf`lsb_release -r | sed -e 's/[[:space:]]//g' | cut -f2 -d":" | cut -f1 -d"."`
-  fi
+fi
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
@@ -83,9 +83,9 @@ mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
 if [ "${OS}" = "Linux" ]; then
-  qual_list="e15 e17 e19 c2 c7"
+  qual_list="e19 e20 c7"
 elif [ "${OS}" = "Darwin" ]; then
-  qual_list="c2 c7"
+  qual_list="c7"
 else
   echo "ERROR: unrecognized OS ${OS}"
   exit 1
@@ -104,19 +104,13 @@ echo
 cfgfile=clhep-cfg-${dotver}
 echo "# clhep and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v6_0_7" >> ${cfgfile}
-echo "do_build cmake v3_10_1" >> ${cfgfile}
-echo "do_build cmake v3_13_2" >> ${cfgfile}
+echo "check_ups v6_0_8" >> ${cfgfile}
+echo "do_build cmake v3_18_2" >> ${cfgfile}
 if [ "${OS}" = "Linux" ]; then
-  echo "do_build gcc v6_4_0" >> ${cfgfile}
-  echo "do_build gcc v7_3_0" >> ${cfgfile}
   echo "do_build gcc v8_2_0" >> ${cfgfile}
-  echo "do_build clang v5_0_1" >> ${cfgfile}
+  echo "do_build gcc v9_3_0" >> ${cfgfile}
   echo "do_build clang v7_0_0" >> ${cfgfile}
 elif [ "${OS}" = "Darwin" ]; then
-  echo "do_build gcc v6_4_0" >> ${cfgfile}
-  echo "do_build gcc v8_2_0" >> ${cfgfile}
-  echo "do_build clang v5_0_1" >> ${cfgfile}
   echo "do_build clang v7_0_0" >> ${cfgfile}
 fi
 echo "do_build clhep ${version} \${basequal}" >> ${cfgfile}
@@ -132,7 +126,7 @@ do
   do
     set -x
     ./buildFW -t -b ${qual_set} ${blddir} ${build_type} clhep-${version} || \
-     { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+     { mv ${blddir}/*.log  ${working_dir}/copyBack/
        exit 1 
      }
     set +x
@@ -142,6 +136,6 @@ done
 echo
 echo "move tarball"
 echo
-mv ${blddir}/clhep-${dotver}*.bz2  $WORKSPACE/copyBack/
+mv ${blddir}/clhep-${dotver}*.bz2  ${working_dir}/copyBack/
 
 exit 0
