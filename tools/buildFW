@@ -179,8 +179,9 @@ Options:
   -f    Force already-built packages to be rebuilt.
   -h    This help.
   -l    Specify an additional manifest label.
-        For instance, the geant4 build might use an optional "qt" label
-  -s    Specify version set for those packages requiring it
+        For instance, the geant4 build might use an optional "qt" label.
+  -m    Omit from manifest.
+  -s    Specify version set for those packages requiring it.
   -t    Make package tarfiles.
   -U    Force packaged version of UPS to be built and/or made current.
 
@@ -198,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 5.03.00"
+  echo "${0##*/} 5.03.01"
 }
 
 ########################################################################
@@ -918,7 +919,7 @@ EOF
 # For a few special cases 
 function do_pull() {
   local OPT OPTARG OPTIND
-  while getopts :nf OPT; do
+  while getopts :mnf OPT; do
     case $OPT in
       f) (( fallthrough = 1 ));;
       m) (( no_manifest = 1 ));;
@@ -1218,7 +1219,7 @@ function ensure_cetpkgsupport() {
   shift $(( OPTIND - 1 ))
   local cetpkgver=${1}
   if [ -z ${1} ]; then cetpkgver=v1_07_01; fi
-  local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
+  eval local current_cetpkgsupport=$(ups list cetpkgsupport -K VERSION)
   ensure_support_package -f NULL "${passthrough_args[@]}" -- cetpkgsupport ${cetpkgver}
   if version_greater "${current_cetpkgsupport}" ${cetpkgver}; then
     # Current cetpkgsupport is later than the one we want to declare current.
