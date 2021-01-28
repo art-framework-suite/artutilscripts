@@ -1299,7 +1299,9 @@ function build_cetmodules_package() {
   echo "DEBUG: source code in ${cet_sourcedir}"
   if [[ -f  ${cet_sourcedir}/ups/setup_for_development ]]; then
     echo "DEBUG: found setup_for_development"
-    build_cetmodules_with_setup
+    source "${cet_sourcedir}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
+    #build_cetmodules_with_setup
+    build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
   else
     build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
   fi
