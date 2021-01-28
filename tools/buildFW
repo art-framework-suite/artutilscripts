@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 5.03.01"
+  echo "${0##*/} 5.03.02"
 }
 
 ########################################################################
@@ -1295,7 +1295,26 @@ function build_cetmodules_package() {
     echo "ERROR: Attempting to build a cetmodules package without an available UPS package for cetmodules." 1>&2
     exit 1
   fi
-  build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
+  echo "DEBUG: using cetmodules ${buildFW_cetmodules_version}"
+  echo "DEBUG: source code in ${cet_sourcedir}"
+  if [[ -f  ${cet_sourcedir}/ups/setup_for_development ]]; then
+    echo "DEBUG: found setup_for_development"
+    build_cetmodules_with_setup
+  else
+    build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
+  fi
+}
+
+function build_cetmodules_with_setup() {
+set -x
+  ( cd "${cet_builddir}"
+    source "${cet_sourcedir}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
+    buildtool -cv -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
+    if [[ -n "${maketar}" ]]; then
+       mv "${pname}-"*.tar.bz2 "${product_topdir}"
+    fi
+  ) > ${logfile} 2>&1
+set +x
 }
 
 function build_cetbuildtools_package() {
