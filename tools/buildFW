@@ -1299,9 +1299,7 @@ function build_cetmodules_package() {
   echo "DEBUG: source code in ${cet_sourcedir}"
   if [[ -f  ${cet_sourcedir}/ups/setup_for_development ]]; then
     echo "DEBUG: found setup_for_development"
-    source "${cet_sourcedir}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
-    #build_cetmodules_with_setup
-    build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
+    build_cetmodules_with_setup
   else
     build_cmake_package -DWANT_UPS:BOOL=ON "${@}"
   fi
@@ -1310,7 +1308,7 @@ function build_cetmodules_package() {
 function build_cetmodules_with_setup() {
 set -x
   ( cd "${cet_builddir}"
-    source "${cet_sourcedir}/ups/setup_for_development" ${basequal} $(btopt) || exit $?
+    source "${cet_sourcedir}/ups/setup_for_development" $(btopt) ${basequal} || exit $?
     buildtool -cv -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
     if [[ -n "${maketar}" ]]; then
        mv "${pname}-"*.tar.bz2 "${product_topdir}"
