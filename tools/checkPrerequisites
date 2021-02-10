@@ -532,6 +532,60 @@ zstd
 }
 
 ########################################################################
+# set_wanted_u20
+#
+# not found: libX11-dev
+#
+set_wanted_u20() {
+  wanted=(tcl-dev
+tk-dev
+cvs
+git
+g++
+libc6-dev-i386
+zlib1g-dev
+texinfo
+libncurses5-dev
+libssl-dev
+libcurl4-openssl-dev
+libkrb5-dev
+libexpat1-dev
+libtk8.6
+libtcl8.6
+gettext
+autoconf
+dpkg-dev
+lsb-core
+libafterimage-dev
+libbz2-dev
+libftgl-dev
+libgdbm-dev
+libgdbm-compat-dev
+liblz4-dev
+liblzma-dev
+libreadline-dev
+libfreetype6-dev
+libgl1-mesa-dev
+libgl2ps-dev
+libglew-dev
+libglu1-mesa-dev
+libpcre3-dev
+libperl-dev
+libxmu-dev
+libxpm-dev
+libxft-dev
+libxext-dev
+libzstd-dev
+subversion
+uuid-dev
+libffi-dev
+xxhash
+zip
+zstd
+      )
+}
+
+########################################################################
 # Main program.
 #
 
@@ -581,6 +635,10 @@ case ${OS} in
       ;;
     u18)
       set_wanted_u18
+      check_apt
+      ;;
+    u20)
+      set_wanted_u20
       check_apt
       ;;
     osx*)
