@@ -582,6 +582,7 @@ libffi-dev
 xxhash
 zip
 zstd
+python-is-python3
       )
 }
 
