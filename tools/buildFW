@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 5.04.00"
+  echo "${0##*/} 5.04.01"
 }
 
 ########################################################################
@@ -1314,8 +1314,11 @@ function build_with_ups_setup() {
 }
 
 function build_cetmodules_package() {
-  eval local buildFW_cetmodules_version=($(ups list -a cetmodules -K VERSION))
-  buildFW_cetmodules_version=$(latest_version "${buildFW_cetmodules_version[@]}")
+  # check to make sure the build cfg did not specify a version
+  if [[ -z "${buildFW_cetmodules_version}" ]]; then
+    eval local buildFW_cetmodules_version=($(ups list -a cetmodules -K VERSION))
+    buildFW_cetmodules_version=$(latest_version "${buildFW_cetmodules_version[@]}")
+  fi
   if [[ -z "${buildFW_cetmodules_version}" ]]; then
     echo "ERROR: Attempting to build a cetmodules package without an available UPS package for cetmodules." 1>&2
     exit 1
@@ -1345,7 +1348,7 @@ function build_cet_detail() {
   local bootstrap_args=()
   local notest project buildFW_cmake_version full_quals
   local OPT OPTARG OPTIND
-  while getopts :C:D:f:G:np:q:t:v: OPT; do
+  while getopts :C:D:f:G:np:q:t:v:w: OPT; do
     case $OPT in
       C)
         IFS=, cmake_args+=(${OPTARG})
@@ -1371,12 +1374,16 @@ function build_cet_detail() {
       v)
         buildFW_cmake_version="${OPTARG}"
         ;;
+      w)
+        buildFW_cetmodules_version="${OPTARG}"
+        ;;
       *)
         cat 1>&2 <<EOF
 ERROR: usage: build_cet called with bad argument "$OPT"
 usage: ${FUNCNAME[0]##*/} [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
                  [-f NULL] [-G <github-org>] [-n] [-p <project>] \
-                 [-q <full-quals>] [-t <tarext>] [-v <cmake-version>] [--] \
+                 [-q <full-quals>] [-t <tarext>] [-v <cmake-version>] \
+                 [-w <cetmodules-version>] [--] \
                  product version basequal
 EOF
         exit 2
