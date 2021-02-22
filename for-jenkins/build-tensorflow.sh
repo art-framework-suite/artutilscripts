@@ -1,12 +1,22 @@
 #!/bin/bash
 
-# build tensorflow with python and sqlite
+# Build the tensorflow distribution.
+
+have_label() {
+  for label in "${labels[@]}"; do
+    for wanted in "$@"; do
+      eval [[ \"${label}\" == ${wanted} ]] && return 0
+    done
+  done
+  return 1
+}
 
 usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <python version> <build_type>
+       $(basename ${0}) <version> <qualifier>
+       env WORKSPACE=<workspace> TVER=<tensorflow version> QUAL=<qualifier> $(basename ${0})
 EOF
 }
 
@@ -26,52 +36,27 @@ OPTIND=1
 
 working_dir="${WORKSPACE:-$(pwd)}"
 version="${1:-${TVER}}"
-basequal="${2:-${QUAL}}"
-pyver="${3:-${PYVER}}"
-build_type="${4:-${BUILDTYPE}}"
+qual_set="${2:-${QUAL}}"
+oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 
-if [ -z ${working_dir} ]
-then
-  echo "ERROR: the working directory is undefined"
-  usage
-  exit 1
-fi
-if [ -z ${pyver} ]
-then
-  echo "ERROR: the python version is undefined"
+if [ -z ${version} ] || [ -z ${qual_set} ] ; then
+  echo "ERROR: Please specify version and qualifier"
   usage
   exit 1
 fi
 
-qual_set=${basequal}
-case ${pyver} in
- v2_7_11 ) sqver=v3_12_02_00 ;;
- v2_7_13b ) sqver=v3_16_02_00a ;;
- v2_7_13c ) sqver=v3_17_00_00 ;;
- v2_7_13d ) sqver=v3_16_02_00a ;;
- v2_7_14b ) sqver=v3_20_01_00 ;;
- v2_7_15a ) sqver=v3_26_00_00; label=py2; qual_set=${basequal}:py2 ;;
- v3_5_3 ) sqver=v3_16_02_00a ;;
- v3_7_2 ) sqver=v3_26_00_00  ;;
- * )
-    echo "ERROR: unrecognized python version ${pyver}"
-    exit 1
-esac
-
-case ${basequal} in
-  e10) basever=v4_9_3a;;
-  e14) basever=v6_3_0 ;;
-  e15) basever=v6_4_0 ;;
-  e17) basever=v7_3_0 ;;
-  e19) basever=v8_2_0 ;;
-  *)
-    echo "ERROR: unrecognized qualifier ${basequal}"
-    exit 1
-esac
+labels=()
+for onequal in "${quals[@]}"; do
+  if [[ "${onequal}" =~ ^([ec])([0-9]+)$ ]]; then
+    basequal=${onequal}
+  else
+    labels+=${onequal}
+  fi
+done
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf ${working_dir}/copyBack
-mkdir -p ${working_dir}/copyBack || exit 1
+rm -rf "${working_dir}/copyBack"
+mkdir -p "${working_dir}/copyBack" || exit 1
 
 # Find platform flavor.
 OS=`uname`
@@ -95,11 +80,11 @@ then
   export LC_ALL=$LANG
   locale
   echo
-else
+else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
-
+msg=
 # Check supported builds.
 if [[ `uname -s` == Darwin ]]; then
   OSnum=`uname -r | cut -f1 -d"."`
@@ -109,99 +94,81 @@ if [[ `uname -s` == Darwin ]]; then
     [[ ${xver} < 7 ]] && \
     [[ ${OSnum} > 13 ]]; }; then
     # XCode too old on this platform.
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > \
-      "${working_dir}/copyBack/skipping_build"
-    exit 0
+    msg="${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
   elif { [[ "$basequal" == e* ]] || \
     { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
-    if want_unsupported; then
-      echo "Building unsupported ${basequal} on `uname -s`${OSnum} due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
-    else
       # Don't normally support GCC builds on MacOS.
-      msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
-      echo "$msg"
-      echo "$msg" > "${working_dir}/copyBack/skipping_build"
-      exit 0
-    fi
+      msg="${basequal} build not supported on `uname -s`${OSnum}"
   fi
 elif [[ "${flvr}" == slf6 ]]; then
-  if [[ ${label} == py2 ]]; then
-       echo "Building supported Python2 build on SLF6"
-  else
-    if want_unsupported; then
-      echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
-    else
-      msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
-      echo "${msg}"
-      echo "${msg}" > "${working_dir}/copyBack/skipping_build"
-      exit 0
-    fi
+  if have_label "p3*"; then
+      msg="Python3 builds not supported on SLF6"
+  elif [ "${basequal:0:1}" == e ] && (( ${basequal:1} > 19 )); then
+    msg="This distribution not supported on $flvr with base qualifier ${basequal}"
   fi
+elif [[ "${basequal}" = e17 ]] && have_label "p3*"; then
+  msg="Python3 builds not supported with e17"
+elif [ "${basequal:0:1}" = e ] && (( ${basequal:1} > 19 )) && \
+  [[ "${labels}" =~ ^p([[:digit:]]+) ]] && \
+  { (( ${BASH_REMATCH[1]:0:1} == 2 )) || (( ${BASH_REMATCH[1]:1} < 83 )); }; then
+  msg="GCC > 8.3 not supported with Python < 3.8.3".
+fi
+if [ -n "${msg}" ]; then
+  echo "${msg}"
+  echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+  exit 0
 fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
-echo "building tensorflow ${version} ${basequal} with python ${pyver}"
+echo "building the tensorflow distribution for ${version} ${dotver} ${qual_set}"
+
 echo "build flavor is ${flvr}"
 echo ""
+
+qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
+
+set -x
+
+pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
+pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
+buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
-# now make the dfirectories
+# now make the directories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
+(cd "${working_dir}"; ls -l; du -sh *)
 
 cd ${blddir} || exit 1
-curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
-chmod +x buildFW
-
-cd ${blddir} || exit 1
-echo
-echo "writing build config"
-echo
-cfgfile=tensorflow-cfg-${dotver}
-echo "# tensorflow and friends" > ${cfgfile}
-echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v6_0_8" >> ${cfgfile}
-echo "do_build cmake v3_9_2" >> ${cfgfile}
-echo "do_build cmake v3_10_1" >> ${cfgfile}
-echo "do_build cmake v3_13_2" >> ${cfgfile}
-echo "do_build cmake v3_14_3" >> ${cfgfile}
-echo "do_build gcc ${basever}" >> ${cfgfile}
-echo "do_build sqlite ${sqver}" >> ${cfgfile}
-echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build protobuf v3_11_2a \${basequal}" >> ${cfgfile}
-echo "do_build tensorflow ${version} ${qual_set}" >> ${cfgfile}
-echo "return 0" >> ${cfgfile}
 
 echo
 echo "begin build"
 echo
-if [[ ${label} == py2 ]]; then lopt="-l py2"; fi
-for build_type in prof debug
-do
-set -x
-./buildFW -t -b ${basequal} ${lopt} ${blddir} ${build_type} tensorflow-${version} || \
- { mv ${blddir}/*.log  ${working_dir}/copyBack/
-   exit 1
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" prof "tensorflow-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+   exit 1 
  }
-set +x
-done
 
 echo
 echo "move files"
 echo
-mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2  ${working_dir}/copyBack/
-mv ${blddir}/*.txt  ${working_dir}/copyBack/
+mv "${blddir}/"*source* "${srcdir}/"
+mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
 echo
 echo "cleanup"
 echo
-rm -rf ${blddir}
-rm -rf ${srcdir}
+rm -rf "${blddir}"
+rm -rf "${srcdir}"
 
 exit 0
