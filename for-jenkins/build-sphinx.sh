@@ -4,7 +4,6 @@
 
 working_dir=${WORKSPACE}
 version=${VERS}
-pyver=${PYVER}
 product=sphinx
 
 if [ -z ${working_dir} ]
@@ -17,14 +16,6 @@ then
   echo "ERROR: the release version is undefined"
   exit 1
 fi
-
-case ${pyver} in
- v3_7_2 ) sqver=v3_26_00_00 ;;
- v3_8_2 ) sqver=v3_31_01_00 ;;
- * )
-    echo "ERROR: unrecognized python version ${pyver}"
-    exit 1
-esac
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 pyqual=`echo ${pyver} | sed -e 's/_//g' | sed -e 's/^v/p/'`
@@ -67,26 +58,13 @@ cd ${blddir} || exit 1
 curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
 chmod +x buildFW
 
-# we need a build config
-cd ${blddir} || exit 1
-echo
-echo "writing build config"
-echo
-cfgfile=sphinx-cfg-${dotver}
-echo "# ups and ${product} ${version}" > ${cfgfile}
-echo "check_ups v6_0_7" >> ${cfgfile}
-echo "do_build sqlite ${sqver}" >> ${cfgfile}
-echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build sphinx ${version} ${pyqual}" >> ${cfgfile}
-echo "return 0" >> ${cfgfile}
-
 echo
 echo "begin build"
 echo
 cd ${blddir} || exit 1
 set -x
-# -b e17 and prof are irrelevant, but we need to set them anyway
-./buildFW -t -b e17 ${blddir} prof sphinx-${version} || \
+# -b X and prof are irrelevant, but we need to set them anyway
+./buildFW -t -b e20 ${blddir} prof sphinx-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1 
  }
