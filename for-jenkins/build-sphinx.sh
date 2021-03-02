@@ -66,7 +66,7 @@ set -x
 # -b X and prof are irrelevant, but we need to set them anyway
 ./buildFW -t -b e20 ${blddir} prof sphinx-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-   exit 1 
+   exit 1
  }
 set +x
 
@@ -74,7 +74,8 @@ echo
 echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+mv ${blddir}/*.bz2* $WORKSPACE/copyBack/
+mv ${blddir}/*.txt $WORKSPACE/copyBack/
 echo
 echo "cleanup"
 echo
