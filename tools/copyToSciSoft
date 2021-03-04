@@ -73,7 +73,7 @@ foreach my $file (@filelist) {
   $copyToSciSoft::fullname = $file;
   $copyToSciSoft::filename = basename($copyToSciSoft::fullname);
   my @fileparts = split( /\./, $copyToSciSoft::filename );
-  my $ext = (pop @fileparts) || undef;
+  my $ext = ($#fileparts) ? (pop @fileparts) : '';
   if( $debug ) { print "DEBUG: checking $copyToSciSoft::filename with extension $ext\n"; }
   if (not $ext) {
     copy_script();
@@ -120,7 +120,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.06.00\n";
+  print "copyToSciSoft 1.06.01\n";
   print "\n";
 }
 
