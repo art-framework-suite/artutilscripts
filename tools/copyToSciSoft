@@ -164,19 +164,15 @@ sub copy_to_scisoft {
   }
   my $scidir = sprintf("$mountdir/%s", shift);
   my $scidir2 = dirname($scidir);
-  ##my $tooldir = sprintf("$mountdir/%s", "bundles/tools/makeSciSoftIndex");
-  ##print "DEBUG: tooldir is/%s", "$tooldir");
-  ##print "DEBUG: scidir is/%s", $scidir);
+  my $make_index = sprintf("$mountdir/%s", "bundles/tools/makeSciSoftIndex");
   my (@dir_exists_cmd, @mkdir_cmd, @file_exists_cmd, @file_copy_cmd, @index_cmd, @file_index_cmd, $dest);
   my $source = "$copyToSciSoft::fullname";
   if ( $machine ) {
     $dest = "${machine}:${scidir}/";
     @dir_exists_cmd = ('ssh', '-K', $machine, "[[ -d \"$scidir\" ]]");
     @mkdir_cmd = ('ssh', '-K', $machine, "mkdir -p \"$scidir\"");
-    ##@index_cmd = ('ssh', '-K', $machine, "$tooldir \"$scidir2\"");
-    @index_cmd = ('ssh', '-K', $machine, "$mountdir/bundles/tools/makeSciSoftIndex \"$scidir2\"");
-    @file_index_cmd = ('ssh', '-K', $machine, "$mountdir/bundles/tools/makeSciSoftIndex \"$scidir\"");
-    ##@file_index_cmd = ('ssh', '-K', $machine, "$tooldir \"$scidir\"");
+    @index_cmd = ('ssh', '-K', $machine, "$make_index \"$scidir2\"");
+    @file_index_cmd = ('ssh', '-K', $machine, "$make_index \"$scidir\"");
     @file_exists_cmd = ('ssh', '-K', $machine, "[[ -f \"$scidir/$copyToSciSoft::filename\" ]]");
     @file_copy_cmd = ('scp', '-o', 'GSSAPIDelegateCredentials yes',
                       '-p', $debug ? () : "-q", "$source", "$dest");
@@ -184,8 +180,8 @@ sub copy_to_scisoft {
     $dest = "${scidir}/";
     @dir_exists_cmd = ('test', '-d', $scidir);
     @mkdir_cmd = ('mkdir', '-p', $scidir);
-    @index_cmd = ('$mountdir/bundles/tools/makeSciSoftIndex', $scidir2);
-    @file_index_cmd = ('$mountdir/bundles/tools/makeSciSoftIndex', $scidir);
+    @index_cmd = ("$make_index", $scidir2);
+    @file_index_cmd = ("$make_index", $scidir);
     @file_exists_cmd = ('test', '-f', "$scidir/$copyToSciSoft::filename");
     @file_copy_cmd = ('cp', '-p', "$source", "$dest");
   }
