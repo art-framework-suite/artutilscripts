@@ -67,7 +67,11 @@ find_depth()
     ##echo "building index for package or bundle ${fname}"
     pkgname=${fname}
     want_size=no
-    want_reverse=yes
+    if [[ ${fname} == "tools" ]]; then
+      want_reverse=no
+    else
+      want_reverse=yes
+    fi
   elif (( ${depth} == 2 )); then
     pkgname=${darray[${dsize}-2]}
     vname=${fname}
@@ -108,7 +112,9 @@ cd ${bundledir}
         echo "<h3>${pkgname} packages</h3>"
       fi
     elif [[ ${have_bundle} ]]; then
-      if [[ ${vname} ]]; then
+      if [[ ${fname} == "tools" ]]; then
+        echo "<h3>SciSoft ${fname}</h3>"
+      elif [[ ${vname} ]]; then
         if [[ ${fname} == ${vname} ]]; then
           echo "<h3>index of the ${pkgname} ${vname} bundle directory</h3>"
         else
