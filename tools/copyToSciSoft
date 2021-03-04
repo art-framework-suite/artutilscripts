@@ -120,7 +120,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.06.01\n";
+  print "copyToSciSoft 1.07.00\n";
   print "\n";
 }
 
@@ -163,12 +163,20 @@ sub copy_to_scisoft {
     print "DEBUG: can read SciSoft directory \"$mountdir\"\n";
   }
   my $scidir = sprintf("$mountdir/%s", shift);
-  my (@dir_exists_cmd, @mkdir_cmd, @file_exists_cmd, @file_copy_cmd, $dest);
+  my $scidir2 = dirname($scidir);
+  ##my $tooldir = sprintf("$mountdir/%s", "bundles/tools/makeSciSoftIndex");
+  ##print "DEBUG: tooldir is/%s", "$tooldir");
+  ##print "DEBUG: scidir is/%s", $scidir);
+  my (@dir_exists_cmd, @mkdir_cmd, @file_exists_cmd, @file_copy_cmd, @index_cmd, @file_index_cmd, $dest);
   my $source = "$copyToSciSoft::fullname";
   if ( $machine ) {
     $dest = "${machine}:${scidir}/";
     @dir_exists_cmd = ('ssh', '-K', $machine, "[[ -d \"$scidir\" ]]");
     @mkdir_cmd = ('ssh', '-K', $machine, "mkdir -p \"$scidir\"");
+    ##@index_cmd = ('ssh', '-K', $machine, "$tooldir \"$scidir2\"");
+    @index_cmd = ('ssh', '-K', $machine, "$mountdir/bundles/tools/makeSciSoftIndex \"$scidir2\"");
+    @file_index_cmd = ('ssh', '-K', $machine, "$mountdir/bundles/tools/makeSciSoftIndex \"$scidir\"");
+    ##@file_index_cmd = ('ssh', '-K', $machine, "$tooldir \"$scidir\"");
     @file_exists_cmd = ('ssh', '-K', $machine, "[[ -f \"$scidir/$copyToSciSoft::filename\" ]]");
     @file_copy_cmd = ('scp', '-o', 'GSSAPIDelegateCredentials yes',
                       '-p', $debug ? () : "-q", "$source", "$dest");
@@ -176,6 +184,8 @@ sub copy_to_scisoft {
     $dest = "${scidir}/";
     @dir_exists_cmd = ('test', '-d', $scidir);
     @mkdir_cmd = ('mkdir', '-p', $scidir);
+    @index_cmd = ('$mountdir/bundles/tools/makeSciSoftIndex', $scidir2);
+    @file_index_cmd = ('$mountdir/bundles/tools/makeSciSoftIndex', $scidir);
     @file_exists_cmd = ('test', '-f', "$scidir/$copyToSciSoft::filename");
     @file_copy_cmd = ('cp', '-p', "$source", "$dest");
   }
@@ -186,6 +196,13 @@ sub copy_to_scisoft {
     $debug and print "DEBUG: ", cmd_string(@mkdir_cmd), " finished with status $mkdir_status\n";
     if ( $mkdir_status != 0 ) {
       die "copy_to_scisoft: failed to create $scidir";
+    }
+    debug_print_cmd(@index_cmd);
+    system(@index_cmd);
+    my $index_status = last_exit_status();
+    $debug and print "DEBUG: ", cmd_string(@index_cmd), " finished with status $index_status\n";
+    if ( $index_status != 0 ) {
+      die "copy_to_scisoft: failed to create index for $scidir2";
     }
     # now check to see if the file exists
     debug_print_cmd(@file_exists_cmd);
@@ -203,6 +220,13 @@ sub copy_to_scisoft {
           printf "DEBUG: copy exited with value %d\n", last_exit_status();
         } else {
           print "OK\n";
+          debug_print_cmd(@file_index_cmd);
+          system(@file_index_cmd);
+          my $index_status = last_exit_status();
+          $debug and print "DEBUG: ", cmd_string(@file_index_cmd), " finished with status $index_status\n";
+          if ( $index_status != 0 ) {
+            die "copy_to_scisoft: failed to create index for $scidir";
+          }
         }
 	    }
     }
@@ -210,13 +234,15 @@ sub copy_to_scisoft {
     my $want_copy;
     if (system(@dir_exists_cmd) != 0) {
       print "DRY_RUN: would execute ", cmd_string(@mkdir_cmd), "\n";
+      print "DRY_RUN: would execute ", cmd_string(@index_cmd), "\n";
       $want_copy = 1;
     } else {
       debug_print_cmd(@file_exists_cmd);
       $want_copy = (system(@file_exists_cmd) != 0);
     }
     if ($want_copy) {
-      print "DRY_RUN: would execute ", cmd_string(@file_copy_cmd), "\n"
+      print "DRY_RUN: would execute ", cmd_string(@file_copy_cmd), "\n";
+      print "DRY_RUN: would execute ", cmd_string(@file_index_cmd), "\n";
     } else {
       print "$copyToSciSoft::filename is already on SciSoft\n";
     }
@@ -327,6 +353,10 @@ sub copy_script {
 		  my $scisoftdir="bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
     } elsif ( $copyToSciSoft::filename eq "copyFromJenkins" ) { 
+	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
+		  my $scisoftdir="bundles/tools";
+		  copy_to_scisoft( $scisoftdir );
+    } elsif ( $copyToSciSoft::filename eq "makeSciSoftIndex" ) { 
 	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
 		  my $scisoftdir="bundles/tools";
 		  copy_to_scisoft( $scisoftdir );
