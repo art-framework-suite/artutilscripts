@@ -2,9 +2,16 @@
 
 usage()
 {
+  print_version
   cat 1>&2 <<EOF
-Usage: $(basename ${0}) <directory_name>
+Usage: $(basename ${0}) <directory>
+       Provide full path to directory
 EOF
+}
+
+print_version()
+{
+  echo "${0##*/} 1.00.01"
 }
 
 print_header()
@@ -34,8 +41,7 @@ echo '<!--#include virtual="/fnalincludes/page-bottom.html"-->'
 find_depth()
 {
   fname=$(basename ${bundledir})
-  dname=$(dirname ${bundledir})
-  echo "building index for ${fname} at ${bundledir}, directory ${bundledir}"
+  ##echo "building index for ${fname} at ${bundledir}, directory ${bundledir}"
   darray=(`echo ${bundledir} | sed -e s'%/% %g'`)
   dsize=${#darray[@]}
   ##echo "darray ${darray[@]} has size ${dsize}"
@@ -51,7 +57,7 @@ find_depth()
       depth=$((${dsize}-${i}-1))
     fi
   done
-  echo "found bundle ${have_bundle}, package  ${have_package} at depth ${depth}"
+  ##echo "found bundle ${have_bundle}, package  ${have_package} at depth ${depth}"
   if [ -z ${have_bundle} ] && [ -z ${have_package} ]; then
     echo "ERROR: unrecognized directory type ${bundledir}"
     echo "Recognized directory paths must include bundles or packages"
@@ -75,7 +81,7 @@ find_depth()
   elif (( ${depth} == 2 )); then
     pkgname=${darray[${dsize}-2]}
     vname=${fname}
-    echo "building index for ${pkgname} ${fname}"
+    ##echo "building index for ${pkgname} ${fname}"
     if [[ ${have_package} ]]; then
       want_size=yes
     else
@@ -85,7 +91,7 @@ find_depth()
   else
     pkgname=${darray[${dsize}-${depth}]}
     vname=${darray[${dsize}-${depth}+1]}
-    echo "generic index for ${pkgname} ${vname} ${fname}"
+    ##echo "generic index for ${pkgname} ${vname} ${fname}"
     want_size=no
     want_reverse=no
   fi
@@ -99,29 +105,28 @@ if [ -z ${bundledir} ]; then
   exit 1
 fi
 find_depth
-echo "returned with size ${want_size} and reverse ${want_reverse}"
 cd ${bundledir}
 (
     print_header
-    if [[ ${top_type} ]]; then
-      echo "<h3>SciSoft ${fname} directory</h3>"
+    if [[ ${toptype} ]]; then
+      echo "<h3>SciSoft ${fname}</h3>"
     elif [[ ${have_package} ]]; then
       if [[ ${vname} ]]; then
-        echo "<h3>index of the ${pkgname} ${vname} package directory</h3>"
+        echo "<h3>index of the SciSoft ${pkgname} ${vname} package directory</h3>"
       else
-        echo "<h3>${pkgname} packages</h3>"
+        echo "<h3>SciSoft ${pkgname} packages</h3>"
       fi
     elif [[ ${have_bundle} ]]; then
       if [[ ${fname} == "tools" ]]; then
         echo "<h3>SciSoft ${fname}</h3>"
       elif [[ ${vname} ]]; then
         if [[ ${fname} == ${vname} ]]; then
-          echo "<h3>index of the ${pkgname} ${vname} bundle directory</h3>"
+          echo "<h3>index of the SciSoft ${pkgname} ${vname} bundle directory</h3>"
         else
-          echo "<h3>index of the ${pkgname} ${vname} ${fname} directory</h3>"
+          echo "<h3>index of the SciSoft ${pkgname} ${vname} ${fname} directory</h3>"
         fi
       else
-        echo "<h3>${pkgname} bundles</h3>"
+        echo "<h3>SciSoft ${pkgname} bundles</h3>"
       fi
     else
       echo "ERROR: something is wrong, this is neither a package nor a bundle"
@@ -153,4 +158,6 @@ cd ${bundledir}
     echo "</table>"
     print_footer
 ) > index.html
+
+exit 0
 
