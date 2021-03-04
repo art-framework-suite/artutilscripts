@@ -42,7 +42,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.00.01"
+  echo "$(basename ${0}) 4.01.00"
 }
 
 uniquify_var() {
@@ -208,6 +208,7 @@ for OS in "${os_array[@]}"; do
     url_tail="label1=${OS}"
   fi
   url_tail+="/${arena}/${dir}/"
+  (( ${#parsets[@]} )) || parsets=("")
   for parset in "${parsets[@]}"; do
     url="${url_head}${parset}${url_tail}"
     printf "\n> From ${url}"
