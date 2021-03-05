@@ -126,7 +126,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.07.02\n";
+  print "copyToSciSoft 1.07.03\n";
   print "\n";
 }
 
@@ -184,24 +184,28 @@ sub copy_to_scisoft {
   if ( $machine ) {
     $dest = "${machine}:${scidir}/";
     @dir_exists_cmd = ('ssh', '-K', $machine, "[[ -d \"$scidir\" ]]");
-    @dir_exists_cmd2 = ('ssh', '-K', $machine, "[[ -d \"$bundle_version_dir\" ]]");
     @mkdir_cmd = ('ssh', '-K', $machine, "mkdir -p \"$scidir\"");
     @index_cmd = ('ssh', '-K', $machine, "$make_index \"$scidir2\"");
-    @index_cmd2 = ('ssh', '-K', $machine, "$make_index \"$bundle_dir\"");
     @file_index_cmd = ('ssh', '-K', $machine, "$make_index \"$scidir\"");
     @file_exists_cmd = ('ssh', '-K', $machine, "[[ -f \"$scidir/$copyToSciSoft::filename\" ]]");
     @file_copy_cmd = ('scp', '-o', 'GSSAPIDelegateCredentials yes',
                       '-p', $debug ? () : "-q", "$source", "$dest");
+    if ( $copyToSciSoft::bundle_stub ) {
+      @dir_exists_cmd2 = ('ssh', '-K', $machine, "[[ -d \"$bundle_version_dir\" ]]");
+      @index_cmd2 = ('ssh', '-K', $machine, "$make_index \"$bundle_dir\"");
+    }
   } else {
     $dest = "${scidir}/";
     @dir_exists_cmd = ('test', '-d', $scidir);
-    @dir_exists_cmd2 = ('test', '-d', $bundle_version_dir);
     @mkdir_cmd = ('mkdir', '-p', $scidir);
     @index_cmd = ("$make_index", $scidir2);
-    @index_cmd2 = ("$make_index", $bundle_dir);
     @file_index_cmd = ("$make_index", $scidir);
     @file_exists_cmd = ('test', '-f', "$scidir/$copyToSciSoft::filename");
     @file_copy_cmd = ('cp', '-p', "$source", "$dest");
+    if ( $copyToSciSoft::bundle_stub ) {
+      @dir_exists_cmd2 = ('test', '-d', $bundle_version_dir);
+      @index_cmd2 = ("$make_index", $bundle_dir);
+    }
   }
   if ($not_dry_run) {
     if (system(@dir_exists_cmd) != 0) {
