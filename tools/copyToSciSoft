@@ -186,19 +186,21 @@ sub copy_to_scisoft {
     @file_copy_cmd = ('cp', '-p', "$source", "$dest");
   }
   if ($not_dry_run) {
-    debug_print_cmd(@mkdir_cmd);
-    system(@mkdir_cmd);
-    my $mkdir_status = last_exit_status();
-    $debug and print "DEBUG: ", cmd_string(@mkdir_cmd), " finished with status $mkdir_status\n";
-    if ( $mkdir_status != 0 ) {
-      die "copy_to_scisoft: failed to create $scidir";
-    }
-    debug_print_cmd(@index_cmd);
-    system(@index_cmd);
-    my $index_status = last_exit_status();
-    $debug and print "DEBUG: ", cmd_string(@index_cmd), " finished with status $index_status\n";
-    if ( $index_status != 0 ) {
-      die "copy_to_scisoft: failed to create index for $scidir2";
+    if (system(@dir_exists_cmd) != 0) {
+      debug_print_cmd(@mkdir_cmd);
+      system(@mkdir_cmd);
+      my $mkdir_status = last_exit_status();
+      $debug and print "DEBUG: ", cmd_string(@mkdir_cmd), " finished with status $mkdir_status\n";
+      if ( $mkdir_status != 0 ) {
+        die "copy_to_scisoft: failed to create $scidir";
+      }
+      debug_print_cmd(@index_cmd);
+      system(@index_cmd);
+      my $index_status = last_exit_status();
+      $debug and print "DEBUG: ", cmd_string(@index_cmd), " finished with status $index_status\n";
+      if ( $index_status != 0 ) {
+        die "copy_to_scisoft: failed to create index for $scidir2";
+      }
     }
     # now check to see if the file exists
     debug_print_cmd(@file_exists_cmd);
