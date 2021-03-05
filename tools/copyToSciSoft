@@ -120,7 +120,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.07.00\n";
+  print "copyToSciSoft 1.07.01\n";
   print "\n";
 }
 
