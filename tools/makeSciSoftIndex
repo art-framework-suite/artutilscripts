@@ -11,7 +11,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 1.01.00"
+  echo "${0##*/} 1.01.01"
 }
 
 print_header()
@@ -167,10 +167,10 @@ cd ${bundledir}
 # file locking using file descriptor
 touch ${index_name}
 (
-  unset fdesc
-  exec {fdesc}< ${index_name}
+  ###unset fdesc
+  ###exec {fdesc}< ${index_name}
   ##echo "calling flock for file descriptor $fdesc"
-  flock -e -w 1 $fdesc
+  ###flock -e -w 1 $fdesc
   write_index
 )
 
