@@ -11,7 +11,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 1.00.01"
+  echo "${0##*/} 1.01.00"
 }
 
 print_header()
@@ -97,16 +97,9 @@ find_depth()
   fi
 }
 
-#################################3
-
-bundledir=${1}
-if [ -z ${bundledir} ]; then
-  usage
-  exit 1
-fi
-find_depth
-cd ${bundledir}
-(
+write_index()
+{
+  (
     print_header
     if [[ ${toptype} ]]; then
       echo "<h3>SciSoft ${fname}</h3>"
@@ -145,7 +138,7 @@ cd ${bundledir}
     fi
     for i in ${file_list}
     do 
-      if [[ ${i} != index.html ]]; then
+      if [[ ${i} != ${index_name} ]]; then
         last_mod=`du -d0 --time=ctime $i | cut -f2 | cut -f1 -d" "`
         if [[ ${want_size} == "yes" ]]; then
            fsz=`du -h $i| cut -f1`
@@ -157,7 +150,29 @@ cd ${bundledir}
     done 
     echo "</table>"
     print_footer
-) > index.html
+  ) > ${index_name}
+}
+
+#################################3
+
+bundledir=${1}
+if [ -z ${bundledir} ]; then
+  usage
+  exit 1
+fi
+index_name="index.html"
+find_depth
+##echo "making ${index_name} in ${bundledir} for ${pkgname}-${vname}-${fname}"
+cd ${bundledir}
+# file locking using file descriptor
+touch ${index_name}
+(
+  unset fdesc
+  exec {fdesc}< ${index_name}
+  ##echo "calling flock for file descriptor $fdesc"
+  flock -e -w 1 $fdesc
+  write_index
+)
 
 exit 0
 
