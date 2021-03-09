@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 5.04.01"
+  echo "${0##*/} 5.05.00"
 }
 
 ########################################################################
@@ -1074,15 +1074,15 @@ EOF
   fi
   echo "INFO: Bootstrapping source for ${cetprod} ${cetver} from ${source_source} project ${ghorg:+${ghorg}/}${project}."
   mkdir -p "${cet_sourcedir}" "${tardir}" || \
-   { echo "ERROR: Could create necessary directories in ${buildFW_stem}" 1>&2; return 1; }
+   { echo "ERROR: unable to create necessary directories in ${buildFW_stem}" 1>&2; return 1; }
   cd "${tardir}"
   curl --fail --silent --location --insecure \
    "${url}" > "${cetprod}.${cetver}${tarext}" || \
-    { echo "ERROR: Unable to obtain source from ${source_source} for ${cetprod} ${cetver}" 1>&2
+    { echo "ERROR: unable to obtain source from ${source_source} for ${cetprod} ${cetver}" 1>&2
     rm -f "${cetprod}.${cetver}${tarext}"; return 1; }
   cd "${cet_sourcedir}"
   tar xf "${tardir}/${cetprod}.${cetver}${tarext}" "${tarargs[@]}" || \
-   { echo "ERROR: Unable to unpack source archive ${tardir}/${cetprod}.${cetver}${tarext}" 1>&2
+   { echo "ERROR: unable to unpack source archive ${tardir}/${cetprod}.${cetver}${tarext}" 1>&2
      ( cd / && rm -rf "${cet_sourcedir}" )
      return 1;
    }
@@ -1337,6 +1337,61 @@ function build_cetbuildtools_package() {
   build_with_ups_setup "${@}"
 }
 
+function git_get() {
+  local ghorg OPT OPTARG OPTIND
+  while getopts :b:G: OPT; do
+    case $OPT in
+      b)
+        branch_or_tag="${OPTARG}"
+        ;;
+      G)
+        ghorg="${OPTARG}"
+        ;;
+      *)
+        cat 1>&2 <<EOF
+INTERNAL ERROR: usage: git_get called with bad argument "$OPT"
+usage: ${FUNCNAME[0]##*/} [-G <github-org>] [--] \
+       <product> <version> [<project>]
+EOF
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+  local cetprod=$1
+  local cetver=$2
+  local project=${3:-${cetprod}}
+  local buildFW_stem="${product_topdir}/${cetprod}/${cetver}-buildFW"
+  cet_sourcedir="${buildFW_stem}/src"
+  cet_builddir="${buildFW_stem}/build"
+  (( $(ls -1A "${cet_sourcedir}" 2>/dev/null | wc -l) == 0 )) || return 0;
+  local source_source url
+  local git_args=(--single-branch --recurse-submodules -q)
+  if [[ -n "${ghorg}" ]]; then
+    source_source="GitHub"
+    [[ -n "$tarext" ]] || tarext=.tar.gz
+    url="https://github.com/${ghorg}/${project}.git"
+    git_args+=(--depth 1 --shallow-submodules)
+  else
+    source_source="FNAL Redmine"
+    url="https://cdcvs.fnal.gov/projects/${project}"
+  fi
+  (( darwin )) || setup git >/dev/null 2>&1
+  local git_version="$(git --version)"
+  git_version="${git_version##* }"
+  if version_greater 2.9.0 ${git_version}; then
+    echo "ERROR: need git>=2.9.0 for cloning" 1>&2
+    return 1;
+  fi
+  [ -n "${branch_or_tag}" ] || branch_or_tag="${cetver}"
+  echo "INFO: Bootstrapping source via git clone for ${cetprod} ${cetver} from ${source_source} at ${url}"
+  mkdir -p "${buildFW_stem}" || \
+   { echo "ERROR: unable to create necessary directory ${buildFW_stem}" 1>&2; return 1; }
+  cd "$(dirname "${cet_sourcedir}")" && \
+    git clone "${git_args[@]}" -b ${branch_or_tag} "${url}" "$(basename "${cet_sourcedir}")" || \
+    { echo "ERROR: unable to obtain branch-or-tag ${branch_or_tag} for ${cetprod} ${cetver} from ${source_source} at ${url}" 1>&2
+    cd / && rm -rf "${cet_sourcedir}"; return 1; }
+}
+
 ########################################################################
 # build_cet_detail
 #
@@ -1344,14 +1399,16 @@ function build_cetbuildtools_package() {
 # semantics).
 function build_cet_detail() {
   unset curr_flvr
-  local cmake_args=()
-  local bootstrap_args=()
+  local cmake_args=() bootstrap_args=() gitget_args=()
   local notest project buildFW_cmake_version full_quals
   local OPT OPTARG OPTIND
-  while getopts :C:D:f:G:np:q:t:v:w: OPT; do
+  while getopts :b:C:D:f:G:gnp:q:t:v:w: OPT; do
     case $OPT in
+      b)
+        gitget_args+=("-${OPT}" "$OPTARG"); (( gitget=1 ))
+        ;;
       C)
-        IFS=, cmake_args+=(${OPTARG})
+        local OIFS="${IFS}" IFS=,; cmake_args+=(${OPTARG}); IFS="${OIFS}"
         ;;
       D)
         cmake_args+=("-D${OPTARG}")
@@ -1359,8 +1416,12 @@ function build_cet_detail() {
       f)
         curr_flvr="$OPTARG"
         ;;
-      G|t)
+      g)
+        (( gitget=1 ))
+        ;;
+      G)
         bootstrap_args+=("-${OPT}" "$OPTARG")
+        gitget_args+=("-${OPT}" "$OPTARG")
         ;;
       n)
         (( notest=1 ))
@@ -1371,6 +1432,9 @@ function build_cet_detail() {
       q)
         full_quals="${OPTARG}"
         ;;
+      t)
+        bootstrap_args+=("-${OPT}" "$OPTARG")
+        ;;
       v)
         buildFW_cmake_version="${OPTARG}"
         ;;
@@ -1380,7 +1444,8 @@ function build_cet_detail() {
       *)
         cat 1>&2 <<EOF
 ERROR: usage: build_cet called with bad argument "$OPT"
-usage: ${FUNCNAME[0]##*/} [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
+usage: ${FUNCNAME[0]##*/} [-g|-b <branch-or-tag>] \
+                 [-C<comma-separated-build-args>+] [-D<cmake-definition>]+ \
                  [-f NULL] [-G <github-org>] [-n] [-p <project>] \
                  [-q <full-quals>] [-t <tarext>] [-v <cmake-version>] \
                  [-w <cetmodules-version>] [--] \
@@ -1422,7 +1487,11 @@ EOF
   mkdir -p "${product_stem}" || \
     { echo "ERROR: Could not create product directory ${product_stem} for ${cetprod} ${cetver}" 1>&2; exit 1; }
   prep_build ${curr_flvr:+-f ${curr_flvr}} ${cetprod} ${cetver} ${noplusquals} || return 0
-  bootstrap_cet "${bootstrap_args[@]}" -- "${cetprod}" "${cetver}" ${project} || return $?
+  if (( gitget )); then
+    git_get ${gitget_args[*]:+"${gitget_args[@]}"} -- "${cetprod}" "${cetver}" ${project} || return
+  else
+    bootstrap_cet ${bootstrap_args[*]:+"${bootstrap_args[@]}"} -- "${cetprod}" "${cetver}" ${project} || return
+  fi
   mkdir -p "${cet_builddir}" || \
    { echo "ERROR: Unable to make build directory ${cet_builddir}" 1>&2; return 1; }
   if [[ -z "${buildFW_cmake_version}" ]]; then
@@ -1443,7 +1512,7 @@ EOF
     echo "ERROR: build_cet() only supports CMake-based builds: CMakeLists.txt missing for product $cetprod $cetver" 1>&2
     return 1
   fi
-  echo "INFO: Executing ${build_system} build of ${cetprod} ${cetver}${noplusquals:+ -q ${noplusquals}} using CMake."
+  echo "INFO: Building ${cetprod} ${cetver}${noplusquals:+ -q ${noplusquals}} with ${build_system}."
   case ${build_system} in
     cetbuildtools-legacy)
       cat 1>&1 <<EOF
