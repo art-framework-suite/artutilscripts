@@ -126,7 +126,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.07.04\n";
+  print "copyToSciSoft 1.07.05\n";
   print "\n";
 }
 
@@ -179,7 +179,7 @@ sub copy_to_scisoft {
   if ( $copyToSciSoft::bundle_stub ) {
      $bundle_dir = $mountdir."/".$copyToSciSoft::bundle_stub;
      $bundle_version_dir = $mountdir."/".$copyToSciSoft::bundle_version_stub;
-     print "DEBUG: checking bundle directory $bundle_dir for $bundle_version_dir\n";
+     if ($debug) { print "DEBUG: checking bundle directory $bundle_dir for $bundle_version_dir\n"; }
   }
   if ( $machine ) {
     $dest = "${machine}:${scidir}/";
