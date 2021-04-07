@@ -11,7 +11,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 1.01.01"
+  echo "${0##*/} 1.02.00"
 }
 
 print_header()
