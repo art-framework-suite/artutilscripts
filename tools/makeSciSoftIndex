@@ -40,6 +40,9 @@ echo '<!--#include virtual="/fnalincludes/page-bottom.html"-->'
 
 find_depth()
 {
+  want_size=
+  want_reverse=
+  want_version_sort=
   fname=$(basename ${bundledir})
   ##echo "building index for ${fname} at ${bundledir}, directory ${bundledir}"
   darray=(`echo ${bundledir} | sed -e s'%/% %g'`)
@@ -67,16 +70,12 @@ find_depth()
   if (( ${depth} == 0 )); then
     ##echo "building top level ${fname} index"
     toptype=${fname}
-    want_size=no
-    want_reverse=no
   elif (( ${depth} == 1 )); then
     ##echo "building index for package or bundle ${fname}"
     pkgname=${fname}
-    want_size=no
-    if [[ ${fname} == "tools" ]]; then
-      want_reverse=no
-    else
+    if [[ ${fname} != "tools" ]]; then
       want_reverse=yes
+      want_version_sort=yes
     fi
   elif (( ${depth} == 2 )); then
     pkgname=${darray[${dsize}-2]}
@@ -84,22 +83,18 @@ find_depth()
     ##echo "building index for ${pkgname} ${fname}"
     if [[ ${have_package} ]]; then
       want_size=yes
-    else
-      want_size=no
     fi
-    want_reverse=no
   else
     pkgname=${darray[${dsize}-${depth}]}
     vname=${darray[${dsize}-${depth}+1]}
     ##echo "generic index for ${pkgname} ${vname} ${fname}"
-    want_size=no
-    want_reverse=no
   fi
 }
 
 write_index()
 {
   (
+    ls_cmd=(ls -clgoh --time-style='+%Y-%m-%d' -I 'index.html*' -I '.*')
     print_header
     if [[ ${toptype} ]]; then
       echo "<h3>SciSoft ${fname}</h3>"
@@ -126,28 +121,11 @@ write_index()
       exit 1
     fi
     echo "<table>"
-    if [[ ${want_size} == "yes" ]]; then
-      echo "<tr><th>Name</th><th>Date</th><th>Size</th></tr>"
-    else
-      echo "<tr><th>Name</th><th>Date</th></tr>"
-    fi
-    if [[ ${want_reverse} == "yes" ]]; then
-      file_list=`ls -1 -r`
-    else
-      file_list=`ls -1`
-    fi
-    for i in ${file_list}
-    do 
-      if [[ ${i} != ${index_name} ]]; then
-        last_mod=`du -d0 --time=ctime $i | cut -f2 | cut -f1 -d" "`
-        if [[ ${want_size} == "yes" ]]; then
-           fsz=`du -h $i| cut -f1`
-           echo "<tr><td><a href=$i>$i</a></td><td>${last_mod}</td><td>${fsz}</td></tr>" 
-        else
-           echo "<tr><td><a href=$i>$i</a></td><td>${last_mod}</td></tr>" 
-        fi
-      fi
-    done 
+    echo "  <tr><th>Name</th><th>Date</th>${want_size:+<th>Size</th>}</tr>"
+    "${ls_cmd[@]}" ${want_reverse:+-r} ${want_version_sort:+-v} | sed -e '1 d' | \
+      while read dummy1 dummy2 size date name; do
+      echo "  <tr><td><a href=\"$name\">$name</a></td><td>$date</td>${want_size:+<td>$size</td>}</tr>"
+    done
     echo "</table>"
     print_footer
   ) > ${index_name}
