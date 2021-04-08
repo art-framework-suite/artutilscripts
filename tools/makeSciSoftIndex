@@ -141,7 +141,8 @@ fi
 index_name="index.html"
 find_depth
 ##echo "making ${index_name} in ${bundledir} for ${pkgname}-${vname}-${fname}"
-cd ${bundledir}
+cd "${bundledir}" || \
+  { echo "ERROR: cannot change directory to $bundledir" 1>&2; exit 2; }
 # file locking using file descriptor
 touch ${index_name}
 (
@@ -151,6 +152,5 @@ touch ${index_name}
   ###flock -e -w 1 $fdesc
   write_index
 )
-
-exit 0
+exit
 
