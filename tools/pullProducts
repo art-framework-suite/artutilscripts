@@ -23,7 +23,7 @@ Arguments:
   product_topdir   Top directory for relocatable-UPS products area.
   
   OS               Supported os distributions: 
-                   slf5, slf6, slf7, d14, d15, d16, d17, d18, u14, u16, u18
+                   slf5, slf6, slf7, d14, d15, d16, d17, d18, u14, u16, u18, u20
  
   bundle-spec      Bundle name and version, e.g., art-v1_12_04
  
@@ -39,7 +39,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.02.04"
+  echo "$(basename ${0}) 2.02.05"
 }
 
 calc_compression_opt()
@@ -298,6 +298,9 @@ function check_install()
   elif [ "${myarch}" = "u18" ] && [ "${myplat}" = "x86_64" ]
   then
     myflvr="-H Linux64bit+4.15-2.27"
+  elif [ "${myarch}" = "u20" ] && [ "${myplat}" = "x86_64" ]
+  then
+    myflvr="-H Linux64bit+5.4-2.31"
   elif  [ "${myarch}" = "d12" ] && [ "${myplat}" = "x86_64" ]
   then
     myflvr="-H Darwin+12"
@@ -515,7 +518,8 @@ function list_available_manifests()
 		                 | sed -e 's/Linux64bit+3\.16-2\.19/u14/' \
 		                 | sed -e 's/Linux64bit+3\.19-2\.19/u14/' \
 		                 | sed -e 's/Linux64bit+4\.4-2\.23/u16/' \
-                     | sed -e 's/Linux64bit+4\.15-2\.27/u18/'`
+                     | sed -e 's/Linux64bit+4\.15-2\.27/u18/' \
+                     | sed -e 's/Linux64bit+5\.4-2\.31/u20/'`
       local platform=`echo ${short_name} | cut -f1 -d "-"`
       local quals=`echo ${short_name} | sed -e s"/${platform}-//" \
                         	| sed -e 's/source//' \
@@ -663,6 +667,7 @@ case ${install_os} in
   u14)  manifest_os="Linux64bit+3.13-2.19";;    
   u16)  manifest_os="Linux64bit+4.4-2.23";;
   u18)  manifest_os="Linux64bit+4.15-2.27";;
+  u20)  manifest_os="Linux64bit+5.4-2.31";;
   source)
      manifest_os=${install_os}
      install_source
