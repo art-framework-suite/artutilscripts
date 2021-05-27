@@ -62,10 +62,9 @@ build_type="${3:-${BUILDTYPE}}"
 
 labels=()
 for onequal in "${quals[@]}"; do
-  if [[ "${onequal}" =~ ^([ecs])([0-9]+)$ ]]; then
+  if [[ "${onequal}" =~ ^([ec])([0-9]+)$ ]]; then
     case ${BASH_REMATCH[1]} in
       c|e) basequal=${onequal};;
-      s) squal=${onequal};;
     esac
   else
     labels+=${onequal}
@@ -186,7 +185,7 @@ echo
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    exit 1 
  }
-"${buildFW}" -t -b "${basequal}" -s ${squal} \
+"${buildFW}" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "mu-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
