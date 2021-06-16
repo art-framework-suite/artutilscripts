@@ -258,7 +258,9 @@ sub suite_notes_page {
   my $lpkg = lc $package;
   my $rversion = nosep_version(${version});
   my $dot_version = dot_version(${version});
-  return "[[$lpkg:Release Notes ${rversion}|${dot_version}]]";
+  my $page = "Release Notes";
+  $page .= " ${rversion}" unless $lpkg eq "critic";
+  return "[[$lpkg:$page|${dot_version}]]";
 }
 
 sub rpage {
@@ -409,9 +411,13 @@ EOF
 }
 
 sub print_suite_notes {
-  my ($package, $prod_version, $required_products) = @_;
-  $prod_version = dot_version($prod_version);
-  my $suite_date = tag_date($package, suite_version($package, $prod_version));
+  my ($package, $ups_version, $required_products) = @_;
+  my $suite_date = tag_date($package, suite_version($package, $ups_version));
+  if ($suite_date eq "") {
+    # Fallback to tag without the *_SUITE_ prefix
+    $suite_date = tag_date($package, $ups_version);
+  }
+  my $prod_version = dot_version($ups_version);
   my $prev_version = previous_version($package, $prod_version);
   my $vpage_prev = vpage($prev_version);
   my $vpage_this = vpage($prod_version);
@@ -443,7 +449,9 @@ h3{background:green}. %{color:white}&nbsp;Bug fixes%
 
 EOF
 
-  foreach my $key (sort keys %{$required_products}) {
+  my @package_names = sort keys %{$required_products};
+  push @package_names, $package;
+  foreach my $key (sort @package_names) {
       my $package = package_name($key);
       print "* Bug #abcde (project:$package): <Description>\n";
   }
@@ -494,6 +502,7 @@ EOF
 
 sub print_package_notes {
   my ($package, $version) = @_;
+  printf "{{collapse($package %s)\n", dot_version($version);
   printf "h2(#%s). $package %s (%s)\n",
       nosep_version($version),
       vpage($version),
@@ -504,7 +513,7 @@ sub print_package_notes {
   for my $suite_name (sort keys %suites) {
     print "* _${suite_name}_ suites:",suite_reference_string($suite_name, @{$suites{$suite_name}}),"\n";
   }
-  print "\n";
+  print "}}\n\n";
 }
 
 __END__
