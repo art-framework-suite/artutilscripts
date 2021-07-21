@@ -584,6 +584,7 @@ xxhash
 zip
 zstd
 python-is-python3
+python3-pip
       )
 }
 
