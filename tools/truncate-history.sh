@@ -17,6 +17,11 @@ graftit () {
 
 filterit () {
   case $1 in
+    nuevdb)
+      # redmine parent
+      PARENT=b038e47affd0ac171743b92c75b4d21210c9ae72
+      git branch --contains $PARENT HEAD && graftit $PARENT
+      ;;
     larana)
       # redmine parent
       PARENT=f14952234f7e42fee338ef003b5ace8c9b93f2a8
