@@ -38,6 +38,11 @@ filterit () {
       PARENT=88d25c3ae8bf9750dc4dc6407fdbec6d5dbb57fa
       git branch --contains $PARENT HEAD && graftit $PARENT
       ;;
+    nusimdata)
+      # redmine parent
+      PARENT=e04b6c33e278da85fdc95963ccd86c4969bddbe3
+      git branch --contains $PARENT HEAD && graftit $PARENT
+      ;;
     larana)
       # redmine parent
       PARENT=f14952234f7e42fee338ef003b5ace8c9b93f2a8
