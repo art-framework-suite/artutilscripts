@@ -1,6 +1,7 @@
 #!/bin/bash
 source /cvmfs/larsoft.opensciencegrid.org/products/setup
 setup git
+export FILTER_BRANCH_SQUELCH_WARNING=1
 
 graftit () {
     export GIT_AUTHOR_NAME='Scisoft Team'
@@ -20,6 +21,11 @@ filterit () {
     nuevdb)
       # redmine parent
       PARENT=b038e47affd0ac171743b92c75b4d21210c9ae72
+      git branch --contains $PARENT HEAD && graftit $PARENT
+      ;;
+    nug4)
+      # redmine parent
+      PARENT=b6ba0462e22032733ebcb2ad58e30b222141bb05
       git branch --contains $PARENT HEAD && graftit $PARENT
       ;;
     larana)
@@ -87,6 +93,11 @@ filterit () {
     lar*)
       # Don't truncate history of the remaining lar* repos
       PARENT="" 
+      ;;
+    *)
+      # Don't truncate history if no match found
+      echo "will not truncate history for $1"
+      PARENT=""
       ;;
   esac
 }
