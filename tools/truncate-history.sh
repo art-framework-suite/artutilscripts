@@ -25,7 +25,7 @@ filterit () {
       ;;
     nug4)
       # redmine parent
-      PARENT=b6ba0462e22032733ebcb2ad58e30b222141bb05
+      PARENT=4817f861cc25b8601fc50d0552c033eda397fd21
       git branch --contains $PARENT HEAD && graftit $PARENT
       ;;
     nugen)
