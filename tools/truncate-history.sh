@@ -13,14 +13,14 @@ graftit () {
     export COMMIT_TITLE="Truncating history at commit $1" 
     GRAFTBASE=$(echo $COMMIT_TITLE |  git commit-tree $1^{tree})
     git replace --graft $1 $GRAFTBASE
-    git filter-branch $GRAFTBASE..HEAD
+    git filter-branch -f $GRAFTBASE..HEAD
 }
 
 filterit () {
   case $1 in
     nuevdb)
       # redmine parent
-      PARENT=b038e47affd0ac171743b92c75b4d21210c9ae72
+      PARENT=24851044c2d07c3bcc005031a084bbddfb21db79
       git branch --contains $PARENT HEAD && graftit $PARENT
       ;;
     nug4)
