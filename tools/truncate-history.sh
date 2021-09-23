@@ -40,7 +40,7 @@ filterit () {
       ;;
     nusimdata)
       # redmine parent
-      PARENT=e04b6c33e278da85fdc95963ccd86c4969bddbe3
+      PARENT=334c177021a7a7dc88557b60bc4e0f4ce9b5b0ed
       git branch --contains $PARENT HEAD && graftit $PARENT
       ;;
     larana)
