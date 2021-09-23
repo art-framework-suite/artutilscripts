@@ -35,7 +35,7 @@ filterit () {
       ;;
     nurandom)
       # redmine parent
-      PARENT=88d25c3ae8bf9750dc4dc6407fdbec6d5dbb57fa
+      PARENT=ca27720b29446a91307fc05131c303b92e7eb6a2
       git branch --contains $PARENT HEAD && graftit $PARENT
       ;;
     nusimdata)
