@@ -30,7 +30,7 @@ filterit () {
       ;;
     nugen)
       # redmine parent
-      PARENT=9b3a213b64a4e72f27d11f2920648f6399471b29
+      PARENT=7e6263200124727c6607cbfb92a1714ea991a1de
       git branch --contains $PARENT HEAD && graftit $PARENT
       ;;
     nurandom)
