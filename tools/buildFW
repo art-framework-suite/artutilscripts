@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 5.05.00"
+  echo "${0##*/} 5.06.00"
 }
 
 ########################################################################
@@ -569,7 +569,10 @@ EOF
 function add_to_manifest() {
   if [[ -n "${maketar}" ]]; then
     dotpver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
-    local tarfile=$({ ls -1t "${product_topdir}/${pname}-${dotpver}-"*"${tarquals:+-${tarquals}}.tar"* | head -1; })
+    local tarfile=$({ ls -1t \
+                         "${product_topdir}/${pname}-${dotpver}-"*"${tarquals:+-${tarquals}}.tar"* | \
+                        grep -Ev -e '-source\.tar' -e '\.(c|crc|sha|xxh)[[:digit:]]+$' | \
+                        head -1; })
     if [[ -f "${tarfile}" ]]; then
       tarfile=${tarfile##*/}
     else
