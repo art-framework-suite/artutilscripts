@@ -177,7 +177,7 @@ for bundle in "${@}"; do
   echo "building the $bundle distribution for ${version} ${dotver} ${qual_set} ${build_type}"
   "${buildFW}" -t -b "${basequal}" "${labels[@]}" \
     "${blddir}" "${build_type}" "${bundle}-${version}" || \
-    { mv "${blddir}/"*.{log,bz2} "${working_dir}/copyBack/"; exit 1; }
+    { mv "${blddir}/"*.{log,bz2*} "${working_dir}/copyBack/"; exit 1; }
 done
 
 echo
@@ -185,7 +185,7 @@ echo "move files"
 echo
 
 mv "${blddir}/"*source* "${srcdir}/"
-mv "${blddir}/"*.{bz2,txt}  "${working_dir}/copyBack/"
+mv "${blddir}/"*.{txt,bz2*}  "${working_dir}/copyBack/"
 
 echo
 echo "cleanup"
