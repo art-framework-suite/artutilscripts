@@ -1,0 +1,241 @@
+#!/bin/bash
+########################################################################
+# cp-tag
+#
+# cross-package tagger for art, critic, and gallery
+#
+# Requires administrator role for all packages to be tagged (including art).
+#
+# Takes at least one version argument.
+#
+# This script does not require the tree of UPS dependencies to be
+# specified.  The 'supported_packages' array lists all supported
+# packages that are suitable for a cross-package tag, and the script
+# recurses through the UPS product dependencies from the
+# ups/product_deps files on the remote repositories at cdcvs.fnal.gov.
+#
+# A 'tagged_packages' variable is filled after each package tag
+# application to avoid duplicate tagging attempts.
+########################################################################
+
+function version_bits() {
+  local version=${1}
+  echo "$version" | sed -e 's&^v\([0-9]\{1,\}\)_\([0-9]\{1,\}\)_\([0-9]\{1,\}\)\(.*\)$&10#\1 10#\2 10#\3 10#\4&'
+}
+
+# Note that some packages have alternatives depending on what version of
+# the package is being examined.
+
+supported_packages=(art art-root-io gallery hep-concurrency cetlib cetlib-except fhicl-cpp messagefacility canvas canvas-root-io critic)
+tagged_packages=()
+
+function package_for() {
+  local product=$1
+  case $product in
+      fhiclcpp)
+        echo "fhicl-cpp"
+        ;;
+      *)
+        echo "${product//_/-}"
+  esac
+}
+
+function supported_package {
+    local pkg=$(package_for $1)
+    for p in "${supported_packages[@]}"
+    do
+        [[ "$p" == "$pkg" ]] && return
+    done
+    false
+}
+
+function already_tagged_package {
+    local pkg=$(package_for $1)
+    for p in "${tagged_packages[@]}"
+    do
+        [[ "$p" == "$pkg" ]] && return
+    done
+    false
+}
+
+function maybe_tag() {
+    local tag=${1}
+    local package=${2}
+    local commit=${3}
+
+    cp_tag=`gh api repos/art-framework-suite/${package}/tags --paginate --jq ".[].name | select(. == \"${tag}\")"`
+    if [ -n "${cp_tag}" ]; then
+        echo "Tag $tag already exists on ${package}: doing nothing."
+        return
+    fi
+
+    if (( ${dry_run:-0} )); then
+        echo "Would tag ${package} with ${tag} (dry run)."
+    else
+        echo "Applying tag $tag."
+        # See https://docs.github.com/en/rest/reference/git#create-a-tag-object
+        # Create tag object
+        tag_sha=`gh api -X POST -H "Accept: application/vnd.github.v3+json" \
+           https://api.github.com/repos/art-framework-suite/${package}/git/tags \
+           -F tag=${tag} -F message=${tag} -F object=${commit} -F type="commit" --jq '.sha'`
+        # Create reference to tag
+        gh api --silent -X POST -H "Accept: application/vnd.github.v3+json" \
+           https://api.github.com/repos/art-framework-suite/${package}/git/refs \
+           -F ref=refs/tags/${tag} -F sha=$tag_sha
+    fi
+}
+
+function must_tag() {
+  local package=${1}
+  local pkg_version=${2}
+  local tag=${3}
+  commit=`gh api repos/art-framework-suite/${package}/tags --paginate --jq ".[] | select(.name == \"${pkg_version}\") | .commit.sha"`
+  if [ -z "${commit}" ]; then
+      echo 'ERROR: Unable to find ${package} tag ${pkg_version}' 1>&2; exit 5;
+  fi
+
+  maybe_tag ${tag} ${package} ${commit}
+  (( status = $? ))
+  if (( ${status} != 0 )); then
+    case ${status} in
+      5)
+        echo "ERROR: Unable to tag ${package} with ${tag}: ${pkg_version} not found!" 1>&2
+        exit 1
+        ;;
+      0)
+        :
+        ;;
+      *)
+        echo "ERROR: Unknown error ${status} attempting to tag ${package} ${pkg_version} with ${tag}." 1>&2
+        exit 1
+    esac
+  fi
+  tagged_packages+=($package)
+
+  # Now recurse through dependencies as specified in the ups/product_deps file
+  products=`curl -s https://raw.githubusercontent.com/art-framework-suite/${package}/${commit}/ups/product_deps | grep -v '^[[:space:]]*\$' | sed -n '/^product[[:space:]]\\+.*/,/^end_product_list[[:space:]]*\$/{//b;p}'`
+
+  IFS=$'\n'
+  regex="^[[:space:]]*([[:alnum:]_]+)[[:space:]]+(v[[:alnum:]_]+).*"
+  for p in $products; do
+      if [[ $p =~ $regex ]]
+      then
+          product=${BASH_REMATCH[1]}
+          package=$(package_for $product)
+          $(already_tagged_package $package) && continue
+
+          version=${BASH_REMATCH[2]}
+          if supported_package $package
+          then
+              echo "Tagging version $version of $package with cross-package tag $tag"
+              must_tag $package $version $tag
+          fi
+      fi
+  done
+  unset IFS
+
+}
+
+prog=${0##*/}
+
+function usage() {
+    cat 1>&2 <<EOF
+${prog} --help|-h|-\?
+${prog} [--dry-run|-n] --tag-type|-t <art|critic|gallery> <tag>+
+EOF
+}
+
+if ! (gh >& /dev/null); then
+    echo "ERROR: The gh executable is required." 1>&2
+    exit 1
+fi
+
+getopt -T >/dev/null 2>&1
+if (( $? != 4 )); then
+  echo "ERROR: GNU getopt required! Check SETUP_GETOPT and PATH." 1>&2
+  exit 1
+fi
+
+TEMP=`getopt -n "$prog" -o ':h\?nt:' --long dry-run,help,tagtype: -- "${@}"`
+
+eval set -- "$TEMP"
+while true; do
+  case $1 in
+    --dry-run|-n)
+      shift
+      (( dry_run = 1 ))
+      ;;
+    --help|-h|-\?)
+      usage
+      exit 1
+      ;;
+    --tag-type|-t)
+      shift
+      tag_type="$1"
+      shift
+      echo "Tag type is $tag_type"
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      echo "ERROR: Bad argument \"$1\"" 1>&2
+      usage
+      exit 1
+  esac
+done
+
+[[ -z "$1" ]] && { echo "ERROR: Require existing $tag_type tag as non-option argument" 1>&2; exit 1; }
+
+if [[ -z "$tag_type" ]]; then
+   echo "Tag type is unspecified, defaulting to art"
+   tag_type=art
+fi
+
+# Tag message.
+tag_msg='$tag_type suite cross-package tag'
+
+while [[ -n "$1" ]]; do
+  tagged_packages=()
+  top_pkg_version=$1
+  top_pkg_version_bits=($(version_bits ${top_pkg_version}))
+  shift
+
+  # Decide on the suite name for the tag.
+  case $tag_type in
+    art)
+      suite_name=ART_SUITE
+      ;;
+    critic)
+      if (( ${top_pkg_version_bits[0]} > 1 )); then
+        suite_name=CRITIC_SUITE
+      else
+        suite_name=ART_SUITE
+      fi
+      ;;
+    gallery)
+      suite_name=GALLERY_SUITE
+      ;;
+    * )
+      echo "ERROR: Unrecognized tag type $tag_type" 1>&2
+      usage
+      exit 1
+      ;;
+  esac
+
+  # Get the tag list and find the one we want.
+  tag=`gh api repos/art-framework-suite/${tag_type}/tags --paginate --jq ".[].name | select(. == \"${top_pkg_version}\")"`
+  if [[ $tag != $top_pkg_version ]]; then
+    echo "ERROR: Unable to find $tag_type tag ${top_pkg_version}" 1>&2
+    exit 1
+  fi
+
+  echo
+  suite_version=${top_pkg_version}
+  suite_version_bits=($(version_bits ${suite_version}))
+
+  # Recurse through the dependency stack and tag each package.
+  echo "Tagging ${tag_type} at ${suite_name}_${suite_version}"
+  must_tag ${tag_type} ${top_pkg_version} "${suite_name}_${suite_version}"
+done
