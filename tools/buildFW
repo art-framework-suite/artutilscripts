@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.00.02"
+  echo "${0##*/} 6.01.00"
 }
 
 ########################################################################
@@ -1483,12 +1483,24 @@ EOF
   local cetver=$1; shift
   local basequal
   local quals
-  if [[ -n "${full_quals}" ]]; then
+  if [ "${full_quals-x}" != "x" ]; then # Set explicitly.
     local noplusquals=${full_quals//+/}
     # Note that the clause below cannot be in a separate function
     # because we are setting build_type and restricting it to this call
     # stack.
-    { local q; local qarr; local qarr2=(); local OFS=$IFS; IFS=:; qarr=($noplusquals); for q in "${qarr[@]}"; do if [[ "$q" =~ (debug|opt|prof) ]]; then local build_type=$q; break; else qarr2+=($q); fi; done; basequal="${qarr2[*]}"; IFS=$OFS; }
+    { local q build_type=- qarr=($noplusquals) qarr2=() OFS=$IFS
+      IFS=:
+      for q in "${qarr[@]}"; do
+        if [[ "$q" =~ (debug|opt|prof) ]]; then
+          build_type=$q
+          break
+        else
+          qarr2+=($q)
+        fi
+      done
+      basequal="${qarr2[*]}"
+      IFS=$OFS
+    }
     tarquals=$(tar_qualstring "${noplusquals}")
     quals=" -q +${tarquals//-/:+}"
     pquals=" -q ${tarquals//-/:}"
