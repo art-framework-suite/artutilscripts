@@ -12,13 +12,13 @@ function find_scriptdir() {
   ( cd "$(dirname "${sdir}")" && /bin/pwd )
 }
 
-working_dir=${WORKSPACE}
-product=${PROD}
-version=${PVER}
-qual_set="${QUAL}"
-build_type=${BUILDTYPE}
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
-pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
+working_dir="${WORKSPACE:-$(pwd)}"
+product="${1:-${PROD}}"
+version="${2:-${PVER}}"
+qual_set="${3:-${QUAL}}"
+build_type="${4:-${BUILDTYPE}}"
+pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
+pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
 
 if [ -z ${working_dir} ]
 then
@@ -33,14 +33,13 @@ fi
 
 compiler_name=gcc
 case ${qual_set} in
-  e7) basever=v4_9_2a ;;
-  e9) basever=v4_9_3 ;;
-  e10) basever=v4_9_3a ;;
-  e12) basever=v6_2_0 ;;
   e14) basever=v6_3_0 ;;
   e15) basever=v6_4_0 ;;
   e17) basever=v7_3_0 ;;
+  e19) basever=v8_2_0 ;;
+  e20) basever=v9_3_0 ;;
   c2) compiler_name=clang; basever=v5_0_1 ;;
+  c7) compiler_name=clang; basever=v7_0_0 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
@@ -55,8 +54,8 @@ case ${build_type} in
 esac
 
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
-mkdir -p $WORKSPACE/copyBack || exit 1
+rm -rf $working_dir/copyBack 
+mkdir -p $working_dir/copyBack || exit 1
 
 # check XCode
 if [[ `uname -s` == Darwin ]] 
@@ -67,14 +66,14 @@ then
   if [[ ${basequal} == e* ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $working_dir/copyBack/skipping_build
     exit 0
   fi
   # disable unsupported El Capitan c2 builds
   if [[ ${basequal} == c* ]] && [[ ${OSnum} < 16 ]]
   then
     echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
+    echo "${basequal} build not supported on `uname -s`${OSnum}" > $working_dir/copyBack/skipping_build
     exit 0
   fi
 fi
@@ -132,11 +131,9 @@ echo
 cfgfile=${product}-cfg-${dotver}
 echo "# ${product} and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v6_0_7" >> ${cfgfile}
-echo "do_build cmake v3_7_0" >> ${cfgfile}
-echo "do_build cmake v3_9_2" >> ${cfgfile}
-echo "do_build cmake v3_9_5" >> ${cfgfile}
-echo "do_build cmake v3_10_1" >> ${cfgfile}
+echo "check_ups v6_1_0" >> ${cfgfile}
+echo "do_build cmake v3_20_0" >> ${cfgfile}
+echo "do_build cmake v3_22_0" >> ${cfgfile}
 echo "do_build ${compiler_name} ${basever}" >> ${cfgfile}
 echo "do_build ${product} ${version} \${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
@@ -147,7 +144,7 @@ echo "begin build"
 echo
 set -x
 ./buildFW -t -b ${qual_set} ${blddir} ${build_type} ${product}-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+ { mv ${blddir}/*.log  $working_dir/copyBack/
    exit 1 
  }
 set +x
@@ -156,6 +153,6 @@ echo
 echo "move files"
 echo
 mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/${product}*.bz2  $WORKSPACE/copyBack/
+mv ${blddir}/${product}*.bz2  $working_dir/copyBack/
 
 exit 0
