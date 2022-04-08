@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.01.00"
+  echo "${0##*/} 6.01.01"
 }
 
 ########################################################################
@@ -1330,7 +1330,11 @@ function build_with_ups_setup() {
     fi
   fi
   ( cd "${cet_builddir}"
+    if [[ ${curr_flvr} == "NULL" ]]; then
+    source "${cet_sourcedir}/ups/setup_for_development"  || exit $?
+    else
     source "${cet_sourcedir}/ups/setup_for_development" $(btopt) ${basequal} || exit $?
+    fi
     buildtool -cv -I ${product_topdir} ${bti} ${testarg} "${cmake_args[@]}" "$@" || exit $?
     [ -n "${maketar}" ] && \
       mv "${pname}"{,_devel}-*.tar.bz2* "${product_topdir}" 2>/dev/null || true
