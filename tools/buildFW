@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.01.01"
+  echo "${0##*/} 6.02.00"
 }
 
 ########################################################################
@@ -580,6 +580,16 @@ function add_to_manifest() {
     fi
   fi
   printf "%-20s %-15s %-60s %-25s %-20s\n" "${pname}" "${pver}" "${tarfile:-notar}" "-f ${curr_flvr:-${flvr}}" "${pquals}" >>"${manifest}"
+}
+
+########################################################################
+# add_spack_command
+#
+# add spack command line to the manifest
+function add_spack_command() {
+  local myline="$@"
+  echo "DEBUG: adding $myline to manifest"
+  printf "spack_command %s\n" "${myline}"  >>"${manifest}"
 }
 
 ########################################################################
