@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.02.00"
+  echo "${0##*/} 6.02.01"
 }
 
 ########################################################################
@@ -590,6 +590,21 @@ function add_spack_command() {
   local myline="$@"
   echo "DEBUG: adding $myline to manifest"
   printf "spack_command %s\n" "${myline}"  >>"${manifest}"
+  maybe_execute_command "${myline}"
+}
+
+########################################################################
+# maybe_execute_command
+#
+# execute the spack command if the spack directory exists
+function maybe_execute_command() {
+  if [ -e ${spack_topdir}/setup-env.sh ]; then
+    source "${spack_topdir}"/setup-env.sh
+    echo "DEBUG: execute $@"
+    local mycmd=${@}
+    echo "INFO: running spack command: $mycmd"
+    ${mycmd}
+  fi
 }
 
 ########################################################################
@@ -1818,6 +1833,49 @@ function check_ups() {
 }
 
 ########################################################################
+# bootstrap_spack
+#
+# Make sure we have a functioning spack for the rest of the process.
+function bootstrap_spack() {
+  if [ ! -d "${spack_topdir}" ]; then
+    mkdir -p "${spack_topdir}"
+  fi
+  [[ -n "{$spack_topdir}" ]] && \
+    [[ -d "${spack_topdir}" ]] && \
+    [[ -w "${spack_topdir}" ]] || \
+    { echo "ERROR: Could not write to specified product directory \"${spack_topdir}\"." 1>&2; exit 1; }
+  echo "DEBUG: ready to initialize spack in ${spack_topdir}"
+  if [ -e ${spack_topdir}/setup-env.sh ]; then
+    echo "INFO: spack is already initialized"
+    source "${spack_topdir}"/setup-env.sh
+  else
+    initialize_spack
+  fi
+  # add to PRODUCTS
+  export PRODUCTS=$PRODUCTS:${spack_topdir}
+}
+
+########################################################################
+# initialize_spack
+#
+# Make sure we have a functioning spack for the rest of the process.
+function initialize_spack() {
+  # Set up spack configured to install into a ups like directory structure
+  cd ${spack_topdir}
+  git clone https://github.com/marcmengel/spack-infrastructure "${spack_topdir}"/spack-infrastructure
+  export PATH=$PATH:"${spack_topdir}"/spack-infrastructure/bin
+  make_spack --minimal -u "${spack_topdir}"
+  cp -p "${spack_topdir}"/patchelf/*/*/bin/patchelf "${spack_topdir}"/spack-infrastructure/bin/
+  source "${spack_topdir}"/setup-env.sh
+  echo
+  type patchelf
+  echo
+  echo "packages:" >> "${spack_topdir}"/spack/current/NULL/etc/spack/packages.yaml
+  echo "  zlib:" >> "${spack_topdir}"/spack/current/NULL/etc/spack/packages.yaml
+  echo "    externals: [{spec: zlib@1.2.7, prefix: /usr}]"  >> "${spack_topdir}"/spack/current/NULL/etc/spack/packages.yaml
+}
+
+########################################################################
 # set_extra_qualifiers
 set_extra_qualifiers() {
   local l_bqual=${1:-${bqual}}
@@ -2244,11 +2302,24 @@ ups_version=`grep check_ups ${full_bundle_name} | sed -e 's/^[ \t]*//' | cut -f2
 if [[ ${ups_version} ]]; then
   echo "INFO: ${full_bundle_name} specifies ups ${ups_version}"
 else
-  ups_version=v6_0_7
+  ups_version=v6_0_8
   echo "INFO: ${full_bundle_name} specifies no ups version, using ${ups_version}"
 fi
 ups_dotversion=`echo ${ups_version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 bootstrap_ups ${ups_version}
+
+# install spack in ${product_topdir}/myspack if requested
+spack_instructions=`grep -c init_spack ${full_bundle_name}`
+if (( ${spack_instructions} > 0 )); then
+  echo "DEBUG: initialize spack"
+  spack_topdir=${product_topdir}/myspack
+  bootstrap_spack ${spack_topdir}
+fi
+
+echo
+echo "DEBUG: PRODUCTS: $PRODUCTS"
+type ups
+echo
 
 prep_bundle ${bundle}
 
