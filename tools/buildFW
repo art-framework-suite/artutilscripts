@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.02.01"
+  echo "${0##*/} 6.02.02"
 }
 
 ########################################################################
@@ -587,10 +587,22 @@ function add_to_manifest() {
 #
 # add spack command line to the manifest
 function add_spack_command() {
+  local no_execute OPT OPTARG OPTIND
+  while getopts :n OPT; do
+    case $OPT in
+      n)
+        (( no_execute = 1 ))
+        ;;
+      *)
+        echo "ERROR: usage: add_spack_command [-n] <command line>"
+        exit 2
+    esac
+  done
+  shift $(( OPTIND - 1 ))
   local myline="$@"
   echo "DEBUG: adding $myline to manifest"
   printf "spack_command %s\n" "${myline}"  >>"${manifest}"
-  maybe_execute_command "${myline}"
+  (( ${no_execute:-0} )) || maybe_execute_command "${myline}"
 }
 
 ########################################################################
@@ -1830,6 +1842,15 @@ function check_ups() {
       exit 1
     fi
   fi
+}
+
+########################################################################
+# init_spack
+#
+# Make sure we have a functioning spack for the rest of the process.
+function init_spack() {
+  spack_topdir=${product_topdir}/myspack
+  bootstrap_spack ${spack_topdir}
 }
 
 ########################################################################
