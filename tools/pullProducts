@@ -42,7 +42,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.03.00"
+  echo "$(basename ${0}) 2.03.01"
 }
 
 calc_compression_opt()
@@ -595,7 +595,7 @@ if (( $? == 0 )); then
   pwd_P_arg="-P"
 fi
 
-while getopts :S:dfhilMprsV OPT; do
+while getopts :S:dfhlMprsV OPT; do
   case ${OPT} in
     d)
       curl_silent=""
@@ -607,10 +607,6 @@ while getopts :S:dfhilMprsV OPT; do
     h)
       usage
       exit 1
-      ;;
-    i)
-      echo "INFO: will initialize spack"
-      (( init_spack = 1 ))
       ;;
     l)
       (( local_manifest = 1 ))
@@ -684,9 +680,6 @@ else
     { echo "ERROR: Could not write to specified spack package directory ${spack_topdir}." 1>&2; exit 1; }
   echo "INFO: ups products will be installed in $product_topdir"
   echo "INFO: spack packages will be installed in $spack_topdir"
-  if (( ${init_spack:-0} )); then
-     init_package_dir
-  fi
 fi
 
 install_os="${2}"
