@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.03.01"
+  echo "${0##*/} 6.03.02"
 }
 
 ########################################################################
@@ -1997,18 +1997,18 @@ set_extra_qualifiers() {
       l_primary_compiler_id=gcc
       ;;
     e24)
-      l_gccqual=gcc1030a
+      l_gccqual=$l_bqual
       l_gcc_version=v10_3_0a
       l_primary_compiler_id=gcc
       ;;
     e25)
-      l_gccqual=gcc1130
+      l_gccqual=$l_bqual
       l_bootstrap_gcc_version=v9_3_0
       l_gcc_version=v11_3_0
       l_primary_compiler_id=gcc
       ;;
     e26)
-      l_gccqual=gcc1210
+      l_gccqual=$l_bqual
       l_bootstrap_gcc_version=v9_3_0
       l_gcc_version=v12_1_0
       l_primary_compiler_id=gcc
