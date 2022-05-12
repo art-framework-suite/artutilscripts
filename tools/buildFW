@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.03.00"
+  echo "${0##*/} 6.03.01"
 }
 
 ########################################################################
@@ -1907,16 +1907,13 @@ function initialize_spack() {
 # set_extra_qualifiers
 set_extra_qualifiers() {
   local l_bqual=${1:-${bqual}}
-  local l_gccqual
-  local l_bootstrap_gcc_version
-  local l_gcc_version
-  local l_clang_version
-  local l_primary_compiler_id
+  local l_gccqual=
+  local l_bootstrap_gcc_version=
+  local l_gcc_version=
+  local l_clang_version=
+  local l_primary_compiler_id=
   case ${l_bqual} in
-    "-") 
-      l_bqual=""
-      l_gccqual=""
-      l_gcc_version=""
+    "-") :
       ;;
     e5)
       l_gccqual=gcc482
@@ -2001,7 +1998,6 @@ set_extra_qualifiers() {
       ;;
     e24)
       l_gccqual=gcc1030a
-      l_bootstrap_gcc_version=v9_3_0
       l_gcc_version=v10_3_0a
       l_primary_compiler_id=gcc
       ;;
