@@ -87,7 +87,7 @@ function pull_product()
       return 0
     fi
   fi
-  local mydist=http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
+  local mydist=https://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}
   echo "INFO: pull / untar ${mytar}"
   cd ${working_dir}
   if (( ${stream_tarballs:-0} )); then # Streaming direct to tar.
@@ -175,7 +175,7 @@ function install_ups()
   fi
   local ups_version=$(echo ${words[1]} | tr "\"" " ")
   local tarball=$(echo ${words[2]} | tr "\"" " ")
-  local mydist=http://scisoft.fnal.gov/scisoft/packages/${product}/${ups_version}/${tarball}
+  local mydist=https://scisoft.fnal.gov/scisoft/packages/${product}/${ups_version}/${tarball}
   local want_ups_install=0
   if [ -d ${product_topdir}/ups ]; then
     local current_ups=`ls ${product_topdir}/ups | grep -v version | grep -v current | sort -r | head -n 1`
@@ -370,8 +370,8 @@ get_manifest()
       exit 1
     fi
   else
-    local newlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest
-    local oldlocation=http://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}
+    local newlocation=https://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest
+    local oldlocation=https://scisoft.fnal.gov/scisoft/manifest/${bundle}/${bundle_version}
     local alternate_manifest=${oldlocation}/${mname}
     if [ "${install_os}" = "u14" ]
     then
@@ -420,8 +420,8 @@ parse_manifest()
 pull_buildcfg()
 {
   cd ${working_dir}
-  local newbldlocation=http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg
-  local oldbldlocation=http://scisoft.fnal.gov/scisoft/projects/${bundle}/${bundle_version}
+  local newbldlocation=https://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/buildcfg
+  local oldbldlocation=https://scisoft.fnal.gov/scisoft/projects/${bundle}/${bundle_version}
   local mybuildcfg=${bundle}-buildcfg-${bundle_dot_version}
   local mycfg=${bundle}-cfg-${bundle_dot_version}
   local mybuildscript=""
@@ -461,7 +461,7 @@ install_source()
   parse_manifest
   cd ${working_dir}
   curl --fail --silent --location --insecure \
-    -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW  || \
+    -O https://scisoft.fnal.gov/scisoft/bundles/tools/buildFW  || \
     { cat 1>&2 <<EOF
 ERROR: pull of buildFW failed
 EOF
@@ -472,7 +472,7 @@ EOF
 
 function list_available_releases()
 {
-  local url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/"
+  local url="https://scisoft.fnal.gov/scisoft/bundles/${bundle}/"
   local release_list=(`curl --silent -F "web=/dev/null;type=text/html" ${url} \
           | grep bundles \
           | grep id \
@@ -496,7 +496,7 @@ function list_available_releases()
 
 function list_available_manifests()
 {
-  local url="http://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest/"
+  local url="https://scisoft.fnal.gov/scisoft/bundles/${bundle}/${bundle_version}/manifest/"
   local manifest_list=(`curl --silent -F "web=/dev/null;type=text/html" ${url} \
           | grep MANIFEST \
           | cut -f4 -d" " \

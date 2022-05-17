@@ -89,8 +89,8 @@ function pull_product()
    fi
    echo "pull ${mytar}"
    cd ${working_dir}
-   pull_detail "http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}" "${mytar}" || \
-   pull_detail "http://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${alttar}" "${alttar}" || \
+   pull_detail "https://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${mytar}" "${mytar}" || \
+   pull_detail "https://scisoft.fnal.gov/scisoft/packages/${myprod}/${myver}/${alttar}" "${alttar}" || \
     { cat 1>&2 <<EOF
 ERROR: pull of ${mytar} failed
 EOF

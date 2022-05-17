@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.03.02"
+  echo "${0##*/} 6.03.03"
 }
 
 ########################################################################
@@ -2070,7 +2070,7 @@ set_extra_qualifiers() {
       ;;
     c10)
       l_gccqual=${l_bqual}
-      l_gcc_version=v12_1_0
+      l_gcc_version=v11_3_0
       l_bootstrap_gcc_version=v9_3_0
       l_clang_version=v14_0_3
       l_primary_compiler_id=clang
