@@ -42,7 +42,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.01.00"
+  echo "$(basename ${0}) 4.02.00"
 }
 
 uniquify_var() {
@@ -79,7 +79,7 @@ gen_pars() {
 
 # Initialization.
 declare -a have_swarm os_array mvars
-dir=copyBack
+dir_default=copyBack
 
 # Parse command line arguments.
 while getopts :b:d:E:K:f:t:M:m:Nn:p:q:hVw OPT; do
@@ -127,6 +127,8 @@ done
 shift `expr $OPTIND - 1`
 OPTIND=1
 
+! [ "${dir-UNSET}" = UNSET ] || ((want_workspace)) || dir=$dir_default
+  
 # Always print version.
 print_version
 
@@ -207,7 +209,7 @@ for OS in "${os_array[@]}"; do
   else
     url_tail="label1=${OS}"
   fi
-  url_tail+="/${arena}/${dir}/"
+  url_tail+="/${arena}/${dir:+$dir/}"
   (( ${#parsets[@]} )) || parsets=("")
   for parset in "${parsets[@]}"; do
     url="${url_head}${parset}${url_tail}"

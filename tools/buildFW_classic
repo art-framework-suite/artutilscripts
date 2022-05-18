@@ -561,8 +561,7 @@ EOF
           mytar=${product}-${dotversion}-slf6-x86_64${qualdir}.tar.bz2
       fi
     fi
-    mydist=http://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
-    ##mydist=http://oink.fnal.gov/distro/packages/${product}/${mytar}
+    mydist=https://scisoft.fnal.gov/scisoft/packages/${product}/${version}/${mytar}
     curl --fail --silent --location --insecure -O ${mydist}  || \
     { cat 1>&2 <<EOF
 ERROR: pull of ${mydist} failed
