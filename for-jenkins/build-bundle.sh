@@ -15,7 +15,7 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <bundle> <version> <qualifier>
+       $(basename ${0}) <bundle> <version> <qualifier> <build type>
 EOF
 }
 
@@ -37,6 +37,7 @@ working_dir="${WORKSPACE:-$(pwd)}"
 bundle="${1:-${BUNDLE}}"
 version="${2:-${BVER}}"
 qual_set="${3:-${QUAL}}"
+build_type="${4:-${BUILDTYPE}}"
 oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
 
 if [ -z ${version} ] || [ -z ${qual_set} ] ; then
@@ -145,7 +146,7 @@ echo
 (( ${#labels[@]} > 0 )) && lopt=-l
 "${buildFW}" -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
- "${blddir}" prof "${bundle}-${version}" || \
+ "${blddir}" ${build_type} "${bundle}-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
    exit 1 
