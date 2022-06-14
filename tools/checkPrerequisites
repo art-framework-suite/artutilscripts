@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.04.00"
+  echo "$(basename ${0}) 1.04.01"
 }
 
 ########################################################################
@@ -238,6 +238,7 @@ set_wanted_slf7() {
     glew-devel
     glibc-devel
     glibc-devel.i686
+    harfbuzz-devel
     libAfterImage-devel
     libX11-devel
     libXext-devel
