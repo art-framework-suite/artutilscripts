@@ -16,7 +16,7 @@
 
 print_version()
 {
-  echo "$(basename ${0}) 1.03.01"
+  echo "$(basename ${0}) 1.04.00"
 }
 
 ########################################################################
@@ -257,6 +257,9 @@ set_wanted_slf7() {
     libstdc++-devel.i686
     libtool
     libuuid-devel
+    libxcb-devel
+    libxkbcommon-devel
+    libxkbcommon-x11-devel
     libzstd-devel
     lz4-devel
     mesa-libGL-devel
@@ -273,6 +276,10 @@ set_wanted_slf7() {
     tcl-devel
     texinfo
     tk-devel
+    xcb-util-image-devel
+    xcb-util-keysyms-devel
+    xcb-util-renderutil-devel
+    xcb-util-wm-devel
     xmlto
     xxhash-devel
     xz-devel
