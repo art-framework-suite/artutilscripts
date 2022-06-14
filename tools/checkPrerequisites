@@ -226,7 +226,6 @@ set_wanted_slf7() {
     asciidoc
     autoconf
     automake
-    bzip2
     bzip2-devel
     fontconfig-devel
     freetype-devel
@@ -275,7 +274,6 @@ set_wanted_slf7() {
     texinfo
     tk-devel
     xmlto
-    xxhash
     xxhash-devel
     xz-devel
     zlib-devel
