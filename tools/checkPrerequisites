@@ -254,7 +254,7 @@ set_wanted_slf7() {
     libjpeg-turbo-devel
     libpng-devel
     libstdc++-devel
-    libstdc++.i686
+    libstdc++-devel.i686
     libtool
     libuuid-devel
     libzstd-devel
