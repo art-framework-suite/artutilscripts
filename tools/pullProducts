@@ -42,7 +42,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.03.01"
+  echo "$(basename ${0}) 2.03.02"
 }
 
 calc_compression_opt()
@@ -545,6 +545,9 @@ init_package_dir() {
   # Set up spack configured to install into a ups like directory structure
   cd ${spack_topdir}
   git clone https://github.com/marcmengel/spack-infrastructure ${spack_topdir}/spack-infrastructure
+  cd "${spack_topdir}"/spack-infrastructure
+  git checkout v2_17_01
+  cd ${spack_topdir}
   export PATH=$PATH:${spack_topdir}/spack-infrastructure/bin
   make_spack --minimal -u ${spack_topdir}
   cp -p ${spack_topdir}/patchelf/*/*/bin/patchelf ${spack_topdir}/spack-infrastructure/bin/
