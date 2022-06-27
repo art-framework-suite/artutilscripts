@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.04.05"
+  echo "${0##*/} 6.04.06"
 }
 
 ########################################################################
@@ -1895,7 +1895,8 @@ function initialize_spack() {
   git checkout v2_17_01
   cd ${spack_topdir}
   export PATH=$PATH:"${spack_topdir}"/spack-infrastructure/bin
-  make_spack --minimal -u "${spack_topdir}"
+#  make_spack --minimal -u "${spack_topdir}"
+  make_spack --minimal --spack_release v0.17.1.fermi -u "${spack_topdir}"
   cp -p "${spack_topdir}"/patchelf/*/*/bin/patchelf "${spack_topdir}"/spack-infrastructure/bin/
   source "${spack_topdir}"/setup-env.sh
   echo
@@ -2282,12 +2283,15 @@ bootstrap_ups ${ups_version}
 
 # install spack in ${product_topdir}/myspack if requested
 spack_instructions=`grep -c init_spack ${full_bundle_name}`
+spack_topdir=${product_topdir}/myspack
 if (( ${spack_instructions} > 0 )); then
   echo "DEBUG: initialize spack"
-  spack_topdir=${product_topdir}/myspack
   bootstrap_spack ${spack_topdir}
 fi
 
+if [ -d ${spack_topdir} ]; then
+  export PRODUCTS=$PRODUCTS:${spack_topdir}
+fi
 echo
 echo "DEBUG: PRODUCTS: $PRODUCTS"
 type ups
