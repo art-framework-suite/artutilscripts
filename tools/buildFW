@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.03.04"
+  echo "${0##*/} 6.04.05"
 }
 
 ########################################################################
@@ -1918,61 +1918,13 @@ set_extra_qualifiers() {
   case ${l_bqual} in
     "-") :
       ;;
-    e5)
-      l_gccqual=gcc482
-      l_gcc_version=v4_8_2
-      ;;
-    e6)
-      l_gccqual=gcc491
-      l_gcc_version=v4_9_1
-      ;;
-    e7)
-      l_gccqual=gcc492
-      l_gcc_version=v4_9_2
-      ;;
-    e8)
-      l_gccqual=gcc520
-      l_gcc_version=v5_2_0
-      ;;
-    e9)
-      l_gccqual=gcc493
-      l_gcc_version=v4_9_3
-      ;;
-    e10)
-      l_gccqual=gcc493a
-      l_gcc_version=v4_9_3a
-      ;;
-    e12)
-      l_gccqual=gcc620
-      l_gcc_version=v6_2_0
-      ;;
-    e13)
-      # FIXME: don't like this, but since it's a one-off and hopefully
-      # vestigial, not worth fixing ATM.
-      l_gccqual=gcc100
-      l_gcc_version=v1_00_00
-      l_primary_compiler_id=apple_clang
-      ;;
-    e14)
-      l_gccqual=gcc630
-      l_gcc_version=v6_3_0
-      ;;
     e15)
       l_gccqual=gcc640
       l_gcc_version=v6_4_0
       ;;
-    e16)
-      l_gccqual=gcc720
-      l_gcc_version=v7_2_0
-      ;;
     e17)
       l_gccqual=gcc730
       l_gcc_version=v7_3_0
-      ;;
-    e18)
-      l_gccqual=gcc810
-      l_gcc_version=v8_1_0
-      l_primary_compiler_id=gcc
       ;;
     e19)
       l_gccqual=gcc820
@@ -1982,21 +1934,6 @@ set_extra_qualifiers() {
     e20)
       l_gccqual=gcc930
       l_gcc_version=v9_3_0
-      l_primary_compiler_id=gcc
-      ;;
-    e21)
-      l_gccqual=gcc1010
-      l_gcc_version=v10_1_0
-      l_primary_compiler_id=gcc
-      ;;
-    e22)
-      l_gccqual=gcc1030
-      l_gcc_version=v10_3_0
-      l_primary_compiler_id=gcc
-      ;;
-    e23)
-      l_gccqual=gcc1110
-      l_gcc_version=v11_1_0
       l_primary_compiler_id=gcc
       ;;
     e24)
@@ -2016,28 +1953,10 @@ set_extra_qualifiers() {
       l_gcc_version=v12_1_0
       l_primary_compiler_id=gcc
       ;;
-    c1)
-      l_gccqual=${l_bqual}
-      l_gcc_version=v7_2_0
-      l_clang_version=v5_0_0
-      l_primary_compiler_id=clang
-      ;;
     c2)
       l_gccqual=${l_bqual}
       l_gcc_version=v6_4_0
       l_clang_version=v5_0_1
-      l_primary_compiler_id=clang
-      ;;
-    c3)
-      l_gccqual=${l_bqual}
-      l_gcc_version=v7_3_0
-      l_clang_version=v5_0_1
-      l_primary_compiler_id=clang
-      ;;
-    c4)
-      l_gccqual=${l_bqual}
-      l_gcc_version=v6_4_0
-      l_clang_version=v6_0_0
       l_primary_compiler_id=clang
       ;;
     c5)
@@ -2046,36 +1965,17 @@ set_extra_qualifiers() {
       l_clang_version=v6_0_1
       l_primary_compiler_id=clang
       ;;
-    c6)
-      l_gccqual=${l_bqual}
-      l_gcc_version=v8_2_0
-      l_clang_version=v7_0_0rc3
-      l_primary_compiler_id=clang
-      ;;
     c7)
       l_gccqual=${l_bqual}
       l_gcc_version=v8_2_0
       l_clang_version=v7_0_0
       l_primary_compiler_id=clang
       ;;
-    c8)
+    c11)
       l_gccqual=${l_bqual}
-      l_gcc_version=v10_1_0
-      l_clang_version=v10_0_0
-      l_primary_compiler_id=clang
-      ;;
-    c9)
-      l_gccqual=${l_bqual}
-      l_gcc_version=v11_1_0
-      l_bootstrap_gcc_version=v9_3_0
-      l_clang_version=v12_0_0
-      l_primary_compiler_id=clang
-      ;;
-    c10)
-      l_gccqual=${l_bqual}
-      l_gcc_version=v11_3_0
-      l_bootstrap_gcc_version=v9_3_0
-      l_clang_version=v14_0_3
+      l_gcc_version=v12_1_0
+      l_bootstrap_gcc_version=v12_1_0
+      l_clang_version=v14_0_6
       l_primary_compiler_id=clang
       ;;
     *)
