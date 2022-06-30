@@ -1,10 +1,8 @@
 #!/bin/bash
 
-# build sphinx with the native compiler
-
 working_dir=${WORKSPACE}
 version=${VERS}
-product=sphinx
+product=iwyu
 
 if [ -z ${working_dir} ]
 then
@@ -64,7 +62,7 @@ echo
 cd ${blddir} || exit 1
 set -x
 # -b X and prof are irrelevant, but we need to set them anyway
-./buildFW -t -b e26 ${blddir} prof iwyu-${version} || \
+./buildFW -t -b e26 ${blddir} prof $product-${version} || \
  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
    exit 1
  }
