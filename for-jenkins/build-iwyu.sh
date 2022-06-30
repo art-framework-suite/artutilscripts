@@ -71,13 +71,14 @@ set +x
 echo
 echo "move files"
 echo
-mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2* $WORKSPACE/copyBack/
-mv ${blddir}/*.txt $WORKSPACE/copyBack/
+rm -rf "$blddir"/clang*
+mv "$blddir/"*source* "$srcdir/"
+mv "$blddir/"*.bz2* "$WORKSPACE/"copyBack/
+mv "$blddir/"*.txt "$WORKSPACE/"copyBack/
 echo
 echo "cleanup"
 echo
-rm -rf ${blddir}
-rm -rf ${srcdir}
+rm -rf "$blddir"
+rm -rf "$srcdir"
 
 exit 0
