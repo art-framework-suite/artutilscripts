@@ -1,57 +1,24 @@
 #!/bin/bash
 
-# pull source code in $WORKSPACE/source
-# build in $WORKSPACE/build
-# copyback directory is $WORKSPACE/copyBack
-
-usage()
-{
-  cat 1>&2 <<EOF
-Usage: $(basename ${0}) [-h]
-       $(basename ${0})
-
-Environment variables (usually set by Jenkins):
-
-  WORKSPACE: workspace area.
-  VER:       Version of CastXML to build.
-  QUAL:      Qualifier representing Clang SDK against which to build.
-             Currently recognized qualifiers:
-               c2 c4
-EOF
-}
-
-while getopts :h OPT; do
-  case ${OPT} in
-    h)
-      usage
-      exit 1
-      ;;
-    *)
-      usage
-      exit 1
-  esac
-done
-shift `expr $OPTIND - 1`
-OPTIND=1
-
 working_dir=${WORKSPACE}
-version=${VER}
-qual_set="${QUAL}"
-build_type=${BUILDTYPE}
+version=${VERS}
+product=castxml
 
-case ${qual_set} in
-  c[24])
-    :
-    ;;
-  *)
-    echo "ERROR: unrecognized qualifer to identify Clang SDK" 1>&2
-    usage
-    exit 1
-esac
+if [ -z ${working_dir} ]
+then
+  echo "ERROR: the working directory is undefined"
+  exit 1
+fi
+if [ -z ${version} ]
+then
+  echo "ERROR: the release version is undefined"
+  exit 1
+fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+pyqual=`echo ${pyver} | sed -e 's/_//g' | sed -e 's/^v/p/'`
 
-echo "Building the CastXML distribution for ${version} ${dotver} ${qual_set}"
+echo "building ${product} ${version} -q ${pyqual}"
 
 OS=`uname`
 if [ "${OS}" = "Linux" ]
@@ -71,65 +38,47 @@ else
   exit 1
 fi
 echo "build flavor is ${flvr}"
-echo ""
+echo
 
-# create directories so artifact copy does not fail on early exit
-blddir=${working_dir}/build
 srcdir=${working_dir}/source
+blddir=${working_dir}/build
+copydir=${working_dir}/copyBack
 # start with clean directories
-rm -rf ${blddir}
 rm -rf ${srcdir}
-rm -rf $WORKSPACE/copyBack 
+rm -rf ${blddir}
+rm -rf ${copydir} 
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-mkdir -p $WORKSPACE/copyBack || exit 1
+mkdir -p ${copydir} || exit 1
 
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  basequal=${qual_set}
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${OSnum} < 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-fi
-
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
-pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
-buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
-
-set -x
-
-# now start the build
 cd ${blddir} || exit 1
+curl --fail --silent --location --insecure -O http://scisoft.fnal.gov/scisoft/bundles/tools/buildFW || exit 1
+chmod +x buildFW
+
 echo
 echo "begin build"
 echo
-${buildFW} -t -b ${qual_set} ${blddir} prof castxml-${version} || \
-  { mv ${blddir}/*.log  $WORKSPACE/copyBack/
-  mv ${blddir}/*source* ${srcdir}/
-  mv ${blddir}/*noarch* ${srcdir}/
-  mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-  exit 1 
-}
+cd ${blddir} || exit 1
+set -x
+# -b X and prof are irrelevant, but we need to set them anyway
+./buildFW -t -b e26 ${blddir} prof $product-${version} || \
+ { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+   exit 1
+ }
+set +x
 
 echo
 echo "move files"
 echo
-mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*noarch* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
-mv ${blddir}/*.txt  $WORKSPACE/copyBack/
+rm -rf "$blddir"/clang*
+mv "$blddir/"*source* "$srcdir/"
+mv "$blddir/"*.bz2* "$WORKSPACE/"copyBack/
+mv "$blddir/"*.txt "$WORKSPACE/"copyBack/
 echo
 echo "cleanup"
 echo
-rm -rf ${blddir}
-rm -rf ${srcdir}
+rm -rf "$blddir"
+rm -rf "$srcdir"
 
 exit 0
