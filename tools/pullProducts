@@ -42,7 +42,7 @@ EOF
 print_version()
 {
   echo
-  echo "$(basename ${0}) 2.03.02"
+  echo "$(basename ${0}) 2.04.00"
 }
 
 calc_compression_opt()
@@ -564,6 +564,10 @@ echo
 }
 
 run_spack_command() {
+if [ -z "$spack_topdir" ]; then
+  echo "INFO:  spack_command will be ignored since a spack packages directory has not been specified."
+  echo "INFO: If you are making a local install, please use -S to specify the spack package directory."
+else
   [[ -n "$spack_topdir" ]] && \
     [[ -d "${spack_topdir}" ]] && \
     [[ -w "${spack_topdir}" ]] || \
@@ -577,6 +581,7 @@ run_spack_command() {
   local mycmd=`echo ${myline} | sed -e 's/spack_command //'`
   echo "INFO: running spack command: $mycmd"
   ${mycmd}
+fi
 }
 
 ########################################################################
