@@ -42,7 +42,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 4.02.00"
+  echo "$(basename ${0}) 5.00.00"
 }
 
 uniquify_var() {
@@ -215,8 +215,7 @@ for OS in "${os_array[@]}"; do
     url="${url_head}${parset}${url_tail}"
     printf "\n> From ${url}"
     cmd_args=("${base_cmd_args[@]}" "${url}")
-	  artifacts=(`curl "${cmd_args[@]}" | sed -e 's/</\n</g' | grep -e '>view$' \
-	  | sed -e 's/^<a href="\(.*\)\/\*view.*$/\1/'`)
+	  artifacts=(`curl "${cmd_args[@]}" |  sed -Ee 's&<&\n<&g' | sed -Ene 's&^<a href="([^"]+)">\1$&\1&p'`)
 	  for artifact in "${artifacts[@]}"; do
       [[ -z "${filter_regex}" ]] || [[ "${artifact}" =~ ${filter_regex} ]] || continue
       echo "copy ${url}/${artifact}"
