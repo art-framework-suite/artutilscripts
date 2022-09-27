@@ -15,13 +15,14 @@ rc=0
 
 crlf_files=()
 ws_files=()
-
+ws_code=7
 for file in "${files[@]}"; do
   [ -r "$file" ] || continue
   file "$file" | grep -qi crlf && crlf_files+=("   '$file' \\"$'\n') # DOS format files.
   [[ "$file" =~ \.(hh?|H|m|cc?|C|[hc]pp|[hc]xx|[it]cc|xml|dtd|xsd|xslt|ent|wsdl|yaml|yml|js(on)?|fcl|fhicl|sql|cs|css|ftn|f(77|90)|f?|F|inc)(\.in)?$ ]] \
     || sed -Ee '1 /<[?]xml/l q' "$file" >/dev/null 2>&1 || continue
-  grep -Enql '[[:space:]]+$' "$file" && ws_files+=("   '$file' \\"$'\n') # trailiing whitespace in source files.
+  sed -Ene 's&\r$&&; \&[[:space:]]+$& q '"$ws_code" "$file"
+  (( $? == $ws_code )) && ws_files+=("   '$file' \\"$'\n') # trailiing whitespace in source files.
 done
 
 if (( ${#crlf_files[@]} )); then
