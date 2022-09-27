@@ -32,7 +32,8 @@ The following files are in DOS format and should be converted to UNIX format wit
 
   sed -Ei'' -e 's&\r$&&' \
 EOF
-  echo " ${crlf_files[@]}"
+  crlf_files[${#crlf_files[@]}-1]="${crlf_files[${#crlf_files[@]}-1]%\\$'\n'}"
+  printf " ${crlf_files[*]}\n\n"
 fi
 
 if (( ${#ws_files[@]} )); then
@@ -42,7 +43,8 @@ The following files have trailing whitespace that should be removed with the com
 
   sed -Ei'' -e 's&[[:space:]]+$&&' \
 EOF
-  echo " ${ws_files[@]}"
+  ws_files[${#ws_files[@]}-1]="${ws_files[${#ws_files[@]}-1]%\\$'\n'}"
+  printf " ${ws_files[*]}\n\n"
 fi
 
 exit $rc
