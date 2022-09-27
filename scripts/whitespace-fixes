@@ -30,7 +30,7 @@ if (( ${#crlf_files[@]} )); then
   cat <<\EOF
 The following files are in DOS format and should be converted to UNIX format with the command:
 
-  sed -Ei'' -e 's&\r$&&g' \
+  sed -Ei'' -e 's&\r$&&' \
 EOF
   echo " ${crlf_files[@]}"
 fi
