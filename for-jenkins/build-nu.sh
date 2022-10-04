@@ -65,6 +65,8 @@ for onequal in "${quals[@]}"; do
       c|e) basequal=${onequal};;
       s) squal=${onequal};;
     esac
+  elif [[ "${onequal}" == s112a ]]; then
+    squal=${onequal}
   else
     labels+=${onequal}
   fi
