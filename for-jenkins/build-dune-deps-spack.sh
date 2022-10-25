@@ -43,7 +43,7 @@ cat <<EOF >> $1/spack/current/NULL/etc/spack/packages.yaml
 EOF
 ls /cvmfs/fermilab.opensciencegrid.org/packages/external/gcc/9.3.0/linux-scientific7-x86_64-gcc-9.3.0-arqo2nne2somynanmkuhpgjpx6xa53gi/bin
 spack compiler add --scope site /cvmfs/fermilab.opensciencegrid.org/packages/external/gcc/9.3.0/linux-scientific7-x86_64-gcc-9.3.0-arqo2nne2somynanmkuhpgjpx6xa53gi/bin
-curl -O https://github.com/DUNE-DAQ/daq-release/files/9826459/spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz | tar xvf -
+curl -L https://github.com/DUNE-DAQ/daq-release/files/9826459/spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz | tar xvf -
 git clone -b dingpf/gcc12 https://github.com/DUNE-DAQ/daq-release.git
 rsync -auv daq-release/spack-repos/externals/ spack-repo-hdf5libs-dunedaq-v3.2.0/
 spack repo add --scope site $PWD/spack-repo-hdf5libs-dunedaq-v3.2.0/
