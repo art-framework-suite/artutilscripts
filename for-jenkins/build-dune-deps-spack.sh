@@ -45,6 +45,11 @@ ls /cvmfs/fermilab.opensciencegrid.org/
 spack compiler add --scope site /cvmfs/fermilab.opensciencegrid.org/packages/external/gcc/9.3.0/linux-scientific7-x86_64-gcc-4.8.5-arqo2nne2somynanmkuhpgjpx6xa53gi/bin
 spack compiler list
 cd $1
+spack gpg init
+if [ -e $GPGSECRING ];then
+cp -pv $GPGSECRING spack/current/NULL/opt/spack/gpg/secring.gpg
+fi
+spack gpg list --signing
 curl -OL https://github.com/DUNE-DAQ/daq-release/files/9826459/spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
 tar xvzf spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
 git clone -b dingpf/gcc12 https://github.com/DUNE-DAQ/daq-release.git
