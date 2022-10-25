@@ -41,20 +41,23 @@ cat <<EOF >> $1/spack/current/NULL/etc/spack/packages.yaml
   zlib:
     externals: [{spec: zlib@1.2.7, prefix: /usr}]
 EOF
-ls /cvmfs/fermilab.opensciencegrid.org/packages/external/gcc/9.3.0/linux-scientific7-x86_64-gcc-9.3.0-arqo2nne2somynanmkuhpgjpx6xa53gi/bin
-spack compiler add --scope site /cvmfs/fermilab.opensciencegrid.org/packages/external/gcc/9.3.0/linux-scientific7-x86_64-gcc-9.3.0-arqo2nne2somynanmkuhpgjpx6xa53gi/bin
-curl -L https://github.com/DUNE-DAQ/daq-release/files/9826459/spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz | tar xvf -
+ls /cvmfs/fermilab.opensciencegrid.org/
+spack compiler add --scope site /cvmfs/fermilab.opensciencegrid.org/packages/external/gcc/9.3.0/linux-scientific7-x86_64-gcc-4.8.5-arqo2nne2somynanmkuhpgjpx6xa53gi/bin
+spack compiler list
+cd $1
+curl -OL https://github.com/DUNE-DAQ/daq-release/files/9826459/spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
+tar xvzf spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
 git clone -b dingpf/gcc12 https://github.com/DUNE-DAQ/daq-release.git
 rsync -auv daq-release/spack-repos/externals/ spack-repo-hdf5libs-dunedaq-v3.2.0/
 spack repo add --scope site $PWD/spack-repo-hdf5libs-dunedaq-v3.2.0/
 
 # Install the dependencies with spack
-spack spec -I ers%gcc@9.3.0\ arch=x86_64
-spack install --no-cache ers%gcc@9.3.0\ arch=x86_64
-spack spec -I highfive%gcc@9.3.0^hdf5@1.12.0~mpi\ arch=x86_64
-spack install --no-cache highfive%gcc@9.3.0^hdf5@1.12.0~mpi\ arch=x86_64
-spack spec -I nlohmann-json%gcc@9.3.0\ arch=x86_64
-spack install --no-cache nlohmann-json%gcc@9.3.0\ arch=x86_64
+spack spec -I ers%gcc@9.3.0 arch=x86_64
+spack install --no-cache ers%gcc@9.3.0 arch=x86_64
+spack spec -I highfive%gcc@9.3.0^hdf5@1.12.0~mpi arch=x86_64
+spack install --no-cache highfive%gcc@9.3.0^hdf5@1.12.0~mpi arch=x86_64
+spack spec -I nlohmann-json%gcc@9.3.0 arch=x86_64
+spack install --no-cache nlohmann-json%gcc@9.3.0 arch=x86_64
 spack module ups_version refresh -y ers highfive nlohmann-json daq-cmake
 spack module ups_table refresh -y ers highfive nlohmann-json daq-cmake
 spack buildcache create -a -u -d ${WORKSPACE:-.}/copyBack ers highfive nlohmann-json daq-cmake
