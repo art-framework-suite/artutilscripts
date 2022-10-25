@@ -9,34 +9,42 @@
 #  whitespace-fixes file1 file2 ...
 # ==================================================================
 
-files=$@
+files=("$@")
 
 rc=0
 
-# Alert on DOS format
-files_requiring_conversion=$(file $files | grep CRLF | cut -d: -f1)
-if [ -n "$files_requiring_conversion" ]; then
-    # Used for substitution at the end
-    files_requiring_conversion=$files_requiring_conversion"%"
-    echo
-    echo "The following files are in DOS format and should be converted to UNIX format with the command:"
-    echo "  sed -i 's/\r//g' \\"
-    echo $files_requiring_conversion | tr ' ' \\n | sed "s/^\(.*\)/    \1 \\\/" | sed "s/% \\\//"
-    echo
-    rc=1
+crlf_files=()
+ws_files=()
+ws_code=7
+for file in "${files[@]}"; do
+  [ -r "$file" ] || continue
+  file "$file" | grep -qi crlf && crlf_files+=("   '$file' \\"$'\n') # DOS format files.
+  [[ "$file" =~ \.(hh?|H|m|cc?|C|[hc]pp|[hc]xx|[it]cc|xml|dtd|xsd|xslt|ent|wsdl|yaml|yml|js(on)?|fcl|fhicl|sql|cs|css|ftn|f(77|90)|f?|F|inc)(\.in)?$ ]] \
+    || sed -Ee '1 /<[?]xml/l q' "$file" >/dev/null 2>&1 || continue
+  sed -Ene 's&\r$&&; \&[[:space:]]+$& q '"$ws_code" "$file"
+  (( $? == $ws_code )) && ws_files+=("   '$file' \\"$'\n') # trailiing whitespace in source files.
+done
+
+if (( ${#crlf_files[@]} )); then
+  rc=1
+  cat <<\EOF
+The following files are in DOS format and should be converted to UNIX format with the command:
+
+  sed -Ei'' -e 's&\r$&&' \
+EOF
+  crlf_files[${#crlf_files[@]}-1]="${crlf_files[${#crlf_files[@]}-1]%\\$'\n'}"
+  printf " ${crlf_files[*]}\n\n"
 fi
 
-# Alert on trailing whitespace
-files_requiring_conversion=$(grep -nl "[[:space:]]\+$" $files)
-if [ -n "$files_requiring_conversion" ]; then
-    # Used for substitution at the end
-    files_requiring_conversion=$files_requiring_conversion"%"
-    echo
-    echo "The following files have trailing whitespaces that should be removed with the command:"
-    echo "  sed -i 's/[ \t]*$//g' \\"
-    echo $files_requiring_conversion | tr ' ' \\n | sed "s/^\(.*\)/    \1 \\\/" | sed "s/% \\\//"
-    echo
-    rc=1
+if (( ${#ws_files[@]} )); then
+  rc=1
+  cat <<\EOF
+The following files have trailing whitespace that should be removed with the command:
+
+  sed -Ei'' -e 's&[[:space:]]+$&&' \
+EOF
+  ws_files[${#ws_files[@]}-1]="${ws_files[${#ws_files[@]}-1]%\\$'\n'}"
+  printf " ${ws_files[*]}\n\n"
 fi
 
 exit $rc

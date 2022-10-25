@@ -7,8 +7,8 @@
 # .sha256 package tarballs checksums
 # .html - release web page
 # pull*, build*, check* - release scripts
-# *buildcfg* - build configure scripts
-
+# *buildcfg*, *-cfg-* - build configure scripts
+# *.yaml - Spack environment configurations (spack.yaml)
 # the default copy is via scisoftgpvm01.fnal.gov
 # other options
 #  --node [username@]<some other machine>
@@ -81,14 +81,16 @@ foreach my $file (@filelist) {
   if( $debug ) { print "DEBUG: checking $copyToSciSoft::filename with extension $ext\n"; }
   if ( $copyToSciSoft::filename eq "index.html" ) {
     print "$thisfile: ignoring $copyToSciSoft::filename\n";
-  } elsif ($ext =~ m&^t?(bz2|gz|xz|zstd|sha256)$&) {
+  } elsif ($ext =~ m&^t?(?:bz2|gz|xz|zstd|sha256)$&) {
     copy_archive_data();
   } elsif ($ext eq "txt") {
     copy_manifest();
   } elsif ($ext eq "html") {
     copy_html();
-  } elsif ($copyToSciSoft::filename =~ m&\b(buildcfg|-cfg)\b&) {
+  } elsif ($copyToSciSoft::filename =~ m&\b(buildcfg|-cfg-)\b&) {
     copy_buildcfg();
+  } elsif ($copyToSciSoft::filename =~ m&@.*\.yaml$&) {
+    copy_spack_yaml();
   } elsif (not $ext) {
     copy_script();
   } else {
@@ -126,7 +128,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.07.05\n";
+  print "copyToSciSoft 1.08.00\n";
   print "\n";
 }
 
@@ -467,4 +469,18 @@ sub copy_script {
         #my $scisoftdir="manifest/".$script."/".$version;
         #copy_to_scisoft( $scisoftdir );
     }
+}
+
+sub copy_spack_yaml {
+  $debug and print "DEBUG: copy_buildcfg $copyToSciSoft::filename\n";
+  if ($copyToSciSoft::filename =~ m&\A(?<product>[^@]+)\@(?<version>[^-]+)(?:-(?<quals>.*))?\.yaml\Z&msx) {
+    my $results = { %{+} };
+    $results->{version} =~ s&\.&_&msxg;
+    $copyToScisoft::bundle_stub = "bundles/$results->{product}";
+    $copyToScisoft::bundle_version_stub = "$copyToScisoft::bundle_stub/v$results->{version}";
+    copy_to_scisoft("$copyToScisoft::bundle_version_stub/buildcfg");
+  } else {
+    print "$thisfile: ignoring $copyToSciSoft::filename\n";
+  }
+  return;
 }

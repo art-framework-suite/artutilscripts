@@ -192,7 +192,7 @@ if [[ "${lqual}" != "none" ]]; then
   fi
 
   # QT on SLF7 only
-  if [[ ${flvr} == slf7 ]] && [[ ${basequal} == e* ]]; then
+  if [[ ${flvr} == slf7 ]]; then
    ./buildFW -t -b ${basequal} ${qtqual} ${blddir} ${build_type} geant4-${version} || \
    { mv ${blddir}/*.log  $WORKSPACE/copyBack/
      mv ${blddir}/*source* ${srcdir}/
