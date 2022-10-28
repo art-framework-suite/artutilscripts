@@ -46,9 +46,7 @@ spack compiler add --scope site /cvmfs/fermilab.opensciencegrid.org/packages/ext
 spack compiler list
 cd $1
 spack gpg init
-if [ -e $GPGSECRING ];then
-cp -pv $GPGSECRING spack/current/NULL/opt/spack/gpg/secring.gpg
-fi
+
 spack gpg list --signing
 curl -OL https://github.com/DUNE-DAQ/daq-release/files/9826459/spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
 tar xvzf spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
@@ -65,5 +63,5 @@ spack spec -I nlohmann-json%gcc@9.3.0 arch=x86_64
 spack install --no-cache nlohmann-json%gcc@9.3.0 arch=x86_64
 spack module ups_version refresh -y ers highfive nlohmann-json daq-cmake
 spack module ups_table refresh -y ers highfive nlohmann-json daq-cmake
-export GPGKEYID=$(gpg2 --list-secret-keys --keyid-format long --homedir $PWD/spack/current/NULL/opt/spack/gpg | head -3 | tail -1 | awk '{print $2}' | sed -e's/4096R\///g')
+export GPGKEYID="$(spack gpg trust "$SPACK_BUILDCACHE_SECRET" 2>&1 | sed -Ene '1 s&^gpg: key ([^:]+).*$&\1&p')"
 spack buildcache create --key $GPGKEYID -a -d ${WORKSPACE:-$PWD}/copyBack ers highfive nlohmann-json daq-cmake
