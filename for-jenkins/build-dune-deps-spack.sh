@@ -63,5 +63,12 @@ spack spec -I nlohmann-json%gcc@9.3.0 arch=x86_64
 spack install --no-cache nlohmann-json%gcc@9.3.0 arch=x86_64
 spack module ups_version refresh -y ers highfive nlohmann-json daq-cmake
 spack module ups_table refresh -y ers highfive nlohmann-json daq-cmake
-export GPGKEYID="$(spack gpg trust "$SPACK_BUILDCACHE_SECRET" 2>&1 | sed -Ene '1 s&^gpg: key ([^:]+).*$&\1&p')"
-spack buildcache create --key $GPGKEYID -a -d ${WORKSPACE:-$PWD}/copyBack ers highfive nlohmann-json daq-cmake
+if [ -n "$SPACK_BUILDCACHE_SECRET" ]; then
+  keyid="$(spack gpg trust "$SPACK_BUILDCACHE_SECRET" 2>&1 | sed -Ene '1 s&^gpg: key ([^:]+).*$&\1&p')"
+  extra_buildcache_opts+=(--key "$keyid")
+else
+  extra_buildcache_opts+=(-u)
+  extra_install_opts+=(--no-check-signature)
+fi
+
+spack buildcache create $extra_buildcache_opts -a -d ${WORKSPACE:-$PWD}/copyBack ers highfive nlohmann-json daq-cmake
