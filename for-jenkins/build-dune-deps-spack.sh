@@ -3,7 +3,7 @@
 # Set up spack configured to install into a ups like directory structure
 git clone https://github.com/FNALssi/spack-infrastructure $1/spack-infrastructure
 export PATH=$PATH:$1/spack-infrastructure/bin
-make_spack --minimal -u $1
+make_spack -u $1
 source $1/setup-env.sh
 cat <<EOF >> $1/spack/current/NULL/etc/spack/packages.yaml
   cmake:
@@ -42,11 +42,18 @@ cat <<EOF >> $1/spack/current/NULL/etc/spack/packages.yaml
     externals: [{spec: zlib@1.2.7, prefix: /usr}]
 EOF
 ls /cvmfs/fermilab.opensciencegrid.org/
+export PATH=$PATH:/cvmfs/larsoft.opensciencegrid.org/products/cmake/v3_24_1/Linux64bit+3.10-2.17/bin
 spack compiler add --scope site /cvmfs/fermilab.opensciencegrid.org/packages/external/gcc/9.3.0/linux-scientific7-x86_64-gcc-4.8.5-arqo2nne2somynanmkuhpgjpx6xa53gi/bin
 spack compiler list
 cd $1
 spack gpg init
-
+if [ -n "$SPACK_BUILDCACHE_SECRET" ]; then
+  keyid="$(spack gpg trust "$SPACK_BUILDCACHE_SECRET" 2>&1 | sed -Ene '1 s&^gpg: key ([^:]+).*$&\1&p')"
+  extra_buildcache_opts+=(--key "$keyid")
+else
+  extra_buildcache_opts+=(-u)
+  extra_install_opts+=(--no-check-signature)
+fi
 spack gpg list --signing
 curl -OL https://github.com/DUNE-DAQ/daq-release/files/9826459/spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
 tar xvzf spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
@@ -63,12 +70,7 @@ spack spec -I nlohmann-json%gcc@9.3.0 arch=x86_64
 spack install --no-cache nlohmann-json%gcc@9.3.0 arch=x86_64
 spack module ups_version refresh -y ers highfive nlohmann-json daq-cmake
 spack module ups_table refresh -y ers highfive nlohmann-json daq-cmake
-if [ -n "$SPACK_BUILDCACHE_SECRET" ]; then
-  keyid="$(spack gpg trust "$SPACK_BUILDCACHE_SECRET" 2>&1 | sed -Ene '1 s&^gpg: key ([^:]+).*$&\1&p')"
-  extra_buildcache_opts+=(--key "$keyid")
-else
-  extra_buildcache_opts+=(-u)
-  extra_install_opts+=(--no-check-signature)
-fi
-
-spack buildcache create $extra_buildcache_opts -a -d ${WORKSPACE:-$PWD}/copyBack ers highfive nlohmann-json daq-cmake
+spack buildcache create ${extra_buildcache_opts[*]:+"${extra_buildcache_opts[@]}"} -a -d ${WORKSPACE:-$PWD}/copyBack daq-cmake
+spack buildcache create ${extra_buildcache_opts[*]:+"${extra_buildcache_opts[@]}"} -a -d ${WORKSPACE:-$PWD}/copyBack nlohmann-json
+spack buildcache create ${extra_buildcache_opts[*]:+"${extra_buildcache_opts[@]}"} -a -d ${WORKSPACE:-$PWD}/copyBack highfive
+spack buildcache create ${extra_buildcache_opts[*]:+"${extra_buildcache_opts[@]}"} -a -d ${WORKSPACE:-$PWD}/copyBack ers
