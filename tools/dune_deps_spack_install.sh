@@ -50,8 +50,7 @@ tar xvzf spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
 git clone -b dingpf/gcc12 https://github.com/DUNE-DAQ/daq-release.git
 rsync -auv daq-release/spack-repos/externals/ spack-repo-hdf5libs-dunedaq-v3.2.0/
 spack repo add --scope site $PWD/spack-repo-hdf5libs-dunedaq-v3.2.0/
-rm -rfv daq-release
-
+rm -rf daq-release spack-repo-hdf5libs-dunedaq-v3.2.0.tar.gz
 # Install the dependencies with spack
 spack install --cache-only ers%gcc@9.3.0 arch=x86_64
 spack install --cache-only highfive%gcc@9.3.0^hdf5@1.12.0~mpi arch=x86_64
