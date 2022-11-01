@@ -4,9 +4,10 @@
 cd $1
 git clone https://github.com/FNALssi/spack-infrastructure $1/spack-infrastructure
 export PATH=$PATH:$1/spack-infrastructure/bin
-make_spack -u $1
+make_spack --minimal -u $1
 source $1/setup-env.sh
 cat <<EOF >> $1/spack/current/NULL/etc/spack/packages.yaml
+packages:
   cmake:
     target:
       - x86_64
