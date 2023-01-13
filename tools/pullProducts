@@ -544,7 +544,7 @@ init_package_dir() {
   fi
   # Set up spack configured to install into a ups like directory structure
   cd ${spack_topdir}
-  git clone https://github.com/marcmengel/spack-infrastructure ${spack_topdir}/spack-infrastructure
+  git clone https://github.com/FNALssi/spack-infrastructure ${spack_topdir}/spack-infrastructure
   cd "${spack_topdir}"/spack-infrastructure
   git checkout v2_17_01
   cd ${spack_topdir}
