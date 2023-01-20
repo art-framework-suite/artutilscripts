@@ -18,6 +18,7 @@ use strict;
 use warnings;
 
 use File::Basename;
+use List::Util;
 use POSIX qw(:sys_wait_h);
 
 use lib dirname($0);
@@ -128,7 +129,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 1.08.00\n";
+  print "copyToSciSoft 2.00.00\n";
   print "\n";
 }
 
@@ -383,92 +384,44 @@ sub copy_buildcfg {
     copy_to_scisoft( $scisoftdir );
 }
 
+my $script_to_project =
+  {
+   buildArtDaq => "artdaq",
+   buildFW => "art",
+   buildLAr => "larsoft",
+   buildToyExp => "tutorial",
+   checkPrerequisites => "art",
+   "checkPrerequisites-v2" => "art",
+   pullArtDaq => "artdaq",
+   pullProducts => "art",
+   pullProductsLAr => "larsoft",
+   pullToyExp => "tutorial",
+  };
+
 sub copy_script {
-    #if( $debug ) { print "DEBUG: copy_script $copyToSciSoft::filename\n"; }
-    my @parts = split( /\-/, $copyToSciSoft::filename );
-    # scripts are of the form name-version
-    my $script=$parts[0];
-    my $version=$parts[1];
-    if ( $copyToSciSoft::filename eq "pullProducts" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="bundles/tools";
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $copyToSciSoft::filename eq "buildFW" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="bundles/tools";
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $copyToSciSoft::filename eq "copyToSciSoft" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="bundles/tools";
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $copyToSciSoft::filename eq "copyFromJenkins" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="bundles/tools";
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $copyToSciSoft::filename eq "makeSciSoftIndex" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="bundles/tools";
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $copyToSciSoft::filename eq "getManifestList" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $scisoftdir="bundles/tools";
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "pullProducts" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::fullname script\n"; }
-		  my $project="art";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "pullArtDaq" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="artdaq";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "pullProductsLAr" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="larsoft";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "pullToyExp" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="tutorial";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "buildFW" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="art";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "buildArtDaq" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="artdaq";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "buildLAr" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="larsoft";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "buildToyExp" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="tutorial";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( $script eq "checkPrerequisites" ) { 
-	          if( $debug ) { print "DEBUG: copy $copyToSciSoft::filename script\n"; }
-		  my $project="art";
-		  my $scisoftdir="bundles/$project/".$version;
-		  copy_to_scisoft( $scisoftdir );
-    } elsif ( index( $script, 'pull' ) == 0 ) { 
-                  print "$thisfile: ignoring $copyToSciSoft::filename script\n";
-    } elsif ( index( $script, 'build' ) == 0 ) { 
-                  print "$thisfile: ignoring $copyToSciSoft::filename script\n";
-    } elsif ( index( $script, 'check' ) == 0 ) { 
-                  print "$thisfile: ignoring $copyToSciSoft::filename script\n";
-    } else { 
-        print "$thisfile: ignoring $copyToSciSoft::filename\n";
-        #my $scisoftdir="manifest/".$script."/".$version;
-        #copy_to_scisoft( $scisoftdir );
-    }
+  # scripts are of the form name-version
+  my ($script, $version) = ($copyToSciSoft::filename =~ m&^(.*)-(.*)$&);
+  if (List::Util::first { $copyToSciSoft::filename eq $_; }
+      (qw(
+           pullProducts
+           buildFW
+           checkPrerequisites
+           checkPrerequisites-v2
+           copyToSciSoft
+           copyFromJenkins
+           getManifestList
+           makeSciSoftIndex
+        ))) {
+    $debug and print "DEBUG: copy $copyToSciSoft::fullname script\n";
+    copy_to_scisoft("bundles/tools");
+  } elsif (exists $script_to_project->{$script}) {
+    $debug and print "DEBUG: copy $copyToSciSoft::filename script\n";
+    copy_to_scisoft("bundles/$script_to_project->{$script}/$version");
+  } elsif ($script =~ m&^(?:build|check|pull)&msx) {
+    print "$thisfile: ignoring $copyToSciSoft::filename script\n";
+  } else {
+    print "$thisfile: ignoring $copyToSciSoft::filename\n";
+  }
 }
 
 sub copy_spack_yaml {
