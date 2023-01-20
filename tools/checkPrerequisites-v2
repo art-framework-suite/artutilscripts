@@ -1,0 +1,410 @@
+#!/bin/bash
+########################################################################
+# checkPrerequisites.
+#
+# Script to check for known OS-level prerequisites and give instructions
+# for remediation if necessary.
+#########################################################################
+
+print_version()
+{
+  echo "$(basename $0) 2.00.00"
+}
+
+default_names()
+{
+    local OSnum1="$(uname -r | cut -f1 -d".")"
+    local OSnum2="$(uname -r | cut -f2 -d".")"
+    OS=$OS1$OSnum1$OSnum2
+    plat="$(uname -p)"
+}
+
+check_linux()
+{
+   plat="$(uname -p)"
+   local OSnum
+   [ -e /etc/system-release-cpe ] ||
+     { echo "ERROR: /etc/system-release-cpe is REQUIRED on Linux systems" 1>&2
+       exit 1; }
+   local cpe_info=()
+   OIFS="$IFS"; IFS=:; cpe_info=($(cat "/etc/system-release-cpe")); IFS="$OIFS"
+   OSnum=${cpe_info[4]%%.*}
+   case "${cpe_info[*]:2:2}" in
+     "almalinux almalinux") OS=al$OSnum; pkg_mgr=dnf;;
+     "canonical ubuntu_linux"|linuxmint) OS=u$OSnuum; pkg_mgr=apt;;
+     "centos "*|cern*|"redhat enterprise"*|*" scientific_linux"|"scientificlinux scientificlinux")
+       case $OSnum in
+         7) OS=slf$OSnum; pkg_mgr=yum;;
+         1..6)
+           echo "ERROR: $(cat /etc/system-release) is too old to be supported" 1>&2
+           exit 1;;
+         8)
+           echo "ERROR: $(cat /etc/system-release) is not supported" 1>&2
+           exit 1;;
+         *)
+           OS=al$OSnum
+           pkg_mgr=dnf
+           echo "INFO: treating $(cat /etc/system-release) as $OS"
+       esac;;
+     *)
+       echo "ERROR: $(cat /etc/system-release) is not supported" 1>&2
+       exit 1
+   esac
+}
+
+get_os_platform() {
+  # generate the os platform name
+  OS1="$(uname)"
+  if [ $OS1 = "Darwin" ]
+  then
+    plat="$(uname -m)"
+    local macos1="$(sw_vers -productVersion | cut -d'.' -f1)"
+    local macos2="$(sw_vers -productVersion | cut -d'.' -f2)"
+    local macos="$macos1.$macos2"
+    OS="osx$macos1$macos2"
+  elif [ "$OS1" = "Linux" ]
+  then
+    check_linux
+  else
+    default_names
+  fi
+}
+
+pkg_check() {
+  case $pkg_mgr in
+    apt) pkg_check_apt;;
+    dnf|yum) pkg_check_rpms;;
+    *)
+      echo "ERROR: unrecognized package manager \"$pkg_mgr\"" 1>&2
+      exit 1
+  esac
+}
+
+mitigate_missing_repo() {
+  local repo="$1"
+  case $pkg_mgr in
+    dnf) extra_cmds+=("dnf config-manager --set-enabled $repo");;
+    yum) extra_cmds+=("yum-config-manager --enablrepo=$repo");;
+    *)
+      echo "ERROR: unrecognized package manager \"$pkg_mgr\"" 1>&2
+      exit 1      
+  esac
+}
+
+pkg_check_repos() {
+  local repo
+  for repo in "${repos[@]}"; do
+    $pkg_mgr repolist | grep -Ee "^$repo" || mitigate_missing_repo $repo
+  done
+}
+
+pkg_check_rpms() {
+  type $pkg_mgr >/dev/null 2>&1 ||
+    { echo "ERROR: cannot find $pkg_mgr command! Install from your distribution and re-try." 1>&2
+      return 1; }
+  local missing=() missing_repos=() extra_cmds=()
+  pkg_check_repos
+  for pkg in "${wanted[@]}"; do
+    if ! rpm -q "$pkg" >/dev/null 2>&1; then
+      if [[ "$pkg" == *-release ]]; then
+        missing_repos+=("$pkg") # First!
+      else
+        missing+=("$pkg")
+      fi
+    fi
+  done
+  if (( ${#missing[@]} + ${#missing_repos[@]} )); then
+    printf "ERROR: Missing rpms -- do/sudo\n"
+    (( ${#missing_repos[@]} )) &&
+      printf "         $pkg_mgr install ${missing_repos[*]}\n"
+    printf "         %s\n" "${extra_cmds[@]}"
+    (( ${#missing[@]} )) &&
+      printf "         $pkg_mgr install ${missing[*]}\n"
+    printf "       and re-run.\n"
+    return 1
+  fi
+}
+
+pkg_check_apt() {
+  local missing=()
+  for pkg in "${wanted[@]}"; do
+    apt-cache policy "$pkg" | grep none >/dev/null 2>&1 && missing+=("$pkg")
+  done
+  if (( ${#missing[@]} )); then
+    cat 1>&2 <<EOF
+ERROR: Missing packages -- do/sudo:
+  apt-get install ${missing[@]}
+and re-run.
+EOF
+    return 1
+  fi
+}
+
+set_wanted_al9() {
+  repos=(appstream baseos crb epel extras)
+  wanted=(
+    asciidoc
+    autoconf
+    automake
+    bzip2-devel
+    epel-release
+    fontconfig-devel
+    freetype-devel
+    ftgl-devel
+    gcc
+    gcc-c++
+    gdbm-devel
+    giflib-devel
+    gl2ps-devel
+    glew-devel
+    glibc-devel
+    harfbuzz-devel
+    libAfterImage-devel
+    libX11-devel
+    libXext-devel
+    libXft-devel
+    libXi-devel
+    libXmu-devel
+    libXpm-devel
+    libXrender-devel
+    libXt-devel
+    libcurl-devel
+    libffi-devel
+    libgcc
+    libjpeg-turbo-devel
+    libpng-devel
+    libstdc++-devel
+    libtool
+    libuuid-devel
+    libxcb-devel
+    libxkbcommon-devel
+    libxkbcommon-x11-devel
+    libzstd-devel
+    lz4-devel
+    mesa-libGL-devel
+    mesa-libGLU-devel
+    ncurses-devel
+    openldap-devel
+    openssl-devel
+    pcre2-devel
+    perl-DBD-SQLite
+    perl-ExtUtils-MakeMaker
+    readline-devel
+    subversion
+    swig
+    tcl-devel
+    texinfo
+    tk-devel
+    xcb-util-image-devel
+    xcb-util-keysyms-devel
+    xcb-util-renderutil-devel
+    xcb-util-wm-devel
+    xmlto
+    xxhash-devel
+    xz-devel
+    zlib-devel
+    zstd
+  )
+}
+
+set_wanted_slf7() {
+  repos=(epel)
+  wanted=(
+    asciidoc
+    autoconf
+    automake
+    bzip2-devel
+    epel-release
+    fontconfig-devel
+    freetype-devel
+    ftgl-devel
+    gcc
+    gcc-c++
+    gdbm-devel
+    giflib-devel
+    gl2ps-devel
+    glew-devel
+    glibc-devel
+    glibc-devel.i686
+    harfbuzz-devel
+    libAfterImage-devel
+    libX11-devel
+    libXext-devel
+    libXft-devel
+    libXi-devel
+    libXmu-devel
+    libXpm-devel
+    libXrender-devel
+    libXt-devel
+    libcurl-devel
+    libffi-devel
+    libgcc
+    libgcc.i686
+    libjpeg-turbo-devel
+    libpng-devel
+    libstdc++-devel
+    libstdc++-devel.i686
+    libtool
+    libuuid-devel
+    libxcb-devel
+    libxkbcommon-devel
+    libxkbcommon-x11-devel
+    libzstd-devel
+    lz4-devel
+    mesa-libGL-devel
+    mesa-libGLU-devel
+    ncurses-devel
+    openldap-devel
+    openssl-devel
+    pcre2-devel
+    perl-DBD-SQLite
+    perl-ExtUtils-MakeMaker
+    readline-devel
+    subversion
+    swig
+    tcl-devel
+    texinfo
+    tk-devel
+    xcb-util-image-devel
+    xcb-util-keysyms-devel
+    xcb-util-renderutil-devel
+    xcb-util-wm-devel
+    xmlto
+    xxhash-devel
+    xz-devel
+    zlib-devel
+    zstd
+  )
+}
+
+set_wanted_u18() {
+  wanted=(
+    autoconf
+    cvs
+    dpkg-dev
+    g++
+    gettext
+    git
+    libX11-dev
+    libafterimage-dev
+    libbz2-dev
+    libc6-dev-i386
+    libcurl4-openssl-dev
+    libexpat1-dev
+    libffi-dev
+    libfreetype6-dev
+    libftgl-dev
+    libgdbm-compat-dev
+    libgdbm-dev
+    libgl1-mesa-dev
+    libgl2ps-dev
+    libglew-dev
+    libglu1-mesa-dev
+    libkrb5-dev
+    liblz4-dev
+    liblzma-dev
+    libncurses5-dev
+    libpcre3-dev
+    libperl-dev
+    libreadline-dev
+    libssl-dev
+    libtcl8.6
+    libtk8.6
+    libxext-dev
+    libxft-dev
+    libxmu-dev
+    libxpm-dev
+    libzstd-dev
+    lsb-core
+    subversion
+    tcl-dev
+    texinfo
+    tk-dev
+    uuid-dev
+    zip
+    zlib1g-dev
+    zstd
+  )
+}
+
+set_wanted_u20() {
+  wanted=(
+    autoconf
+    cvs
+    dpkg-dev
+    g++
+    gettext
+    git
+    libafterimage-dev
+    libbz2-dev
+    libc6-dev-i386
+    libcurl4-openssl-dev
+    libexpat1-dev
+    libffi-dev
+    libfreetype6-dev
+    libftgl-dev
+    libgdbm-compat-dev
+    libgdbm-dev
+    libgl1-mesa-dev
+    libgl2ps-dev
+    libglew-dev
+    libglu1-mesa-dev
+    libkrb5-dev
+    liblz4-dev
+    liblzma-dev
+    libncurses5-dev
+    libpcre3-dev
+    libperl-dev
+    libreadline-dev
+    libssl-dev
+    libtcl8.6
+    libtk8.6
+    libxext-dev
+    libxft-dev
+    libxmu-dev
+    libxpm-dev
+    libxxhash-dev
+    libzstd-dev
+    lsb-core
+    python-is-python3
+    python3-pip
+    subversion
+    tcl-dev
+    texinfo
+    tk-dev
+    uuid-dev
+    xxhash
+    zip
+    zlib1g-dev
+    zstd
+  )
+}
+
+########################################################################
+# Main program.
+#
+
+print_version
+echo "INFO: checking prerequisites for art and dependent packages"
+
+get_os_platform
+
+echo "INFO: identified $OS-$plat"
+
+case $OS in
+  al9|slf7|u18|u20) eval set_wanted_$OS; pkg_check;;
+  *)
+    cat 1>&2 <<EOF
+ERROR: currently unable to identify prerequisites for your system
+       ($OS). Please contact artists@fnal.gov for help.
+EOF
+    exit 1
+esac
+status=$?
+if (( $status == 0 )); then
+  echo "INFO: all known prerequisites satisfied for art and dependencies."
+else
+  echo "ERROR: some prerequisites missing: see above for details." 1>&2
+fi
+
+exit $status
