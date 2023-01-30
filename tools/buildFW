@@ -199,7 +199,7 @@ EOF
 
 print_version()
 {
-  echo "${0##*/} 6.04.06"
+  echo "${0##*/} 6.05.00"
 }
 
 ########################################################################
@@ -1977,6 +1977,13 @@ set_extra_qualifiers() {
       l_gcc_version=v12_1_0
       l_bootstrap_gcc_version=v12_1_0
       l_clang_version=v14_0_6c
+      l_primary_compiler_id=clang
+      ;;
+    c15)
+      l_gccqual=${l_bqual}
+      l_gcc_version=v12_1_0
+      l_bootstrap_gcc_version=v12_1_0
+      l_clang_version=v15_0_7
       l_primary_compiler_id=clang
       ;;
     *)
