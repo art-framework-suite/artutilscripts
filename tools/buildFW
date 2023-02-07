@@ -1952,6 +1952,12 @@ set_extra_qualifiers() {
       l_gcc_version=v12_1_0
       l_primary_compiler_id=gcc
       ;;
+    e27)
+      l_gccqual=$l_bqual
+      l_bootstrap_gcc_version=v12_1_0
+      l_gcc_version=v12_2_0
+      l_primary_compiler_id=gcc
+      ;;
     c2)
       l_gccqual=${l_bqual}
       l_gcc_version=v6_4_0
