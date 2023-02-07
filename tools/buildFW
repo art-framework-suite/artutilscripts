@@ -434,12 +434,10 @@ EOF
   fi
   [[ -n "${2}" ]] && shift
   pdotver=`echo ${pver} | sed -e 's/_/./g' | sed -e 's/^v//'`
-  logfile=${logdir}/build_${pname}-${pver}-${curr_flvr:-${flvr}}${tarquals:+-${tarquals}}.log
-  if [[ "${curr_flvr}" == "NULL" ]]; then
-    pkgtar=${pname}-${pdotver}-noarch${tarquals:+-${tarquals}}.tar.bz2
-  else
-    pkgtar=${pname}-${pdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
-  fi
+  local thisplat="$platform"
+  [ "${curr_flvr}" = "NULL" ] && thisplat="noarch"
+  logfile=${logdir}/build_${pname}-${pver}-$thisplat${tarquals:+-${tarquals}}.log
+  pkgtar=${pname}-${pdotver}-${thisplat}${tarquals:+-${tarquals}}.tar.bz2
   # check and pull
   if ups exist ${pname} ${pver}${quals} "${@}" >/dev/null 2>&1; then
     if [[ -z "${pkgtar}" ]] && \
@@ -1832,8 +1830,8 @@ if (( ${darwin:-0} )); then
 else
   flvr=$(ups flavor -4)
 fi
-thisplat=$(ups platform)
-if [[ ${thisplat} == c7 ]]; then thisplat=sl7; fi
+platform=$(ups platform)
+if [[ ${platform} == c7 ]]; then platform=sl7; fi
 }
 
 ########################################################################
