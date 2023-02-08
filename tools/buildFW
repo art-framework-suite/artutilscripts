@@ -436,7 +436,7 @@ EOF
   pdotver=`echo $pver | sed -e 's/_/./g' | sed -e 's/^v//'`
   local thisplat="$platform"
   [ "$curr_flvr" = "NULL" ] && thisplat="noarch"
-  logfile=$logdir/build_$pname-$pver-$thisplat${tarquals:+-$tarquals}.log
+  logfile="$logdir/build-$pname-$pver-$thisplat${tarquals:+-$tarquals}.log"
   pkgtar=$pname-$pdotver-$thisplat${tarquals:+-$tarquals}.tar.bz2
   # check and pull
   if ups exist $pname $pver${quals} "${@}" >/dev/null 2>&1; then
