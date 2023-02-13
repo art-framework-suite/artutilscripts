@@ -129,7 +129,7 @@ sub print_usage {
 }
 
 sub print_version {
-  print "copyToSciSoft 2.00.00\n";
+  print "$thisfile 2.01.00\n";
   print "\n";
 }
 
@@ -244,27 +244,32 @@ sub copy_to_scisoft {
     # now check to see if the file exists
     debug_print_cmd(@file_exists_cmd);
     if (system(@file_exists_cmd) == 0) {
-      print "$copyToSciSoft::filename is already on SciSoft\n";
-    } else {
-      $debug and print cmd_string(@file_copy_cmd), "\n";
-      print "$source -> $dest ... ", $debug ? "\n" : "";
-      if ( system(@file_copy_cmd) ) {
-        my $cmd_status = last_exit_status();
-	      print "FAILED with status ", $cmd_status, "\n";
-	      exit($cmd_status);
+      print "$copyToSciSoft::filename is already on SciSoft";
+      if (not $thisfile =~ m&-expert\Z&msx) {
+        print "\n";
+        return;
       } else {
-        if ($debug) {
+        print ": OVERWRITE (expert)\n";
+      }
+    }
+    $debug and print cmd_string(@file_copy_cmd), "\n";
+    print "$source -> $dest ... ", $debug ? "\n" : "";
+    if ( system(@file_copy_cmd) ) {
+      my $cmd_status = last_exit_status();
+      print "FAILED with status ", $cmd_status, "\n";
+      exit($cmd_status);
+    } else {
+      if ($debug) {
         printf "DEBUG: copy exited with value %d\n", last_exit_status();
-        } else {
-           print "OK\n";
-        }
-        debug_print_cmd(@file_index_cmd);
-        system(@file_index_cmd);
-        my $index_status = last_exit_status();
-        $debug and print "DEBUG: ", cmd_string(@file_index_cmd), " finished with status $index_status\n";
-        if ( $index_status != 0 ) {
-          die "copy_to_scisoft: failed to create index for $scidir";
-        }
+      } else {
+        print "OK\n";
+      }
+      debug_print_cmd(@file_index_cmd);
+      system(@file_index_cmd);
+      my $index_status = last_exit_status();
+      $debug and print "DEBUG: ", cmd_string(@file_index_cmd), " finished with status $index_status\n";
+      if ( $index_status != 0 ) {
+        die "copy_to_scisoft: failed to create index for $scidir";
       }
     }
   } else {
