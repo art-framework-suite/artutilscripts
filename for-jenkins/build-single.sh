@@ -137,8 +137,10 @@ echo "basequal=\${1}" >> ${cfgfile}
 echo "check_ups v6_1_0" >> ${cfgfile}
 echo "do_build cmake v3_20_0" >> ${cfgfile}
 echo "do_build cmake v3_22_0" >> ${cfgfile}
+if [[ ${compiler_name} == clang ]]; then
 if [ -n ${gccver} ];then
 echo "do_build gcc ${gccver}" >> ${cfgfile}
+fi
 fi
 echo "do_build ${compiler_name} ${basever}" >> ${cfgfile}
 echo "do_build ${product} ${version} \${basequal}" >> ${cfgfile}
