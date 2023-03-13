@@ -38,8 +38,11 @@ case ${qual_set} in
   e17) basever=v7_3_0 ;;
   e19) basever=v8_2_0 ;;
   e20) basever=v9_3_0 ;;
+  e26) basever=v12_1_0 ;;
   c2) compiler_name=clang; basever=v5_0_1 ;;
   c7) compiler_name=clang; basever=v7_0_0 ;;
+  c14) compiler_name=clang; basever=v14_0_6c ;;
+  c15) compiler_name=clang; basever=v15_0_7 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
