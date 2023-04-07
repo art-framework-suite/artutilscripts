@@ -9,7 +9,7 @@ package_dir="${1}"
   [[ -w "${package_dir}" ]] || \
   { echo "ERROR: Could not write to specified product directory \"${package_dir}\"." 1>&2; exit 1; }
 
-git clone https://github.com/marcmengel/spack-infrastructure ${package_dir}/spack-infrastructure
+git clone -b v2_17_01_01 https://github.com/FNALssi/spack-infrastructure ${package_dir}/spack-infrastructure
 export PATH=$PATH:${package_dir}/spack-infrastructure/bin
 make_spack --minimal -u ${package_dir}
 cp -p ${package_dir}/patchelf/*/*/bin/patchelf ${package_dir}/spack-infrastructure/bin/
