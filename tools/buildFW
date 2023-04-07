@@ -1888,9 +1888,9 @@ function bootstrap_spack() {
 function initialize_spack() {
   # Set up spack configured to install into a ups like directory structure
   cd $spack_topdir
-  git clone https://github.com/marcmengel/spack-infrastructure "$spack_topdir"/spack-infrastructure
+  git clone https://github.com/FNALssi/spack-infrastructure "$spack_topdir"/spack-infrastructure
   cd "$spack_topdir"/spack-infrastructure
-  git checkout v2_17_01
+  git checkout v2_17_01_01
   cd $spack_topdir
   export PATH=$PATH:"$spack_topdir"/spack-infrastructure/bin
 #  make_spack --minimal -u "$spack_topdir"

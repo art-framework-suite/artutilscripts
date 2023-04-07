@@ -1,7 +1,10 @@
 #!/bin/sh
 
 # Set up spack configured to install into a ups like directory structure
-git clone https://github.com/marcmengel/spack-infrastructure $1/spack-infrastructure
+git clone https://github.com/FNALssi/spack-infrastructure $1/spack-infrastructure
+cd $1/spack-infrastructure
+git checkout v2_17_01_01
+cd -
 export PATH=$PATH:$1/spack-infrastructure/bin
 make_spack --minimal -u $1
 cp -p $1/patchelf/*/*/bin/patchelf $1/spack-infrastructure/bin/
