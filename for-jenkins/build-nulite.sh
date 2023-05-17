@@ -65,7 +65,7 @@ for onequal in "${quals[@]}"; do
       c|e) basequal=${onequal};;
       s) squal=${onequal};;
     esac
-  elif [[ "${onequal}" == s112a ]]; then
+  elif [[ "${onequal}" =~ ^s1([0-9]+)([a-z])$ ]]; then
     squal=${onequal}
   else
     labels+=${onequal}
@@ -150,10 +150,10 @@ fi
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
+echo
 echo "building the nulite distribution for ${version} ${dotver} ${qual_set} ${build_type}"
-
 echo "build flavor is ${flvr}"
-echo ""
+echo
 
 qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
 
