@@ -86,7 +86,7 @@ echo "begin build"
 echo
 #  Use the new build.script to deal with cmake loop
 ${buildFW} -t -b ${bqual} ${blddir} ${build_type} build_base-${version} || \
-  { mv ${blddir}/*.log  $WORKSPACE/copyBack/; exit 1; }
+  { mv ${blddir}/*.{log,bz2*} $WORKSPACE/copyBack/; exit 1; }
 
 echo
 echo "move files"
