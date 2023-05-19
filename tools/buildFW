@@ -1958,6 +1958,12 @@ set_extra_qualifiers() {
       l_gcc_version=v12_2_0
       l_primary_compiler_id=gcc
       ;;
+    e28)
+      l_gccqual=$l_bqual
+      l_bootstrap_gcc_version=v12_2_0
+      l_gcc_version=v13_1_0
+      l_primary_compiler_id=gcc
+      ;;
     c2)
       l_gccqual=$l_bqual
       l_gcc_version=v6_4_0
@@ -1988,6 +1994,13 @@ set_extra_qualifiers() {
       l_gcc_version=v12_1_0
       l_bootstrap_gcc_version=v12_1_0
       l_clang_version=v15_0_7
+      l_primary_compiler_id=clang
+      ;;
+    c16)
+      l_gccqual=$l_bqual
+      l_gcc_version=v13_1_0
+      l_bootstrap_gcc_version=v13_1_0
+      l_clang_version=v16_0_4
       l_primary_compiler_id=clang
       ;;
     *)
