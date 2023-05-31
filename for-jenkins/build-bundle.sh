@@ -51,7 +51,7 @@ for onequal in "${quals[@]}"; do
   if [[ "${onequal}" =~ ^([ec])([0-9]+)$ ]]; then
     basequal=${onequal}
   else
-    labels+=${onequal}
+    labels+=(${onequal})
   fi
 done
 
