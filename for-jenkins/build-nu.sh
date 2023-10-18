@@ -181,6 +181,12 @@ echo
 (( ${#labels[@]} > 0 )) && lopt=-l
 ./buildFW -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "stan-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
+   exit 1
+ }
+./buildFW -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
  "${blddir}" "${build_type}" "nubase-${version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    exit 1 
