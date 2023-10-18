@@ -32,8 +32,8 @@ usage()
 {
   cat 1>&2 <<EOF
 Usage: $(basename ${0}) [-h]
-       $(basename ${0}) <version> <qual_set> <build_type>
-       env WORKSPACE=<workspace> NUVER=<nutools version> QUAL=<qual_set> BUILDTYPE=<debug|prof> $(basename ${0}) 
+       $(basename ${0}) <version> <stan version> <qual_set> <build_type>
+       env WORKSPACE=<workspace> NUVER=<nutools version> STVER=<stan version> QUAL=<qual_set> BUILDTYPE=<debug|prof> $(basename ${0}) 
 
 EOF
 }
@@ -54,9 +54,10 @@ OPTIND=1
 
 working_dir="${WORKSPACE:-$(pwd)}"
 version="${1:-${NUVER}}"
-qual_set="${2:-${QUAL}}"
+stan_version="${2:-${STVER}}"
+qual_set="${3:-${QUAL}}"
 oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
-build_type="${3:-${BUILDTYPE}}"
+build_type="${4:-${BUILDTYPE}}"
 
 labels=()
 for onequal in "${quals[@]}"; do
@@ -181,7 +182,7 @@ echo
 (( ${#labels[@]} > 0 )) && lopt=-l
 ./buildFW -t -b "${basequal}" \
   ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
- "${blddir}" "${build_type}" "stan-${version}" || \
+ "${blddir}" "${build_type}" "stan-${stan_version}" || \
  { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    exit 1
  }
