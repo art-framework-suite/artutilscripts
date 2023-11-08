@@ -1,101 +1,97 @@
 #!/bin/bash
 
-# build ifdhc for testing purposes
+# This script recommended when building with art v3_02_00 and higher
+# build in $WORKSPACE/build
+# copyback directory is $WORKSPACE/copyBack
 
-working_dir=${WORKSPACE}
-version=${IVER}
-pyver=${PYVER}
-qual_set="${QUAL}"
-build_type=${BUILDTYPE}
+# Ascertain whether the CET_BUILD_UNSUPPORTED environment variable is
+# set to anything that would indicate an affirmative value.
+want_unsupported() {
+  local result
+  (( result = 1 ))
+  local cet_build_unsupported=$(echo "$CET_BUILD_UNSUPPORTED" | tr '[A-Z]' '[a-z]')
+  if [[ -n "$cet_build_unsupported" ]] && \
+    { { [[ "${cet_build_unsupported}" =~ ^[-0-9]+$ ]] && \
+    (( ${cet_build_unsupported} > 0 )); } || \
+    [[ "${cet_build_unsupported}" =~ ^t(rue)?$ ]] || \
+    [[ "${cet_build_unsupported}" =~ ^y(es)?$ ]]; }; then
+    (( result = 0 ))
+  fi
+  return $result;
+} 
 
-if [ -z ${working_dir} ]
-then
-  echo "ERROR: the working directory is undefined"
-  exit 1
-fi
-if [ -z ${pyver} ]
-then
-  echo "ERROR: the python version is undefined"
-  exit 1
-fi
+have_label() {
+  for label in "${labels[@]}"; do
+    for wanted in "$@"; do
+      [[ "${label}" == "${wanted}" ]] && return 0
+    done
+  done
+  return 1
+}
 
-case ${pyver} in
- v2_7_11 ) sqver=v3_12_02_00 ;;
- v2_7_13b ) sqver=v3_16_02_00a ;;
- v2_7_13c ) sqver=v3_17_00_00 ;;
- v2_7_13d ) sqver=v3_16_02_00a ;;
- v2_7_14 ) sqver=v3_20_01_00 ;;
- v2_7_14b ) sqver=v3_20_01_00 ;;
- v3_5_3 ) sqver=v3_16_02_00a ;;
- * )
-    echo "ERROR: unrecognized python version ${pyver}"
-    exit 1
-esac
+usage()
+{
+  cat 1>&2 <<EOF
+Usage: $(basename ${0}) [-h]
+       $(basename ${0}) <version> <qual_set> <build_type>
+       env WORKSPACE=<workspace> IFVER=<ifdhc version> QUAL=<qualifier> BUILDTYPE=<debug|prof> $(basename ${0}) 
+EOF
+}
 
-d14_ok=true
-d16_ok=true
-basequal=${qual_set}
-
-case ${qual_set} in
-  e10) basever=v4_9_3a 
-       compiler=gcc
-       d16_ok=false
+while getopts :h OPT; do
+  case ${OPT} in
+    h)
+      usage
+      exit 1
       ;;
-  e14) compiler=gcc; basever=v6_3_0 ;;
-  e15) compiler=gcc; basever=v6_4_0 ;;
-  c2) compiler=clang; basever=v5_0_1 ;;
-  *)
-    echo "ERROR: unrecognized qualifier ${qual_set}"
-    exit 1
-esac
+    *)
+      usage
+      exit 1
+  esac
+done
+shift `expr $OPTIND - 1`
+OPTIND=1
+
+working_dir="${WORKSPACE:-$(pwd)}"
+version="${1:-${IFVER}}"
+qual_set="${2:-${QUAL}}"
+oIFS=${IFS}; IFS=:; quals=(${qual_set//-/:}); IFS=$oIFS; unset oIFS
+build_type="${3:-${BUILDTYPE}}"
+
+labels=()
+for onequal in "${quals[@]}"; do
+  if [[ "${onequal}" =~ ^([ecs])([0-9]+)$ ]]; then
+    case ${BASH_REMATCH[1]} in
+      c|e) basequal=${onequal};;
+      p) pyqual=${onequal};;
+      s) squal=${onequal};;
+    esac
+  else
+    labels+=${onequal}
+  fi
+done
 
 case ${build_type} in
   debug) qflag="-d" ;;
   prof) qflag="-p" ;;
   *)
-    echo "ERROR: unrecognized build type ${build_type}"
+    usage
     exit 1
 esac
 
+case ${pyqual} in
+  p392) version=${version}a ;;
+  p3913) version=${version}b ;;
+  p3915) version=${version}c ;;
+  *) echo "unrecognized pyqual ${pyqual}"
+     exit 1
+esac
+
 # create copyBack so artifact copy does not fail on early exit
-rm -rf $WORKSPACE/copyBack 
-mkdir -p $WORKSPACE/copyBack || exit 1
+rm -rf "${working_dir}/copyBack"
+mkdir -p "${working_dir}/copyBack" || exit 1
 
-# check XCode
-if [[ `uname -s` == Darwin ]] 
-then
-  OSnum=`uname -r | cut -f1 -d"."`
-  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
-  xcver=`xcodebuild -version | grep Xcode`
-  if [[ ${basequal} == e9 ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[04] ]] && [[ ${xver} < 7 ]] && [[ ${OSnum} > 13 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}"
-    echo "${basequal} build not supported on `uname -s`${OSnum} with ${xcver}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  elif [[ ${basequal} == e1[045] ]] && [[ ${OSnum} > 16 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-  if [[ ${d16_ok} == false ]] && [[ ${OSnum} > 15 ]]
-  then
-    echo "${basequal} build not supported on `uname -s`${OSnum}"
-    echo "${basequal} build not supported on `uname -s`${OSnum}" > $WORKSPACE/copyBack/skipping_build
-    exit 0
-  fi
-fi
-
-dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
-pyqual=`echo ${pyver} | sed -e 's/_//g' | sed -e 's/^v/p/'`
-
-echo "building ifdhc ${version} ${basequal}:${pyqual}"
-
+# Find platform flavor.
 OS=`uname`
 if [ "${OS}" = "Linux" ]
 then
@@ -109,61 +105,100 @@ then
 elif [ "${OS}" = "Darwin" ]
 then
   flvr=d`uname -r | cut -f1 -d"."`
+  # set locale
+  echo
+  locale
+  echo
+  export LANG=C
+  export LC_ALL=$LANG
+  locale
+  echo
 else 
   echo "ERROR: unrecognized operating system ${OS}"
   exit 1
 fi
+
+# Check supported builds.
+if [[ `uname -s` == Darwin ]]; then
+  OSnum=`uname -r | cut -f1 -d"."`
+  xver=`xcodebuild -version | grep Xcode | cut -f2 -d" " | cut -f1 -d"."`
+  xcver=`xcodebuild -version | grep Xcode`
+  if { [[ "$basequal" == e* ]] || \
+    { [[ "$basequal" == c* ]] && (( $OSnum < 15 )); }; }; then
+    if want_unsupported; then
+      echo "Building unsupported ${basequal} on `uname -s`${OSnum} due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      # Don't normally support GCC builds on MacOS.
+      msg="${basequal} build not supported on `uname -s`${OSnum} -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "$msg"
+      echo "$msg" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
+  fi
+elif [[ "${flvr}" == slf6 ]]; then
+  if have_label py2; then
+       echo "Building supported Python2 build on SLF6"
+  else
+    if want_unsupported; then
+      echo "Building unsupported Python3 build on SLF6 due to \$CET_BUILD_UNSUPPORTED=${CET_BUILD_UNSUPPORTED}"
+    else
+      msg="Python3 builds not supported on SLF6 -- export CET_BUILD_UNSUPPORTED=1 to override."
+      echo "${msg}"
+      echo "${msg}" > "${working_dir}/copyBack/skipping_build"
+      exit 0
+    fi
+  fi
+fi
+
+dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
+
+echo "building the ifdhc distribution for ${version} ${dotver} ${qual_set} ${build_type}"
+
 echo "build flavor is ${flvr}"
 echo ""
+
+qualdir=`echo ${qual_set} | sed -e 's%:%-%'`
+
+set -x
+
+pullPackage="${working_dir}/artutilscripts/tools/pullPackage"
+pullProducts="${working_dir}/artutilscripts/tools/pullProducts"
+buildFW="${working_dir}/artutilscripts/tools/buildFW"
 
 srcdir=${working_dir}/source
 blddir=${working_dir}/build
 # start with clean directories
+(cd "${working_dir}"; ls -l; du -sh *)
 rm -rf ${blddir}
 rm -rf ${srcdir}
 # now make the dfirectories
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
-
-pullPackage="${WORKSPACE}/artutilscripts/tools/pullPackage"
-pullProducts="${WORKSPACE}/artutilscripts/tools/pullProducts"
-buildFW="${WORKSPACE}/artutilscripts/tools/buildFW"
+(cd "${working_dir}"; ls -l; du -sh *)
 
 cd ${blddir} || exit 1
-echo
-echo "writing build config"
-echo
-cfgfile=ifdhc-cfg-${dotver}
-echo "# ifdhc and friends" > ${cfgfile}
-echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v6_0_7" >> ${cfgfile}
-echo "do_build cmake v3_10_1" >> ${cfgfile}
-echo "do_build ${compiler} ${basever}" >> ${cfgfile}
-echo "do_build sqlite ${sqver}" >> ${cfgfile}
-echo "do_build python ${pyver}" >> ${cfgfile}
-echo "do_build libwda v2_24_0" >> ${cfgfile}
-echo "do_build ifdhc ${version} \${basequal}:${pyqual}" >> ${cfgfile}
-echo "return 0" >> ${cfgfile}
 
 echo
 echo "begin build"
 echo
-set -x
-${buildFW} -t -b ${qual_set} ${blddir} ${build_type} ifdhc-${version} || \
- { mv ${blddir}/*.log  $WORKSPACE/copyBack/
+(( ${#labels[@]} > 0 )) && lopt=-l
+"${buildFW}" -t -b "${basequal}" \
+  ${lopt} $(IFS=:; printf '%s' "${labels[*]}") \
+ "${blddir}" "${build_type}" "ifdhc-${version}" || \
+ { mv "${blddir}/"*.log  "${working_dir}/copyBack/"
    exit 1 
  }
-set +x
 
 echo
 echo "move files"
 echo
-mv ${blddir}/*source* ${srcdir}/
-mv ${blddir}/*.bz2  $WORKSPACE/copyBack/
+mv "${blddir}/"*source* "${srcdir}/"
+mv "${blddir}/"*.bz2  "${working_dir}/copyBack/"
+mv "${blddir}/"*.txt  "${working_dir}/copyBack/"
 echo
 echo "cleanup"
 echo
-rm -rf ${blddir}
-rm -rf ${srcdir}
+rm -rf "${blddir}"
+rm -rf "${srcdir}"
 
 exit 0
