@@ -60,11 +60,10 @@ build_type="${3:-${BUILDTYPE}}"
 
 labels=()
 for onequal in "${quals[@]}"; do
-  if [[ "${onequal}" =~ ^([ecs])([0-9]+)$ ]]; then
+  if [[ "${onequal}" =~ ^([ecp])([0-9]+)$ ]]; then
     case ${BASH_REMATCH[1]} in
       c|e) basequal=${onequal};;
       p) pyqual=${onequal};;
-      s) squal=${onequal};;
     esac
   else
     labels+=${onequal}
@@ -78,6 +77,8 @@ case ${build_type} in
     usage
     exit 1
 esac
+
+echo "version: ${version}, basequal ${basequal}, pyqual ${pyqual}"
 
 case ${pyqual} in
   p392) version=${version}a ;;
