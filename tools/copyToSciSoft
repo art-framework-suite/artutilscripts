@@ -8,6 +8,7 @@
 # .html - release web page
 # pull*, build*, check* - release scripts
 # *buildcfg*, *-cfg-* - build configure scripts
+# *.json - Spack concrete environment configurations (spack.lock)
 # *.yaml - Spack environment configurations (spack.yaml)
 # the default copy is via scisoftgpvm01.fnal.gov
 # other options
@@ -90,8 +91,10 @@ foreach my $file (@filelist) {
     copy_html();
   } elsif ($copyToSciSoft::filename =~ m&\b(buildcfg|-cfg-)\b&) {
     copy_buildcfg();
-  } elsif ($copyToSciSoft::filename =~ m&@.*\.yaml$&) {
+  } elsif ($copyToSciSoft::filename =~ m&\.yaml$&) {
     copy_spack_yaml();
+  } elsif ($copyToSciSoft::filename =~ m&\.json$&) {
+    copy_spack_lock();
   } elsif (not $ext) {
     copy_script();
   } else {
@@ -431,12 +434,26 @@ sub copy_script {
 
 sub copy_spack_yaml {
   $debug and print "DEBUG: copy_buildcfg $copyToSciSoft::filename\n";
-  if ($copyToSciSoft::filename =~ m&\A(?<product>[^@]+)\@(?<version>[^-]+)(?:-(?<quals>.*))?\.yaml\Z&msx) {
+  if ($copyToSciSoft::filename =~ m&\A(?<product>.+?)[@-](?<version>(?:develop|[\d]+(?:-\d+){0,2}))(-.*)?(?:-(?<quals>(gcc|clang|oneapi)-.*))?\.yaml\Z&msx) {
     my $results = { %{+} };
-    $results->{version} =~ s&\.&_&msxg;
+    $results->{version} =~ s&-&_&msxg;
     $copyToScisoft::bundle_stub = "bundles/$results->{product}";
     $copyToScisoft::bundle_version_stub = "$copyToScisoft::bundle_stub/v$results->{version}";
     copy_to_scisoft("$copyToScisoft::bundle_version_stub/buildcfg");
+  } else {
+    print "$thisfile: ignoring $copyToSciSoft::filename\n";
+  }
+  return;
+}
+
+sub copy_spack_lock {
+  $debug and print "DEBUG: copy_manifest $copyToSciSoft::filename\n";
+  if ($copyToSciSoft::filename =~ m&\A(?<product>.+?)[@-](?<version>(?:develop|[\d]+(?:-\d+){0,2}))(-.*)?(?:-(?<quals>(gcc|clang|oneapi)-.*))?\.json\Z&msx) {
+    my $results = { %{+} };
+    $results->{version} =~ s&-&_&msxg;
+    $copyToScisoft::bundle_stub = "bundles/$results->{product}";
+    $copyToScisoft::bundle_version_stub = "$copyToScisoft::bundle_stub/v$results->{version}";
+    copy_to_scisoft("$copyToScisoft::bundle_version_stub/manifest");
   } else {
     print "$thisfile: ignoring $copyToSciSoft::filename\n";
   }
