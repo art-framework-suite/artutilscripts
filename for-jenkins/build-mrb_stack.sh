@@ -69,6 +69,8 @@ rm -rf ${srcdir}
 mkdir -p ${srcdir} || exit 1
 mkdir -p ${blddir} || exit 1
 
+export UPS_OVERRIDE='-H Linux64bit+3.10-2.17'
+
 echo "building mrb_stack ${version}"
 
 cd ${blddir} || exit 1
