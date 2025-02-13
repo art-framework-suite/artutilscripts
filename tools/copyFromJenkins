@@ -42,7 +42,7 @@ EOF
 
 print_version()
 {
-  echo "$(basename ${0}) 5.01.00"
+  echo "$(basename ${0}) 5.01.01"
 }
 
 uniquify_var() {
@@ -161,7 +161,7 @@ fi
 
 if ((${#os_array[@]} == 0)); then
   echo "INFO: default to copying artifacts for Alma Linux"
-  os_array=(AlmaLinux AlmaLinux-9.4)
+  os_array=(AlmaLinux AlmaLinux-9.4 AlmaLinux-9.5 ALMA9)
   # Horrible Bash trick to have an array filled with a "1" for every
   # element of os_array.
   have_swarm=($(printf "1\n%.0s" "${os_array[@]}"))
