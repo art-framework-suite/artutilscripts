@@ -153,6 +153,8 @@ elif [[ "${flvr}" == slf6 ]]; then
   fi
 fi
 
+export UPS_OVERRIDE='-H Linux64bit+3.10-2.17'
+
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 shortdotver=`echo ${dotver} | cut -f1-2 -d"."`
 
