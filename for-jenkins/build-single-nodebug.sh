@@ -41,6 +41,10 @@ case ${qual_set} in
     ;;
   e14) basever=v6_3_0 ;;
   e15) basever=v6_4_0 ;;
+  e19) basever=v8_2_0 ;;
+  e20) basever=v9_3_0 ;;
+  e26) basever=v12_1_0 ;;
+  e28) basever=v13_1_0 ;;
   *)
     echo "ERROR: unrecognized qualifier ${qual_set}"
     exit 1
@@ -74,6 +78,8 @@ then
     exit 0
   fi
 fi
+
+export UPS_OVERRIDE='-H Linux64bit+3.10-2.17'
 
 dotver=`echo ${version} | sed -e 's/_/./g' | sed -e 's/^v//'`
 
@@ -129,8 +135,9 @@ echo
 cfgfile=${product}-cfg-${dotver}
 echo "# ${product} and friends" > ${cfgfile}
 echo "basequal=\${1}" >> ${cfgfile}
-echo "check_ups v5_2_0" >> ${cfgfile}
-echo "do_build cmake v3_9_2" >> ${cfgfile}
+echo "check_ups v6_1_0" >> ${cfgfile}
+echo "do_build cmake v3_20_0" >> ${cfgfile}
+echo "do_build cmake v3_22_0" >> ${cfgfile}
 echo "do_build gcc ${basever}" >> ${cfgfile}
 echo "do_build ${product} ${version} \${basequal}" >> ${cfgfile}
 echo "return 0" >> ${cfgfile}
